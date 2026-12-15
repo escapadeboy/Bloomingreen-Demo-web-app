@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { ArtistModal } from './ArtistModal'
 import { TabBar } from './TabBar'
+import { UndoToast } from './UndoToast'
 
 /** Attendee layout: phone-width column, content above a fixed bottom tab bar. The artist modal opens over any tab. */
 export function AppShell() {
@@ -9,6 +10,7 @@ export function AppShell() {
       <Outlet />
       <TabBar />
       <ArtistModal />
+      <UndoToast />
     </div>
   )
 }

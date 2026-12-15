@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { CAT_COLOR } from '../components/ActCard'
 import { Logo } from '../components/Logo'
+import { UndoToast } from '../components/UndoToast'
 import { CheckIcon, LeafIcon } from '../components/icons'
 import { DAY_LABEL, timeIST } from '../lib/format'
 import { addMany, usePlan } from '../lib/plan'
@@ -62,8 +63,9 @@ export function SharedPlan() {
       {other.length > 0 && <p className="mt-6 text-[14px] text-text-soft">Also: {other.map((i) => i.title).join(', ')}</p>}
       {!picks.length && <p className="mt-8 text-[15px] text-text-soft">This link doesn’t have any picks we recognise.</p>}
 
+      <UndoToast bottom="calc(6rem + env(safe-area-inset-bottom))" />
       <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-bg/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-        {copied ? (
+        {copied && fresh.length === 0 ? (
           <button onClick={() => navigate('/schedule')} className="flex h-14 w-full items-center justify-center gap-2 rounded-full border border-gold text-[17px] font-semibold text-gold">
             <CheckIcon className="h-5 w-5" /> Added. See my plan
           </button>

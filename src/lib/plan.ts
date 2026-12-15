@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { logEvent } from './events'
 import { ensureAnonymousUser, supabase } from './supabase'
+import snapshot from '../data/programme.snapshot.json'
+
+const TITLE: Record<string, string> = Object.fromEntries((snapshot.items as { id: string; title: string }[]).map((i) => [i.id, i.title]))
+const title = (id: string) => TITLE[id] ?? 'that'
 
 /**
  * My plan: saved item ids. Kept on the phone first (works offline), then synced to the
@@ -39,12 +43,24 @@ export const isSaved = (id: string) => current.includes(id)
 
 export function savePick(id: string, source = 'discover') {
   if (isSaved(id)) return
+  recordUndo(`Added ${title(id)}`)
+  addRaw(id, source)
+}
+
+function addRaw(id: string, source: string) {
+  if (isSaved(id)) return
   write([...current, id])
   void logEvent('save', id, source)
   void syncPick(id, true)
 }
 
 export function removePick(id: string, source = 'discover') {
+  if (!isSaved(id)) return
+  recordUndo(`Removed ${title(id)}`)
+  removeRaw(id, source)
+}
+
+function removeRaw(id: string, source: string) {
   if (!isSaved(id)) return
   write(current.filter((x) => x !== id))
   void logEvent('unsave', id, source)
@@ -82,6 +98,7 @@ function readKeep(): string[] {
   }
 }
 export function keepBoth(a: string, b: string) {
+  recordUndo(`Keeping both ${title(a)} and ${title(b)}`)
   const k = pairKey(a, b)
   const cur = readKeep()
   if (!cur.includes(k)) localStorage.setItem(KEEP_KEY, JSON.stringify([...cur, k]))
@@ -91,10 +108,51 @@ export const isKeptBoth = (a: string, b: string) => readKeep().includes(pairKey(
 
 /** Swap: keep this one, drop the one it clashes with. */
 export function swapPick(keepId: string, dropId: string, source = 'modal') {
-  removePick(dropId, source)
-  savePick(keepId, source)
+  recordUndo(`Swapped ${title(dropId)} for ${title(keepId)}`)
+  removeRaw(dropId, source)
+  addRaw(keepId, source)
 }
 
 export function addMany(ids: string[], source = 'share') {
-  ids.forEach((id) => savePick(id, source))
+  recordUndo(`Copied ${ids.length} ${ids.length === 1 ? 'pick' : 'picks'} to your plan`)
+  ids.forEach((id) => addRaw(id, source))
+}
+
+/* ---------- Undo: every plan change can be taken back for a few seconds ---------- */
+type UndoEntry = { id: number; message: string; plan: string[]; keep: string[] }
+let undoEntry: UndoEntry | null = null
+const undoListeners = new Set<() => void>()
+let seq = 0
+
+function recordUndo(message: string) {
+  undoEntry = { id: ++seq, message, plan: [...current], keep: readKeep() }
+  undoListeners.forEach((l) => l())
+}
+
+export function useUndo() {
+  return useSyncExternalStore(
+    (l) => {
+      undoListeners.add(l)
+      return () => undoListeners.delete(l)
+    },
+    () => undoEntry,
+  )
+}
+
+export function dismissUndo(id: number) {
+  if (undoEntry?.id !== id) return
+  undoEntry = null
+  undoListeners.forEach((l) => l())
+}
+
+/** Put the plan back exactly as it was before the last change. */
+export function undo() {
+  const e = undoEntry
+  if (!e) return
+  current.filter((x) => !e.plan.includes(x)).forEach((x) => removeRaw(x, 'undo'))
+  e.plan.filter((x) => !current.includes(x)).forEach((x) => addRaw(x, 'undo'))
+  localStorage.setItem(KEEP_KEY, JSON.stringify(e.keep))
+  undoEntry = null
+  undoListeners.forEach((l) => l())
+  listeners.forEach((l) => l())
 }
