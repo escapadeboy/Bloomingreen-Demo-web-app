@@ -240,8 +240,12 @@ export function Discover() {
               />
               <EdgeHints filter={filter} onCategory={switchCategory} />
             </div>
+            {/* A small chevron that drifts down and back: more cards below. */}
+            <div aria-hidden className="flex justify-center text-text-muted">
+              <ChevronDownIcon className="h-5 w-5 opacity-70 motion-safe:animate-[nudge_2.4s_ease-in-out_infinite]" />
+            </div>
             {index === 0 && (
-              <p className="pt-1 text-center text-[13px] text-text-muted">
+              <p className="text-center text-[13px] text-text-muted">
                 Swipe up for more · sideways for other categories
               </p>
             )}

@@ -104,3 +104,8 @@
     animation-duration: 2.6s;
   }
 }
+
+@keyframes nudge {
+  0%, 100% { transform: translateY(-2px); opacity: 0.55; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
