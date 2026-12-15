@@ -42,6 +42,8 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
             draggable={false}
             className="h-[min(62vw,250px)] w-[min(62vw,250px)] rounded-[var(--radius-card)] object-cover shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
           />
+        ) : item.category === 'music' ? (
+          <GeneratedCover title={item.title} color={stage?.color ?? CAT_COLOR.music} />
         ) : (
           <div
             className="flex h-[min(62vw,250px)] w-[min(62vw,250px)] items-center justify-center rounded-[var(--radius-card)] border border-line"
@@ -135,3 +137,29 @@ export function CategoryGlyph({ category, color }: { category: Category; color: 
   )
 }
 
+
+/**
+ * A cover drawn in code for acts with no release we could match: sound rings in the
+ * stage colour, offset per act so no two look the same.
+ */
+function GeneratedCover({ title, color }: { title: string; color: string }) {
+  let h = 0
+  for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const cx = 70 + (h % 60)
+  const cy = 60 + ((h >> 6) % 50)
+  const rings = 5 + ((h >> 12) % 4)
+  return (
+    <div
+      aria-hidden
+      className="relative h-[min(62vw,250px)] w-[min(62vw,250px)] overflow-hidden rounded-[var(--radius-card)] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+      style={{ background: `linear-gradient(155deg, ${color}, #2A2418 85%)` }}
+    >
+      <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
+        {Array.from({ length: rings }, (_, i) => (
+          <circle key={i} cx={cx} cy={cy} r={18 + i * 22} fill="none" stroke="#161D13" strokeOpacity={0.5 - i * 0.05} strokeWidth={i % 2 ? 1.2 : 3} />
+        ))}
+        <circle cx={cx} cy={cy} r={9} fill="#EFE6D2" fillOpacity={0.9} />
+      </svg>
+    </div>
+  )
+}
