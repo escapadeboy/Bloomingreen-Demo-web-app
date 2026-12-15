@@ -83,7 +83,8 @@ export function Discover() {
   const chipRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({})
   const [milestone, setMilestone] = useState(false)
   const [hinted, setHinted] = useState(() => !!sessionStorage.getItem(HINT_KEY))
-  const index = Math.min(positions[filter] ?? 0, deck.length)
+  // Endless: positions wrap round, so there is always a next card.
+  const index = deck.length ? (((positions[filter] ?? 0) % deck.length) + deck.length) % deck.length : 0
   const current = deck[index]
 
   useEffect(() => sessionStorage.setItem(POS_KEY, JSON.stringify(positions)), [positions])
@@ -98,8 +99,8 @@ export function Discover() {
 
   const go = useCallback(
     (step: 1 | -1) => {
-      const nextIndex = Math.max(0, Math.min(deck.length, index + step))
-      if (nextIndex === index) return false
+      if (deck.length < 2) return false
+      const nextIndex = (index + step + deck.length) % deck.length
       setEnter({ axis: 'y', dir: step })
       setPositions((p) => ({ ...p, [filter]: nextIndex }))
       return true
@@ -110,8 +111,8 @@ export function Discover() {
   /** Sideways: the next or previous category. Each keeps its own place. */
   const switchCategory = useCallback(
     (step: 1 | -1) => {
-      const i = FILTERS.findIndex((f) => f.id === filter) + step
-      if (i < 0 || i >= FILTERS.length) return false
+      // Loops: Talks → Music and Music → Talks.
+      const i = (FILTERS.findIndex((f) => f.id === filter) + step + FILTERS.length) % FILTERS.length
       setEnter({ axis: 'x', dir: step })
       setFilter(FILTERS[i].id)
       return true
@@ -241,7 +242,7 @@ export function Discover() {
             </div>
             {index === 0 && (
               <p className="pt-1 text-center text-[13px] text-text-muted">
-                Swipe up for more{FILTERS[FILTERS.findIndex((f) => f.id === filter) + 1] ? ` · sideways for ${FILTERS[FILTERS.findIndex((f) => f.id === filter) + 1].label.toLowerCase()}` : ''}
+                Swipe up for more · sideways for other categories
               </p>
             )}
             <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onNext={() => go(1)} onToggle={toggleSave} />
@@ -404,8 +405,8 @@ function SwipeCard({
  */
 function EdgeHints({ filter, onCategory }: { filter: Category; onCategory: (step: 1 | -1) => boolean }) {
   const i = FILTERS.findIndex((f) => f.id === filter)
-  const prev = FILTERS[i - 1]
-  const next = FILTERS[i + 1]
+  const prev = FILTERS[(i - 1 + FILTERS.length) % FILTERS.length]
+  const next = FILTERS[(i + 1) % FILTERS.length]
   const side = 'pointer-events-auto absolute top-1/2 flex w-11 -translate-y-1/2 flex-col items-center gap-1 py-3 text-[13px] font-medium text-text-muted'
   return (
     <div className="pointer-events-none absolute inset-0 z-[5]">
