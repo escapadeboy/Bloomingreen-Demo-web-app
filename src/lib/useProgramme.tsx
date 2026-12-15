@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { bundledProgramme, fetchLiveProgramme, loadLocalProgramme } from './programme'
+import { supabase } from './supabase'
 import type { Programme } from './types'
 
 const ProgrammeContext = createContext<Programme>(bundledProgramme)
@@ -10,9 +11,24 @@ export function ProgrammeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false
     loadLocalProgramme().then((p) => !cancelled && setProgramme((cur) => (cur.source === 'live' ? cur : p)))
-    fetchLiveProgramme().then((p) => !cancelled && p && setProgramme(p))
+    const load = () => fetchLiveProgramme().then((p) => !cancelled && p && setProgramme(p))
+    void load()
+    // Organiser edits (a moved set) arrive live: refetch the programme when it changes.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const channel = supabase
+      ?.channel('programme')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'programme_items' }, () => {
+        clearTimeout(timer)
+        timer = setTimeout(load, 300)
+      })
+      .subscribe()
+    const onOnline = () => void load()
+    window.addEventListener('online', onOnline)
     return () => {
       cancelled = true
+      clearTimeout(timer)
+      window.removeEventListener('online', onOnline)
+      if (channel) void supabase?.removeChannel(channel)
     }
   }, [])
 

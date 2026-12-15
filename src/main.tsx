@@ -5,7 +5,8 @@ import './index.css'
 import { AppShell } from './components/AppShell'
 import { Splash } from './components/Splash'
 import { ProgrammeProvider } from './lib/useProgramme'
-import { logEvent } from './lib/events'
+import { startAlerts } from './lib/alerts'
+import { logOpenOnce } from './lib/events'
 import { syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
@@ -38,8 +39,10 @@ const router = createBrowserRouter([
   { path: '*', element: <Navigate to="/" replace /> },
 ])
 
-// Signs in anonymously (if enabled in Supabase) and records one 'open' per page load.
-void logEvent('open')
+// One 'open' per visit for the dashboard (not counted for the organiser's own laptop view),
+// and live alerts from the organisers.
+if (!location.pathname.startsWith('/organiser')) logOpenOnce()
+startAlerts()
 void syncAllPicks()
 window.addEventListener('online', () => void syncAllPicks())
 

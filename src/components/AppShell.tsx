@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { AlertBanner } from './AlertBanner'
 import { ArtistModal } from './ArtistModal'
 import { OfflineBanner } from './OfflineBanner'
 import { TabBar } from './TabBar'
@@ -13,6 +14,7 @@ export function AppShell() {
       <TabBar />
       <ArtistModal />
       <UndoToast />
+      <AlertBanner />
     </div>
   )
 }

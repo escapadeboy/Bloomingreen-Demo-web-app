@@ -342,6 +342,7 @@ function TimelineCard({
             {saved ? <LeafIcon className="h-3 w-3 text-ink/80" /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: CAT_COLOR[item.category] }} />}
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(' ', '\u2009')}
+            {changed && <span className={`font-bold ${saved ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
           </span>
         )}
       </span>

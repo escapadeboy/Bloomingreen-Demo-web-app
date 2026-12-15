@@ -238,6 +238,11 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
           </p>
           <h2 className="mt-1 text-[26px] leading-[1.1] text-text">{item.title}</h2>
           <p className="mt-1 text-[15px] text-text-soft">{whenWhere(item, undefined, true)}</p>
+          {item.previous_starts_at && item.previous_starts_at !== item.starts_at && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-terracotta-fill px-2.5 py-0.5 text-[13px] font-semibold text-paper">
+              Moved · was {timeIST(item.previous_starts_at)}
+            </p>
+          )}
         </div>
       </div>
       {line && <p className="mt-4 text-[15px] leading-snug text-text-soft">{line}</p>}

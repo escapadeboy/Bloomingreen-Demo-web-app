@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router'
+import { unreadCount, useAlerts } from '../lib/alerts'
 import { AlertsIcon, DiscoverIcon, MapIcon, ScheduleIcon } from './icons'
 
 const TABS = [
@@ -9,6 +10,7 @@ const TABS = [
 ]
 
 export function TabBar() {
+  const unread = unreadCount(useAlerts())
   return (
     <nav
       aria-label="Main"
@@ -28,8 +30,13 @@ export function TabBar() {
             >
               {({ isActive }) => (
                 <>
-                  <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-gold/15' : ''}`}>
+                  <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-gold/15' : ''}`}>
                     <Icon className="h-[22px] w-[22px]" />
+                    {to === '/alerts' && unread > 0 && (
+                      <span className="absolute -top-1.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-terracotta-fill px-1 text-[13px] font-bold leading-none text-paper">
+                        {unread}
+                      </span>
+                    )}
                   </span>
                   {label}
                 </>
