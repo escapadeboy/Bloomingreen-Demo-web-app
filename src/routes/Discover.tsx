@@ -3,8 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BLURBS } from '../data/blurbs'
 import { Logo } from '../components/Logo'
+import { Vine } from '../components/Vine'
 import { CheckIcon, ChevronDownIcon, LeafIcon } from '../components/icons'
 import { CAT_COLOR, CardBody, MUSIC } from '../components/ActCard'
+import { LeafBurst, haptic } from '../components/LeafBurst'
 import { isSaved, removePick, savePick, usePlan } from '../lib/plan'
 import { isListening, playPreview, stopPreview, useStopPreviewOnLeave } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
@@ -178,7 +180,7 @@ export function Discover() {
               <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enterFrom={dir} onSwipe={go} />
             </div>
             {index === 0 && <p className="pt-1 text-center text-[13px] text-text-muted">Swipe up for the next one</p>}
-            <ActionBar item={current} onNext={() => go(1)} onToggle={toggleSave} />
+            <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onNext={() => go(1)} onToggle={toggleSave} />
           </>
         ) : (
           <EndOfStack
@@ -263,8 +265,49 @@ function SwipeCard({
 }
 
 /** Bottom: one strong CTA, plus a quiet Next button for people who don't swipe. */
-function ActionBar({ item, onNext, onToggle }: { item: ProgrammeItem; onNext: () => void; onToggle: () => void }) {
+function ActionBar({ item, color, onNext, onToggle }: { item: ProgrammeItem; color: string; onNext: () => void; onToggle: () => void }) {
+  const navigate = useNavigate()
   const saved = isSaved(item.id)
+  // After adding: a leaf burst and "Added" for a moment, then the button becomes "View my plan".
+  const [phase, setPhase] = useState<'idle' | 'added' | 'view'>('idle')
+  const [burst, setBurst] = useState(0)
+  useEffect(() => {
+    if (phase !== 'added') return
+    const t = setTimeout(() => setPhase('view'), 1100)
+    return () => clearTimeout(t)
+  }, [phase])
+
+  function add() {
+    onToggle()
+    setBurst((b) => b + 1)
+    haptic()
+    setPhase('added')
+  }
+
+  let main: React.ReactNode
+  if (saved && phase === 'added') {
+    main = (
+      <button disabled className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-gold text-[17px] font-semibold text-ink">
+        <CheckIcon className="h-5 w-5" /> Added to your plan
+      </button>
+    )
+  } else if (saved) {
+    main = (
+      <button
+        onClick={() => navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)}
+        className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full border-2 border-gold bg-bg/60 text-[17px] font-semibold text-gold"
+      >
+        View my plan <span aria-hidden>→</span>
+      </button>
+    )
+  } else {
+    main = (
+      <button onClick={add} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-gold text-[17px] font-semibold text-ink shadow-[0_6px_0_-2px_#8F7440]">
+        <LeafIcon className="h-5 w-5" /> Add to my plan
+      </button>
+    )
+  }
+
   return (
     <div className="relative z-10 px-5 pb-4 pt-2">
       <div className="flex items-center gap-3">
@@ -275,17 +318,16 @@ function ActionBar({ item, onNext, onToggle }: { item: ProgrammeItem; onNext: ()
         >
           <ChevronDownIcon className="h-6 w-6" />
         </button>
-        <button
-          onClick={onToggle}
-          aria-pressed={saved}
-          className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[17px] font-semibold ${
-            saved ? 'border border-gold bg-bg/60 text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
-          }`}
-        >
-          {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
-          {saved ? 'In your plan' : 'Add to my plan'}
-        </button>
+        <div className="relative flex flex-1">
+          {main}
+          <LeafBurst burst={burst} color={color} />
+        </div>
       </div>
+      {saved && phase === 'view' && (
+        <button onClick={onToggle} className="mx-auto mt-1 block min-h-11 px-4 text-[14px] font-medium text-text-soft underline underline-offset-4">
+          Remove from plan
+        </button>
+      )}
     </div>
   )
 }
@@ -294,9 +336,9 @@ function EndOfStack({ label, onBack, onRestart }: { label: string; onBack: () =>
   const navigate = useNavigate()
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-      <LeafIcon className="h-10 w-10 text-gold" />
-      <h2 className="mt-3 text-[28px] text-text">That’s all the {label.toLowerCase()}</h2>
-      <p className="mt-2 text-[15px] text-text-soft">See how your picks fit together, with clashes and walking time.</p>
+      <Vine className="w-56" />
+      <h2 className="mt-4 text-[28px] text-text">You’ve wandered through all the {label.toLowerCase()}</h2>
+      <p className="mt-2 text-[15px] text-text-soft">Your picks are waiting on the schedule, joined up with the walk between stages.</p>
       <button onClick={() => navigate('/schedule')} className="mt-6 h-14 w-full rounded-full bg-gold text-[17px] font-semibold text-ink">
         See my plan
       </button>

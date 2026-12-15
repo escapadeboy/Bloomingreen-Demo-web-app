@@ -9,6 +9,8 @@ import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { ProgrammeItem, Stage } from '../lib/types'
 import { CAT_COLOR, CategoryGlyph, MUSIC } from './ActCard'
+import { LeafBurst, haptic } from './LeafBurst'
+import { StageMark } from './StageMark'
 import { BLURBS } from '../data/blurbs'
 import { whenWhere } from '../lib/format'
 import { togglePreview, usePreviewState } from '../lib/usePreview'
@@ -42,6 +44,7 @@ export function ArtistModal() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
   const item = items.find((i) => i.id === id)
   const [tip, setTip] = useState(false)
+  const [burst, setBurst] = useState(0)
 
   // Sets on at the same moment (start of this one), in stage order, for side-swiping.
   const slot = useMemo(() => {
@@ -98,6 +101,8 @@ export function ArtistModal() {
     if (!item) return
     if (isSaved(item.id)) return removePick(item.id, 'modal')
     savePick(item.id, 'modal')
+    setBurst((b) => b + 1)
+    haptic()
     if (!localStorage.getItem(FIRST_SAVE_KEY)) {
       localStorage.setItem(FIRST_SAVE_KEY, '1')
       setTip(true)
@@ -166,6 +171,8 @@ export function ArtistModal() {
               </div>
             </div>
           )}
+          <div className="relative">
+          <LeafBurst burst={burst} color={stage?.color} />
           <button
             onClick={toggle}
             aria-pressed={saved}
@@ -176,6 +183,7 @@ export function ArtistModal() {
             {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
             {saved ? 'In your plan · tap to remove' : 'Add to my plan'}
           </button>
+          </div>
           {tip && from !== 'schedule' && (
             <button onClick={() => navigate('/schedule')} className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4">
               Saved. See it on the schedule
@@ -232,7 +240,8 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em]" style={{ color }}>
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.14em]" style={{ color }}>
+            <StageMark id={stage?.id} color={color} className="h-4 w-4" />
             {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
           </p>
           <h2 className="mt-1 text-[26px] leading-[1.1] text-text">{item.title}</h2>

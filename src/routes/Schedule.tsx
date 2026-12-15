@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
 import { CAT_COLOR } from '../components/ActCard'
 import { Logo } from '../components/Logo'
+import { StageMark } from '../components/StageMark'
+import { Vine } from '../components/Vine'
 import { LeafIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
 import { walkMinutes } from '../data/walk'
 import { duration, timeIST } from '../lib/format'
@@ -135,6 +137,19 @@ export function Schedule() {
           </div>
         )}
         <NextUp day={day} />
+        {plan.length === 0 && (
+          <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
+            <Vine className="mx-auto w-40" />
+            <p className="mt-1 text-[15px] text-text">Nothing picked yet. The forest is wide open.</p>
+            <p className="text-[13px] text-text-soft">
+              Tap any card to add it, or{' '}
+              <Link to="/discover" className="font-semibold text-gold underline underline-offset-4">
+                discover by listening
+              </Link>
+              .
+            </p>
+          </div>
+        )}
         {layout === 'timeline' && <AllDayStrip />}
       </div>
 
@@ -224,7 +239,7 @@ function Timeline({
           <div className="sticky left-0 z-10 shrink-0 bg-bg" style={{ width: GUTTER }} />
           {cols.map((s) => (
             <div key={s.id} className="flex shrink-0 items-center gap-1.5 px-1.5" style={{ width: colW }}>
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
+              <StageMark id={s.id} color={s.color} className="h-4 w-4" />
               <span className="truncate text-[13px] font-semibold text-text">{s.name.replace(' Stage', '').replace('After Experiences', 'After')}</span>
             </div>
           ))}
@@ -457,7 +472,7 @@ function ListView({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-semibold">{i.title}</span>
                       <span className={`mt-0.5 inline-flex items-center gap-1 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
-                        <span className="h-2 w-2 rounded-full" style={{ background: s?.color }} />
+                        <StageMark id={s?.id} color={saved ? '#161D13' : (s?.color ?? '#93B4CF')} className="h-3.5 w-3.5" />
                         {s?.name}
                       </span>
                     </span>
