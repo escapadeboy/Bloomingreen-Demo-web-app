@@ -249,7 +249,7 @@ export function Discover() {
                 Swipe up for more · sideways for other categories
               </p>
             )}
-            <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onNext={() => go(1)} onToggle={toggleSave} />
+            <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onToggle={toggleSave} />
           </>
         ) : (
           <motion.div
@@ -432,7 +432,7 @@ function EdgeHints({ filter, onCategory }: { filter: Category; onCategory: (step
 
 /** Bottom: one strong CTA, plus a quiet Next button for people who don't swipe. */
 /** Bottom row: [next] plus the shared add interaction (Add → ✕ + View in plan). */
-function ActionBar({ item, color, onNext, onToggle }: { item: ProgrammeItem; color: string; onNext: () => void; onToggle: () => void }) {
+function ActionBar({ item, color, onToggle }: { item: ProgrammeItem; color: string; onToggle: () => void }) {
   const navigate = useNavigate()
   const saved = isSaved(item.id)
   return (
@@ -444,15 +444,6 @@ function ActionBar({ item, color, onNext, onToggle }: { item: ProgrammeItem; col
         afterLabel="View in plan"
         onAfter={() => navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)}
         color={color}
-        leading={
-          <button
-            onClick={onNext}
-            aria-label="Next"
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-text/30 bg-bg/60 text-text"
-          >
-            <ChevronDownIcon className="h-6 w-6" />
-          </button>
-        }
       />
     </div>
   )
