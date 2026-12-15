@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { NavLink } from 'react-router'
 import { unreadCount, useAlerts } from '../lib/alerts'
 import { AlertsIcon, DiscoverIcon, MapIcon, ScheduleIcon } from './icons'
@@ -30,8 +31,21 @@ export function TabBar() {
             >
               {({ isActive }) => (
                 <>
-                  <span className={`relative flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-gold/15' : ''}`}>
-                    <Icon className="h-[22px] w-[22px]" />
+                  <span className="relative flex h-7 w-12 items-center justify-center rounded-full">
+                    {isActive && (
+                      <motion.span
+                        layoutId="tab-pill"
+                        className="absolute inset-0 rounded-full bg-gold/15"
+                        transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                      />
+                    )}
+                    <motion.span
+                      className="relative"
+                      animate={{ scale: isActive ? [1, 1.18, 1] : 1 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                    >
+                      <Icon className="h-[22px] w-[22px]" />
+                    </motion.span>
                     {to === '/alerts' && unread > 0 && (
                       <span className="absolute -top-1.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-terracotta-fill px-1 text-[13px] font-bold leading-none text-paper">
                         {unread}

@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
@@ -6,7 +7,7 @@ import { CAT_COLOR, MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { Vine } from '../components/Vine'
-import { CheckIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
+import { CheckIcon, LeafIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
 import { walkMinutes } from '../data/walk'
 import { duration, timeIST } from '../lib/format'
 import { logEvent } from '../lib/events'
@@ -51,6 +52,13 @@ export function Schedule() {
   const day = (Number(params.get('day')) || today || 1) as 1 | 2 | 3
   const [layout, setLayout] = useState<'timeline' | 'list'>('timeline')
   const [filter, setFilter] = useState<Category | null>(null)
+  const [mine, setMine] = useState(false)
+  // Which way the day changed, so the new day slides in from that side.
+  const prevDay = useRef(day)
+  const dayDir = day === prevDay.current ? 0 : day > prevDay.current ? 1 : -1
+  useEffect(() => {
+    prevDay.current = day
+  }, [day])
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
 
   const dayItems = useMemo(() => items.filter((i) => i.slot === 'timed' && i.day === day), [items, day])
@@ -130,6 +138,16 @@ export function Schedule() {
       <div className="sticky z-30 bg-bg" style={pin}>
         {(
           <div role="group" aria-label="Filter" className="flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            <button
+              aria-pressed={mine}
+              onClick={() => setMine(!mine)}
+              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold transition-colors ${
+                mine ? 'bg-gold text-ink' : 'border border-gold/60 bg-surface text-gold'
+              }`}
+            >
+              <LeafIcon className="h-4 w-4" />
+              My plan
+            </button>
             {FILTERS.map((f) => {
               const on = filter === f.id
               return (
@@ -165,11 +183,18 @@ export function Schedule() {
         {layout === 'timeline' && <AllDayStrip />}
       </div>
 
-      {layout === 'timeline' ? (
-        <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} scroller={scroller} width={width} onToggle={togglePick} shake={shake} />
-      ) : (
-        <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} scroller={scroller} onToggle={togglePick} shake={shake} />
-      )}
+      <motion.div
+        key={`${layout}-${day}`}
+        initial={dayDir ? { x: dayDir * 48, opacity: 0 } : { opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.24, ease: 'easeOut' }}
+      >
+        {layout === 'timeline' ? (
+          <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} mine={mine} scroller={scroller} width={width} onToggle={togglePick} shake={shake} />
+        ) : (
+          <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} />
+        )}
+      </motion.div>
     </div>
   )
 }
@@ -194,6 +219,7 @@ function Timeline({
   stages,
   plan,
   filter,
+  mine,
   scroller,
   width,
   onToggle,
@@ -204,6 +230,7 @@ function Timeline({
   stages: Stage[]
   plan: string[]
   filter: Category | null
+  mine: boolean
   scroller: React.RefObject<HTMLDivElement | null>
   width: number
   onToggle: (item: ProgrammeItem) => void
@@ -326,6 +353,7 @@ function Timeline({
                   onOpen={() => open(i.id, 'schedule')}
                   onToggle={() => onToggle(i)}
                   shakeKey={shake.ids.includes(i.id) ? shake.n : 0}
+                  hidden={mine && !plan.includes(i.id)}
                 />
               )
             }),
@@ -361,6 +389,7 @@ function TimelineCard({
   onOpen,
   onToggle,
   shakeKey,
+  hidden = false,
 }: {
   color: string
   item: ProgrammeItem
@@ -373,6 +402,7 @@ function TimelineCard({
   onOpen: () => void
   onToggle: () => void
   shakeKey: number
+  hidden?: boolean
 }) {
   const h = Math.max(18, (endMin(item) - startMin(item)) * PX - 3)
   const tiny = h < 30
@@ -385,7 +415,9 @@ function TimelineCard({
   return (
     <div
       key={shakeKey}
-      className={`absolute z-[2] overflow-hidden rounded-[12px] ${saved ? 'text-ink' : 'text-text'} ${playing ? 'now-playing' : ''} ${shakeKey ? 'shake' : ''}`}
+      data-card
+      aria-hidden={hidden || undefined}
+      className={`absolute z-[2] overflow-hidden rounded-[12px] ${hidden ? 'pointer-events-none' : ''} ${saved ? 'text-ink' : 'text-text'} ${playing ? 'now-playing' : ''} ${shakeKey ? 'shake' : ''}`}
       style={{
         top: top + 1,
         left: left + 3,
@@ -394,7 +426,9 @@ function TimelineCard({
         background: saved ? color : `linear-gradient(180deg, ${color}3D, ${color}24)`,
         borderTop: saved ? undefined : `3px solid ${color}`,
         boxShadow: saved ? `0 0 0 1px ${color}, 0 8px 22px -8px ${color}` : undefined,
-        transition: 'background 250ms ease-out, box-shadow 250ms ease-out',
+        transition: 'background 250ms ease-out, box-shadow 250ms ease-out, opacity 300ms ease-out, transform 300ms ease-out',
+        opacity: hidden ? 0.08 : 1,
+        transform: hidden ? 'scale(0.92)' : undefined,
         ['--glow' as string]: color,
       }}
     >
@@ -533,6 +567,7 @@ function ListView({
   stageById,
   plan,
   filter,
+  mine,
   scroller,
   onToggle,
   shake,
@@ -542,6 +577,7 @@ function ListView({
   stageById: Record<string, Stage>
   plan: string[]
   filter: Category | null
+  mine: boolean
   scroller: React.RefObject<HTMLDivElement | null>
   onToggle: (item: ProgrammeItem) => void
   shake: { ids: string[]; n: number }
@@ -552,7 +588,9 @@ function ListView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day])
   const open = useOpenItem()
-  const shown = (filter ? items.filter((i) => i.category === filter) : items).sort((a, b) => startMin(a) - startMin(b))
+  const shown = (filter ? items.filter((i) => i.category === filter) : items)
+    .filter((i) => !mine || plan.includes(i.id))
+    .sort((a, b) => startMin(a) - startMin(b))
   const picks = items.filter((i) => plan.includes(i.id))
   const groups = new Map<number, ProgrammeItem[]>()
   shown.forEach((i) => {
@@ -581,6 +619,7 @@ function ListView({
               const shakeKey = shake.ids.includes(i.id) ? shake.n : 0
               return (
                 <li
+                  data-card
                   key={`${i.id}-${shakeKey}`}
                   className={`relative flex items-center overflow-hidden rounded-2xl ${shakeKey ? 'shake' : ''}`}
                   style={{

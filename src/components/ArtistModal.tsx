@@ -19,9 +19,15 @@ import { ExternalIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
 const FIRST_SAVE_KEY = 'bloom.firstSaveTip'
 
 /** Open the artist modal from anywhere: adds ?item=…&from=… to the current URL. */
+let origin: { rect: DOMRect; at: number } | null = null
+
 export function useOpenItem() {
   const [params, setParams] = useSearchParams()
   return (id: string, from: string) => {
+    // Remember the tapped card so the sheet can grow out of it.
+    const el = document.activeElement as HTMLElement | null
+    const card = el?.closest('[data-card]') ?? el
+    if (card && card !== document.body) origin = { rect: card.getBoundingClientRect(), at: Date.now() }
     const next = new URLSearchParams(params)
     next.set('item', id)
     next.set('from', from)
@@ -119,9 +125,10 @@ export function ArtistModal() {
       />
       <motion.div
         className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col overflow-clip rounded-t-[28px] border-t border-line bg-surface"
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
+        initial={sheetStart()}
+        animate={{ y: 0, x: 0, scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+        style={{ transformOrigin: '50% 0%' }}
       >
         {/* A wash of the stage colour at the top of the sheet */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(${stage?.color ?? '#93B4CF'}38, transparent)` }} />
@@ -307,3 +314,19 @@ function SwipeableCard({ children, onClose, onStep }: { children: React.ReactNod
 }
 
 export type { ProgrammeItem }
+
+/** The sheet grows out of the card that was tapped (within the last half second); else it slides up. */
+function sheetStart() {
+  const o = origin
+  origin = null
+  if (!o || Date.now() - o.at > 600 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { y: '100%' }
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const w = Math.min(vw, 448)
+  return {
+    x: o.rect.left + o.rect.width / 2 - vw / 2,
+    y: o.rect.top - vh * 0.12,
+    scale: Math.max(0.2, o.rect.width / w),
+    opacity: 0.5,
+  }
+}
