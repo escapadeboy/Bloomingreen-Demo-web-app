@@ -1,10 +1,10 @@
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BLURBS } from '../data/blurbs'
 import musicData from '../data/music.json'
 import { Logo } from '../components/Logo'
-import { CheckIcon, CloseIcon, ExternalIcon, LeafIcon, PauseIcon, PlayIcon } from '../components/icons'
+import { CheckIcon, ChevronDownIcon, ExternalIcon, LeafIcon, PauseIcon, PlayIcon } from '../components/icons'
 import { whenWhere } from '../lib/format'
 import { isSaved, removePick, savePick, usePlan } from '../lib/plan'
 import { isListening, playPreview, stopPreview, togglePreview, usePreviewState, useStopPreviewOnLeave } from '../lib/usePreview'
@@ -20,7 +20,7 @@ const FILTERS: { id: Category; label: string }[] = [
   { id: 'experience', label: 'Experiences' },
   { id: 'conversation', label: 'Talks' },
 ]
-const SEEN_KEY = 'bloom.discover.seen'
+const POS_KEY = 'bloom.discover.positions'
 const MILESTONE_KEY = 'bloom.discover.milestone5'
 
 const CAT_COLOR: Record<Category, string> = {
@@ -48,11 +48,11 @@ function useDeck(category: Category) {
   )
 }
 
-function readSeen(): string[] {
+function readPositions(): Partial<Record<Category, number>> {
   try {
-    return JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? '[]')
+    return JSON.parse(sessionStorage.getItem(POS_KEY) ?? '{}')
   } catch {
-    return []
+    return {}
   }
 }
 
@@ -64,14 +64,14 @@ export function Discover() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
   const [filter, setFilter] = useState<Category>('music')
   const deck = useDeck(filter)
-  const [seen, setSeen] = useState<string[]>(readSeen)
-  const [history, setHistory] = useState<{ id: string; saved: boolean }[]>([])
+  // Where you are in each filter's stack, kept for this visit.
+  const [positions, setPositions] = useState(readPositions)
+  const [dir, setDir] = useState<1 | -1>(1)
   const [milestone, setMilestone] = useState(false)
+  const index = Math.min(positions[filter] ?? 0, deck.length)
+  const current = deck[index]
 
-  useEffect(() => sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen)), [seen])
-
-  const remaining = deck.filter((i) => !seen.includes(i.id))
-  const current = remaining[0]
+  useEffect(() => sessionStorage.setItem(POS_KEY, JSON.stringify(positions)), [positions])
 
   // Once someone has pressed play, each new music card starts its preview on its own.
   useEffect(() => {
@@ -81,35 +81,55 @@ export function Discover() {
     else stopPreview()
   }, [current])
 
-  function advance(saved: boolean) {
-    if (!current) return
-    if (saved) {
-      savePick(current.id)
-      if (plan.length + 1 === 5 && !localStorage.getItem(MILESTONE_KEY)) {
-        localStorage.setItem(MILESTONE_KEY, '1')
-        setMilestone(true)
-      }
-    }
-    setHistory((h) => [...h.slice(-9), { id: current.id, saved }])
-    setSeen((s) => [...s, current.id])
-  }
+  const go = useCallback(
+    (step: 1 | -1) => {
+      const nextIndex = Math.max(0, Math.min(deck.length, index + step))
+      if (nextIndex === index) return false
+      setDir(step)
+      setPositions((p) => ({ ...p, [filter]: nextIndex }))
+      return true
+    },
+    [deck.length, index, filter],
+  )
 
-  function undo() {
-    const last = history.at(-1)
-    if (!last) return
-    setHistory((h) => h.slice(0, -1))
-    setSeen((s) => s.filter((x) => x !== last.id))
-    // An undone save is removed from the plan too, so Undo means "as if I never swiped".
-    if (last.saved) removePick(last.id)
+  // Keyboard and mouse wheel on laptops: down = next, up = previous.
+  useEffect(() => {
+    let last = 0
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') go(1)
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') go(-1)
+    }
+    const onWheel = (e: WheelEvent) => {
+      const now = Date.now()
+      if (Math.abs(e.deltaY) < 25 || now - last < 500) return
+      last = now
+      go(e.deltaY > 0 ? 1 : -1)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('wheel', onWheel, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('wheel', onWheel)
+    }
+  }, [go])
+
+  function toggleSave() {
+    if (!current) return
+    if (isSaved(current.id)) return removePick(current.id)
+    savePick(current.id)
+    if (plan.length + 1 === 5 && !localStorage.getItem(MILESTONE_KEY)) {
+      localStorage.setItem(MILESTONE_KEY, '1')
+      setMilestone(true)
+    }
   }
 
   const music = current ? MUSIC[current.id] : null
   const bgArt = music?.art
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col overflow-hidden">
+    <div className="relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col overflow-clip">
       {/* Blurred album art background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 overflow-clip">
         {bgArt ? (
           <div
             key={bgArt}
@@ -164,14 +184,21 @@ export function Discover() {
         {current ? (
           <>
             <div className="relative min-h-0 flex-1">
-              <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} onDone={advance} />
+              <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enterFrom={dir} onSwipe={go} />
             </div>
-            <ActionBar item={current} onSkip={() => advance(false)} onSave={() => advance(true)} onUndo={history.length ? undo : undefined} />
+            <p aria-live="polite" className="pt-1 text-center text-[13px] text-text-muted">
+              {index === 0 ? 'Swipe up for the next one' : `${index + 1} of ${deck.length}`}
+            </p>
+            <ActionBar item={current} onNext={() => go(1)} onToggle={toggleSave} />
           </>
         ) : (
           <EndOfStack
             label={FILTERS.find((f) => f.id === filter)!.label}
-            onRestart={() => setSeen((s) => s.filter((id) => !deck.some((d) => d.id === id)))}
+            onBack={() => go(-1)}
+            onRestart={() => {
+              setDir(1)
+              setPositions((p) => ({ ...p, [filter]: 0 }))
+            }}
           />
         )}
       </main>
@@ -189,7 +216,7 @@ export function Discover() {
               See your day
             </button>
             <button onClick={() => setMilestone(false)} className="mt-2 min-h-11 w-full text-[15px] font-medium text-text-soft">
-              Keep swiping
+              Keep exploring
             </button>
           </div>
         </div>
@@ -198,50 +225,50 @@ export function Discover() {
   )
 }
 
-/** The draggable top card: right saves, left skips. Swiping is the shortcut; the buttons do the same. */
-function SwipeCard({ item, stage, onDone }: { item: ProgrammeItem; stage?: Stage; onDone: (saved: boolean) => void }) {
-  const x = useMotionValue(0)
-  const rotate = useTransform(x, [-240, 240], [-8, 8])
-  const saveOpacity = useTransform(x, [30, 110], [0, 1])
-  const skipOpacity = useTransform(x, [-110, -30], [1, 0])
+/**
+ * The current card. Swipe up = next, down = previous. Swiping only browses:
+ * nothing is added to the plan without the button (no accidental saves).
+ */
+function SwipeCard({
+  item,
+  stage,
+  enterFrom,
+  onSwipe,
+}: {
+  item: ProgrammeItem
+  stage?: Stage
+  enterFrom: 1 | -1
+  onSwipe: (step: 1 | -1) => boolean
+}) {
+  const y = useMotionValue(0)
+  const opacity = useTransform(y, [-260, 0, 260], [0.2, 1, 0.2])
   const done = useRef(false)
 
-  function finish(dir: 1 | -1) {
-    if (done.current) return
-    done.current = true
-    animate(x, dir * 520, { duration: 0.22, ease: 'easeIn' }).then(() => onDone(dir === 1))
-  }
-
   function onDragEnd(_: unknown, info: PanInfo) {
-    if (info.offset.x > 100 || info.velocity.x > 600) finish(1)
-    else if (info.offset.x < -100 || info.velocity.x < -600) finish(-1)
-    else animate(x, 0, { type: 'spring', stiffness: 400, damping: 30 })
+    const step = info.offset.y < -80 || info.velocity.y < -500 ? 1 : info.offset.y > 80 || info.velocity.y > 500 ? -1 : 0
+    if (step && !done.current) {
+      done.current = true
+      animate(y, step === 1 ? -420 : 420, { duration: 0.18, ease: 'easeIn' }).then(() => {
+        if (!onSwipe(step as 1 | -1)) {
+          done.current = false
+          animate(y, 0, { type: 'spring', stiffness: 400, damping: 32 })
+        }
+      })
+    } else animate(y, 0, { type: 'spring', stiffness: 400, damping: 32 })
   }
 
   return (
     <motion.div
-      className="absolute inset-0 touch-pan-y"
-      style={{ x, rotate }}
-      drag="x"
-      dragSnapToOrigin={false}
-      dragElastic={0.9}
+      className="absolute inset-0 touch-none"
+      style={{ y, opacity }}
+      initial={{ y: enterFrom * 140, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      drag="y"
+      dragElastic={0.7}
       onDragEnd={onDragEnd}
     >
       <CardBody item={item} stage={stage} />
-      <motion.span
-        aria-hidden
-        style={{ opacity: saveOpacity }}
-        className="pointer-events-none absolute left-6 top-6 flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-[15px] font-bold text-ink"
-      >
-        <LeafIcon className="h-4 w-4" /> Add
-      </motion.span>
-      <motion.span
-        aria-hidden
-        style={{ opacity: skipOpacity }}
-        className="pointer-events-none absolute right-6 top-6 rounded-full border border-text/60 bg-bg/70 px-3 py-1.5 text-[15px] font-bold text-text"
-      >
-        Skip
-      </motion.span>
     </motion.div>
   )
 }
@@ -365,41 +392,35 @@ function CategoryGlyph({ category, color }: { category: Category; color: string 
   )
 }
 
-/** Bottom: one strong CTA, a quiet Skip, and Undo after a swipe. */
-function ActionBar({ item, onSkip, onSave, onUndo }: { item: ProgrammeItem; onSkip: () => void; onSave: () => void; onUndo?: () => void }) {
+/** Bottom: one strong CTA, plus a quiet Next button for people who don't swipe. */
+function ActionBar({ item, onNext, onToggle }: { item: ProgrammeItem; onNext: () => void; onToggle: () => void }) {
   const saved = isSaved(item.id)
   return (
     <div className="relative z-10 px-5 pb-4 pt-2">
-      <div className="mb-1 flex h-11 items-center justify-center">
-        {onUndo && (
-          <button onClick={onUndo} className="min-h-11 px-4 text-[15px] font-medium text-text-soft underline underline-offset-4">
-            Undo
-          </button>
-        )}
-      </div>
       <div className="flex items-center gap-3">
         <button
-          onClick={onSkip}
-          aria-label={`Skip ${item.title}`}
+          onClick={onNext}
+          aria-label="Next"
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-text/30 bg-bg/60 text-text"
         >
-          <CloseIcon className="h-6 w-6" />
+          <ChevronDownIcon className="h-6 w-6" />
         </button>
         <button
-          onClick={onSave}
+          onClick={onToggle}
+          aria-pressed={saved}
           className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[17px] font-semibold ${
             saved ? 'border border-gold bg-bg/60 text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
           }`}
         >
           {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
-          {saved ? 'In your plan · Next' : 'Add to my plan'}
+          {saved ? 'In your plan' : 'Add to my plan'}
         </button>
       </div>
     </div>
   )
 }
 
-function EndOfStack({ label, onRestart }: { label: string; onRestart: () => void }) {
+function EndOfStack({ label, onBack, onRestart }: { label: string; onBack: () => void; onRestart: () => void }) {
   const navigate = useNavigate()
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
@@ -411,6 +432,9 @@ function EndOfStack({ label, onRestart }: { label: string; onRestart: () => void
       </button>
       <button onClick={onRestart} className="mt-2 min-h-11 w-full text-[15px] font-medium text-text-soft">
         Start {label.toLowerCase()} again
+      </button>
+      <button onClick={onBack} className="min-h-11 w-full text-[15px] font-medium text-text-soft">
+        Back to the last one
       </button>
     </div>
   )
