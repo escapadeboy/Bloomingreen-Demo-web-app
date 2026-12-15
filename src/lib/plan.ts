@@ -44,7 +44,11 @@ export const isSaved = (id: string) => current.includes(id)
 export function savePick(id: string, source = 'discover') {
   if (isSaved(id)) return
   recordUndo(`Added ${title(id)}`)
+  // Where the tap came from, so a leaf can fly from there to the Schedule tab.
+  const el = document.activeElement as HTMLElement | null
+  const r = el && el !== document.body ? el.getBoundingClientRect() : null
   addRaw(id, source)
+  window.dispatchEvent(new CustomEvent('bloom:saved', { detail: { id, x: r ? r.left + r.width / 2 : null, y: r ? r.top + r.height / 2 : null } }))
 }
 
 function addRaw(id: string, source: string) {

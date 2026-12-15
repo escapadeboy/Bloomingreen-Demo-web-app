@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
@@ -589,10 +590,43 @@ function Route({ a, b, k }: { a: Point; b: Point; k: number }) {
   const d = `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
   const s = 1 / Math.max(k, 0.3) // keep the line about the same thickness on screen
   return (
-    <g>
-      <path d={d} fill="none" stroke="#93B4CF" strokeOpacity="0.28" strokeWidth={16 * s} strokeLinecap="round" />
-      <path d={d} fill="none" stroke="#93B4CF" strokeWidth={4 * s} strokeLinecap="round" strokeDasharray={`${10 * s} ${8 * s}`} className="river-flow" />
-      <circle cx={a.x} cy={a.y} r={9 * s} fill="#93B4CF" stroke="#161D13" strokeWidth={3 * s} />
+    // Keyed on the two ends, so a new route draws itself from where you are to the stage.
+    <g key={`${a.x},${a.y}-${b.x},${b.y}`}>
+      <motion.path
+        d={d}
+        fill="none"
+        stroke="#93B4CF"
+        strokeOpacity="0.28"
+        strokeWidth={16 * s}
+        strokeLinecap="round"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.7, ease: [0.3, 0.7, 0.3, 1] }}
+      />
+      <motion.path
+        d={d}
+        fill="none"
+        stroke="#93B4CF"
+        strokeWidth={4 * s}
+        strokeLinecap="round"
+        strokeDasharray={`${10 * s} ${8 * s}`}
+        className="river-flow"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.55, duration: 0.3 }}
+      />
+      <motion.circle
+        cx={a.x}
+        cy={a.y}
+        r={9 * s}
+        fill="#93B4CF"
+        stroke="#161D13"
+        strokeWidth={3 * s}
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      />
     </g>
   )
 }

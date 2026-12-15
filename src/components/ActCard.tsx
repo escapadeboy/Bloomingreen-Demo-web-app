@@ -52,6 +52,13 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
             <CategoryGlyph category={item.category} color={stage?.color ?? CAT_COLOR[item.category]} />
           </div>
         )}
+        {playing && !peek && (
+          <span aria-hidden className="absolute left-3 top-3 flex h-7 items-end gap-[3px] rounded-full bg-ink/70 px-2.5 py-1.5 backdrop-blur-sm">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="eq-bar w-[3px] rounded-full bg-gold" style={{ animationDelay: `${i * -0.23}s` }} />
+            ))}
+          </span>
+        )}
         {music && !peek && (
           <button
             onClick={() => togglePreview(item.id, music.preview)}
