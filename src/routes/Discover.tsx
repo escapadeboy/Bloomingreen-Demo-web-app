@@ -298,7 +298,7 @@ function ActionBar({ item, color, onNext, onToggle }: { item: ProgrammeItem; col
               key="remove"
               onClick={onToggle}
               aria-label="Remove from plan"
-              className="flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-terracotta-fill text-paper"
+              className="flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-terracotta bg-bg/60 text-terracotta"
               initial={{ width: 0, opacity: 0, scale: 0.4 }}
               animate={{ width: 56, opacity: 1, scale: 1 }}
               exit={{ width: 0, opacity: 0, scale: 0.4 }}
