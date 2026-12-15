@@ -23,6 +23,7 @@ export function Alerts() {
 
   return (
     <div className="px-4 pb-8 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+      <h1 className="sr-only">Alerts</h1>
       <div className="flex items-center justify-between">
         <Logo />
         <span className="text-[13px] text-text-muted">From the organisers</span>

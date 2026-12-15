@@ -25,7 +25,7 @@ import type { Category, ProgrammeItem, Stage } from '../lib/types'
  * sideways scroll. With a category filter on, fewer columns stretch to fill the width.
  */
 const PX = 1.2
-const GUTTER = 40
+const GUTTER = 46
 const MIN_COL = 92
 const HEADER_H = 44
 const BAR_H = 60 // pinned day bar
@@ -205,7 +205,7 @@ function SegButton({ active, onClick, children, grow }: { active: boolean; onCli
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`min-h-10 rounded-full px-3 text-[14px] font-semibold ${grow ? 'flex-1' : ''} ${active ? 'bg-text text-ink' : 'text-text-soft'}`}
+      className={`min-h-11 rounded-full px-3 text-[14px] font-semibold ${grow ? 'flex-1' : ''} ${active ? 'bg-text text-ink' : 'text-text-soft'}`}
     >
       {children}
     </button>
@@ -320,14 +320,14 @@ function Timeline({
           <div aria-hidden className="absolute right-0 w-[3px] rounded-full opacity-80" style={{ top: PAD, height, background: skyGradient(range.from, range.to) }} />
           {nowMin !== null && nowMin >= range.from && nowMin <= range.to && (
             <span aria-hidden className="absolute right-0 z-[1] flex -translate-y-1/2 items-center" style={{ top: PAD + (nowMin - range.from) * PX }}>
-              <span className="rounded-full bg-gold px-1 text-[11px] font-bold leading-4 text-ink">NOW</span>
+              <span className="rounded-full bg-gold px-1 text-[13px] font-bold leading-4 text-ink">NOW</span>
               <span className="-ml-0.5 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_3px_rgba(212,176,106,0.7)]" />
             </span>
           )}
           {hours.slice(0, -1).map((h) => (
             <span key={h} className="absolute left-0 w-full -translate-y-1/2 pr-2 text-right font-serif text-[14px] leading-none text-text-soft" style={{ top: PAD + (h - range.from) * PX }}>
               {hourNum(h)}
-              <span className="ml-px font-sans text-[10px] text-text-muted">{hourAmPm(h)}</span>
+              <span className="ml-px font-sans text-[13px] text-text-muted">{hourAmPm(h)}</span>
             </span>
           ))}
         </div>
@@ -445,7 +445,7 @@ function TimelineCard({
           {item.title}
         </span>
         {!tiny && (
-          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'rgba(22,29,19,0.75)' : color }}>
+          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'var(--color-ink)' : lift(color) }}>
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(' ', '\u2009')}
             {changed && <span className={`font-bold ${saved ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
@@ -550,7 +550,7 @@ function AllDayStrip() {
           <button
             key={i.id}
             onClick={() => open(i.id, 'schedule')}
-            className={`min-h-9 shrink-0 rounded-full px-3 text-[13px] font-medium ${plan.includes(i.id) ? 'bg-paper text-ink' : 'border border-line bg-surface text-text'}`}
+            className={`min-h-11 shrink-0 rounded-full px-3 text-[13px] font-medium ${plan.includes(i.id) ? 'bg-paper text-ink' : 'border border-line bg-surface text-text'}`}
           >
             {i.title}
           </button>
@@ -825,4 +825,11 @@ function skyGradient(from: number, to: number) {
   const stops: string[] = []
   for (let m = from; m <= to; m += 30) stops.push(`${skyAt(m)} ${(((m - from) / Math.max(1, to - from)) * 100).toFixed(1)}%`)
   return `linear-gradient(180deg, ${stops.join(', ')})`
+}
+
+/** A stage colour mixed 30% toward the cream text, so small times on tinted cards stay above 4.5:1. */
+function lift(hex: string) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const t = [0xef, 0xe6, 0xd2]
+  return `rgb(${c.map((v, i) => Math.round(v * 0.7 + t[i] * 0.3)).join(',')})`
 }

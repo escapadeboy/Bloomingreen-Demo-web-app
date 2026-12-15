@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
@@ -10,11 +11,7 @@ import { logOpenOnce } from './lib/events'
 import { syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
-import { MapScreen } from './routes/MapScreen'
-import { Organiser } from './routes/Organiser'
-import { Roadmap } from './routes/Roadmap'
 import { Schedule } from './routes/Schedule'
-import { SharedPlan } from './routes/SharedPlan'
 import { Welcome, WELCOME_SEEN_KEY } from './routes/Welcome'
 
 function Home() {
@@ -24,16 +21,23 @@ function Home() {
 const router = createBrowserRouter([
   { path: '/', element: <Home /> },
   { path: '/welcome', element: <Welcome /> },
-  { path: '/organiser', element: <Organiser /> },
-  { path: '/p/:code', element: <div className="mx-auto min-h-dvh max-w-md"><SharedPlan /></div> },
+  // Loaded on demand: the dashboard, map and roadmap aren't needed to open the app. (All are precached for offline.)
+  { path: '/organiser', lazy: async () => ({ Component: (await import('./routes/Organiser')).Organiser }) },
+  {
+    path: '/p/:code',
+    lazy: async () => {
+      const { SharedPlan } = await import('./routes/SharedPlan')
+      return { Component: () => <div className="mx-auto min-h-dvh max-w-md"><SharedPlan /></div> }
+    },
+  },
   {
     element: <AppShell />,
     children: [
       { path: '/discover', element: <Discover /> },
       { path: '/schedule', element: <Schedule /> },
-      { path: '/map', element: <MapScreen /> },
+      { path: '/map', lazy: async () => ({ Component: (await import('./routes/MapScreen')).MapScreen }) },
       { path: '/alerts', element: <Alerts /> },
-      { path: '/roadmap', element: <Roadmap /> },
+      { path: '/roadmap', lazy: async () => ({ Component: (await import('./routes/Roadmap')).Roadmap }) },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
@@ -48,9 +52,12 @@ window.addEventListener('online', () => void syncAllPicks())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ProgrammeProvider>
-      <RouterProvider router={router} />
-      <Splash />
-    </ProgrammeProvider>
+    {/* Honour "reduce motion": springs and slides become simple fades. */}
+    <MotionConfig reducedMotion="user">
+      <ProgrammeProvider>
+        <RouterProvider router={router} />
+        <Splash />
+      </ProgrammeProvider>
+    </MotionConfig>
   </StrictMode>,
 )

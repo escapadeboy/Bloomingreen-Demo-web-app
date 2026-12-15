@@ -409,7 +409,7 @@ function AmenityPin({ a, pos, trans, opacity, active, onTap }: { a: Amenity; pos
 
 function AmenityGlyph({ kind }: { kind: AmenityKind }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  if (kind === 'toilets') return <span className="text-[11px] font-extrabold">WC</span>
+  if (kind === 'toilets') return <span className="text-[13px] font-extrabold">WC</span>
   if (kind === 'parking') return <span className="text-[17px] font-extrabold">P</span>
   return (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
@@ -479,6 +479,7 @@ function StagePanel({ stageId, walk, fromName, onClose }: { stageId: string; wal
       className="absolute inset-x-0 bottom-0 z-20 flex max-h-[42%] flex-col rounded-t-[24px] border-t border-line bg-surface shadow-[0_-12px_30px_rgba(0,0,0,0.5)]"
       style={{ backgroundImage: `linear-gradient(180deg, ${stage.color}26, transparent 120px)` }}
     >
+      <h1 className="sr-only">Map</h1>
       <header className="flex items-start gap-3 px-4 pb-2 pt-3">
         <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: stage.color }}>
           <StageMark id={stage.id} color="#161D13" className="h-6 w-6" />
