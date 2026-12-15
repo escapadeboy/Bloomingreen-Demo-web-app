@@ -13,6 +13,9 @@ import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
 
 
+/** The card does a small "it moves" nudge once per session. */
+const HINT_KEY = 'bloom.discover.hinted'
+
 const FILTERS: { id: Category; label: string }[] = [
   { id: 'music', label: 'Music' },
   { id: 'workshop', label: 'Workshops' },
@@ -79,6 +82,7 @@ export function Discover() {
   const [enter, setEnter] = useState<{ axis: 'x' | 'y'; dir: 1 | -1 }>({ axis: 'y', dir: 1 })
   const chipRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({})
   const [milestone, setMilestone] = useState(false)
+  const [hinted, setHinted] = useState(() => !!sessionStorage.getItem(HINT_KEY))
   const index = Math.min(positions[filter] ?? 0, deck.length)
   const current = deck[index]
 
@@ -220,7 +224,20 @@ export function Discover() {
         {current ? (
           <>
             <div className="relative min-h-0 flex-1">
-              <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enter={enter} onSwipe={go} onCategory={switchCategory} />
+              <SwipeCard
+                key={current.id}
+                item={current}
+                stage={stageById[current.stage_id ?? '']}
+                enter={enter}
+                onSwipe={go}
+                onCategory={switchCategory}
+                hint={!hinted}
+                onHinted={() => {
+                  sessionStorage.setItem(HINT_KEY, '1')
+                  setHinted(true)
+                }}
+              />
+              <EdgeHints filter={filter} onCategory={switchCategory} />
             </div>
             {index === 0 && (
               <p className="pt-1 text-center text-[13px] text-text-muted">
@@ -285,12 +302,16 @@ function SwipeCard({
   enter,
   onSwipe,
   onCategory,
+  hint = false,
+  onHinted,
 }: {
   item: ProgrammeItem
   stage?: Stage
   enter: { axis: 'x' | 'y'; dir: 1 | -1 }
   onSwipe: (step: 1 | -1) => boolean
   onCategory: (step: 1 | -1) => boolean
+  hint?: boolean
+  onHinted?: () => void
 }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -299,6 +320,30 @@ function SwipeCard({
   const opacity = useTransform(() => Math.min(opacityX.get(), opacityY.get()))
   const done = useRef(false)
   const spring = { type: 'spring', stiffness: 400, damping: 32 } as const
+  const touched = useRef(false)
+
+  // Once per session: lift the card a little, then slide it a little left, so people
+  // see it can be swiped both ways. Skipped for reduced motion or once they touch it.
+  useEffect(() => {
+    if (!hint) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onHinted?.()
+    let alive = true
+    const nudge = (v: typeof x, to: number) =>
+      alive && !touched.current
+        ? animate(v, [0, to, 0], { duration: 0.9, ease: 'easeInOut', times: [0, 0.45, 1] }).then(() => undefined)
+        : Promise.resolve()
+    const t = setTimeout(async () => {
+      await nudge(y, -34)
+      await new Promise((r) => setTimeout(r, 350))
+      await nudge(x, -40)
+      if (alive) onHinted?.()
+    }, 1100)
+    return () => {
+      alive = false
+      clearTimeout(t)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint])
 
   function onDragEnd(_: unknown, info: PanInfo) {
     if (done.current) return
@@ -345,10 +390,38 @@ function SwipeCard({
       dragDirectionLock
       dragElastic={0.7}
       dragMomentum={false}
+      onDragStart={() => (touched.current = true)}
       onDragEnd={onDragEnd}
     >
       <CardBody item={item} stage={stage} />
     </motion.div>
+  )
+}
+
+/**
+ * Quiet labels in the side margins naming the category a sideways swipe leads to.
+ * They are also buttons, for people who would rather tap.
+ */
+function EdgeHints({ filter, onCategory }: { filter: Category; onCategory: (step: 1 | -1) => boolean }) {
+  const i = FILTERS.findIndex((f) => f.id === filter)
+  const prev = FILTERS[i - 1]
+  const next = FILTERS[i + 1]
+  const side = 'pointer-events-auto absolute top-1/2 flex w-11 -translate-y-1/2 flex-col items-center gap-1 py-3 text-[13px] font-medium text-text-muted'
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[5]">
+      {prev && (
+        <button onClick={() => onCategory(-1)} aria-label={`Previous: ${prev.label}`} className={`${side} -left-2.5`}>
+          <ChevronDownIcon className="h-4 w-4 rotate-90" />
+          <span className="[writing-mode:vertical-rl] rotate-180 whitespace-nowrap">{prev.label}</span>
+        </button>
+      )}
+      {next && (
+        <button onClick={() => onCategory(1)} aria-label={`Next: ${next.label}`} className={`${side} -right-2.5`}>
+          <span className="[writing-mode:vertical-rl] whitespace-nowrap">{next.label}</span>
+          <ChevronDownIcon className="h-4 w-4 -rotate-90" />
+        </button>
+      )}
+    </div>
   )
 }
 
