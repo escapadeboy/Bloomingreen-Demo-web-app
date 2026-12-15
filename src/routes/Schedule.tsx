@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
 import { CAT_COLOR } from '../components/ActCard'
 import { Logo } from '../components/Logo'
@@ -9,7 +9,7 @@ import { duration, timeIST } from '../lib/format'
 import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
 import { isKeptBoth, usePlan } from '../lib/plan'
-import { buildAgenda, dayMinutes, endMin, minLabel, overlaps, startMin, type AgendaRow } from '../lib/schedule'
+import { dayMinutes, endMin, minLabel, overlaps, startMin } from '../lib/schedule'
 import { encodePlan } from '../lib/share'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
@@ -38,31 +38,26 @@ const DAYS = [
   { day: 2, label: 'Sat 6' },
   { day: 3, label: 'Sun 7' },
 ] as const
-const VIEW_KEY = 'bloom.schedule.view'
 const scrollMemory: Record<string, { top: number; left: number }> = {}
 
 export function Schedule() {
   const [params, setParams] = useSearchParams()
   const { items, stages } = useProgramme()
   const plan = usePlan()
-  const mine = params.get('view') === 'mine'
   const today = festivalDay()
   const day = (Number(params.get('day')) || today || 1) as 1 | 2 | 3
-  const [layout, setLayout] = useState<'timeline' | 'list'>(() => (localStorage.getItem(VIEW_KEY) as 'list') ?? 'timeline')
+  const [layout, setLayout] = useState<'timeline' | 'list'>('timeline')
   const [filter, setFilter] = useState<Category | null>(null)
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
 
   const dayItems = useMemo(() => items.filter((i) => i.slot === 'timed' && i.day === day), [items, day])
-  const picks = useMemo(() => dayItems.filter((i) => plan.includes(i.id)), [dayItems, plan])
-  const planCount = plan.length
+  const planCount = plan.filter((id) => dayItems.some((i) => i.id === id)).length
 
   function set(next: Record<string, string | null>) {
     const p = new URLSearchParams(params)
     for (const [k, v] of Object.entries(next)) v === null ? p.delete(k) : p.set(k, v)
     setParams(p, { replace: true })
   }
-
-  useEffect(() => localStorage.setItem(VIEW_KEY, layout), [layout])
 
   const scroller = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(390)
@@ -81,20 +76,18 @@ export function Schedule() {
   return (
     <div
       ref={scroller}
-      onScroll={(e) => (scrollMemory[`${mine ? 'mine' : layout}-${day}`] = { top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
+      onScroll={(e) => (scrollMemory[`${layout}-${day}`] = { top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
       className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] overflow-auto overscroll-contain [scrollbar-width:none]"
     >
       <h1 className="sr-only">Schedule</h1>
       {/* Scrolls away: logo and All / My plan */}
       <div className="sticky z-30 flex min-h-11 items-center justify-between gap-2 bg-bg px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]" style={pin}>
         <Logo size="sm" />
-        <div role="tablist" aria-label="Show" className="flex rounded-full border border-line bg-surface p-0.5">
-          <SegButton active={!mine} onClick={() => set({ view: null })}>
-            All
-          </SegButton>
-          <SegButton active={mine} onClick={() => set({ view: 'mine', at: null, free: null })}>
-            My plan <span className={mine ? 'text-ink/70' : 'text-gold'}>({planCount})</span>
-          </SegButton>
+        <div className="flex items-center gap-2">
+          <span className="text-[14px] font-semibold text-text-soft">
+            <span className="text-text">{planCount}</span> picked today
+          </span>
+          <ShareButton plan={plan} />
         </div>
       </div>
 
@@ -102,15 +95,13 @@ export function Schedule() {
       <div className="sticky top-0 z-40 flex items-center gap-2 bg-bg px-4 py-2" style={{ ...pin, height: BAR_H }}>
         <div role="tablist" aria-label="Day" className="flex flex-1 rounded-full border border-line bg-surface p-0.5">
           {DAYS.map((d) => (
-            <SegButton key={d.day} active={d.day === day} onClick={() => set({ day: String(d.day), at: null, free: null })} grow>
+            <SegButton key={d.day} active={d.day === day} onClick={() => set({ day: String(d.day) })} grow>
               {d.label}
               {d.day === today && <span aria-label="today" className="ml-1 inline-block h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-terracotta" />}
             </SegButton>
           ))}
         </div>
-        {mine ? (
-          <ShareButton plan={plan} />
-        ) : (
+        {(
           <button
             onClick={() => setLayout(layout === 'timeline' ? 'list' : 'timeline')}
             aria-label={layout === 'timeline' ? 'Show as list' : 'Show as timeline'}
@@ -123,7 +114,7 @@ export function Schedule() {
 
       {/* Scrolls away: filters, next up, all-day */}
       <div className="sticky z-30 bg-bg" style={pin}>
-        {!mine && (
+        {(
           <div role="group" aria-label="Filter" className="flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
             {FILTERS.map((f) => {
               const on = filter === f.id
@@ -144,12 +135,10 @@ export function Schedule() {
           </div>
         )}
         <NextUp day={day} />
-        {!mine && layout === 'timeline' && <AllDayStrip />}
+        {layout === 'timeline' && <AllDayStrip />}
       </div>
 
-      {mine ? (
-        <Agenda day={day} picks={picks} stageById={stageById} onFind={(from, to) => set({ view: null, at: String(from), free: `${from}-${to}` })} />
-      ) : layout === 'timeline' ? (
+      {layout === 'timeline' ? (
         <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} scroller={scroller} width={width} />
       ) : (
         <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} scroller={scroller} />
@@ -207,9 +196,9 @@ function Timeline({
   const hours = Array.from({ length: (range.to - range.from) / 60 + 1 }, (_, i) => range.from + i * 60)
 
   const pickedToday = items.filter((i) => plan.includes(i.id))
+  const colIndex = Object.fromEntries(cols.map((c, ci) => [c.id, ci])) as Record<string, number>
   const now = getNow()
   const nowMin = festivalDay(now) === day ? dayMinutes(now.toISOString(), day) : null
-  const free = params.get('free')?.split('-').map(Number)
 
   // Where to start: a "Find something" time, else where you were, else now, else the top.
   // (useEffect, not layout: the scroller's ref is attached after this child's layout effects.)
@@ -255,15 +244,6 @@ function Timeline({
           ))}
         </div>
 
-        {/* "Find something" window */}
-        {free && (
-          <div
-            aria-hidden
-            className="absolute rounded-md border border-gold/60 bg-gold/10"
-            style={{ top: HEADER_H + PAD + (free[0] - range.from) * PX, height: (free[1] - free[0]) * PX, left: GUTTER, right: 0 }}
-          />
-        )}
-
         {/* Cards */}
         {cols.map((s, ci) =>
           shown
@@ -286,6 +266,8 @@ function Timeline({
               )
             }),
         )}
+
+        <RiverLines picks={pickedToday.filter((i) => colIndex[i.stage_id!] !== undefined)} colIndex={colIndex} colW={colW} top={HEADER_H + PAD} from={range.from} />
 
         {/* Now line */}
         {nowMin !== null && nowMin >= range.from && nowMin <= range.to && (
@@ -325,10 +307,12 @@ function TimelineCard({
     <button
       onClick={onOpen}
       aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}`}
-      className={`absolute z-[2] flex flex-col justify-start overflow-hidden rounded-lg text-left ${saved ? 'bg-gold text-ink' : 'bg-surface-2 text-text'} ${playing ? 'ring-2 ring-terracotta' : ''}`}
-      style={{ top: top + 1, left: left + 2, width: width - 4, height: h, borderLeft: `4px solid ${saved ? '#8F7440' : CAT_COLOR[item.category]}` }}
+      className={`absolute z-[2] flex flex-col justify-start overflow-hidden rounded-[10px] text-left ${
+        saved ? 'bg-paper text-ink shadow-[0_2px_10px_rgba(0,0,0,0.35)]' : 'border border-line bg-surface text-text'
+      } ${playing ? 'outline-2 outline-offset-1 outline-terracotta' : ''}`}
+      style={{ top: top + 1, left: left + 2, width: width - 4, height: h }}
     >
-      <span className={`block px-1.5 ${tiny ? 'py-0.5' : 'pt-1'}`}>
+      <span className={`block px-2 ${tiny ? 'py-0.5' : 'pt-1.5'}`}>
         <span
           className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'}`}
           style={tiny ? undefined : { display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
@@ -336,17 +320,63 @@ function TimelineCard({
           {item.title}
         </span>
         {!tiny && (
-          <span className={`mt-0.5 flex items-center gap-1 text-[13px] leading-4 ${saved ? 'text-ink/75' : 'text-text-soft'}`}>
-            {saved && <LeafIcon className="h-3 w-3" />}
+          <span className={`mt-0.5 flex items-center gap-1 text-[13px] leading-4 ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
+            {saved ? <LeafIcon className="h-3 w-3 text-olive-fill" /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: CAT_COLOR[item.category] }} />}
             {item.approx_time ? '~' : ''}
-            {timeIST(item.starts_at!).replace(' ', ' ')}
+            {timeIST(item.starts_at!).replace(' ', '\u2009')}
           </span>
         )}
       </span>
-      {clash && <span aria-hidden className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-terracotta ring-2 ring-gold" />}
-      {changed && !clash && <span aria-hidden className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-dusty bg-bg" />}
-      {playing && <span aria-hidden className="absolute bottom-1 right-1 h-2 w-2 animate-ping rounded-full bg-terracotta" />}
+      {clash && <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-terracotta-fill" />}
+      {changed && !clash && <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-dusty" />}
     </button>
+  )
+}
+
+/**
+ * The plan as a river: picked sets joined in time order by a flowing line with the walk between them.
+ * Same stage: no walk, so no label. Overlapping picks (a clash) aren't joined; the card dot says so.
+ */
+function RiverLines({ picks, colIndex, colW, top, from }: { picks: ProgrammeItem[]; colIndex: Record<string, number>; colW: number; top: number; from: number }) {
+  const sorted = [...picks].sort((a, b) => startMin(a) - startMin(b))
+  const segs = sorted.slice(1).flatMap((b, k) => {
+    const a = sorted[k]
+    if (overlaps(a, b)) return []
+    const ax = GUTTER + colIndex[a.stage_id!] * colW + colW / 2
+    const bx = GUTTER + colIndex[b.stage_id!] * colW + colW / 2
+    const ay = top + (endMin(a) - from) * PX - 2
+    const by = top + (startMin(b) - from) * PX + 1
+    const walk = walkMinutes(a.stage_id, b.stage_id)
+    const gap = startMin(b) - endMin(a)
+    const bend = Math.max(22, (by - ay) / 2)
+    const d = ax === bx ? `M${ax},${ay} L${bx},${by}` : `M${ax},${ay} C${ax},${ay + bend} ${bx},${by - bend} ${bx},${by}`
+    return [{ key: `${a.id}-${b.id}`, d, walk, tight: walk > gap, mx: (ax + bx) / 2, my: (ay + by) / 2, same: ax === bx }]
+  })
+  if (!segs.length) return null
+  return (
+    <>
+      <svg aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-visible" width="100%" height="100%">
+        {segs.map((s) => (
+          <g key={s.key}>
+            <path d={s.d} fill="none" stroke="#93B4CF" strokeOpacity={0.28} strokeWidth={9} strokeLinecap="round" />
+            <path d={s.d} fill="none" stroke="#93B4CF" strokeWidth={2.5} strokeLinecap="round" strokeDasharray="7 9" className="river-flow" />
+          </g>
+        ))}
+      </svg>
+      {segs
+        .filter((s) => !s.same && s.walk)
+        .map((s) => (
+          <span
+            key={s.key}
+            className={`pointer-events-none absolute z-[4] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[13px] font-semibold ${
+              s.tight ? 'border-terracotta bg-bg text-terracotta' : 'border-dusty/60 bg-bg text-dusty'
+            }`}
+            style={{ left: s.mx, top: s.my }}
+          >
+            {s.walk} min{s.tight ? ' · tight' : ''}
+          </span>
+        ))}
+    </>
   )
 }
 
@@ -365,7 +395,7 @@ function AllDayStrip() {
           <button
             key={i.id}
             onClick={() => open(i.id, 'schedule')}
-            className={`min-h-9 shrink-0 rounded-full px-3 text-[13px] font-medium ${plan.includes(i.id) ? 'bg-gold text-ink' : 'border border-line bg-surface text-text'}`}
+            className={`min-h-9 shrink-0 rounded-full px-3 text-[13px] font-medium ${plan.includes(i.id) ? 'bg-paper text-ink' : 'border border-line bg-surface text-text'}`}
           >
             {i.title}
           </button>
@@ -416,20 +446,19 @@ function ListView({
               const s = stageById[i.stage_id!]
               return (
                 <li key={i.id}>
-                  <button onClick={() => open(i.id, 'schedule')} className="flex min-h-14 w-full items-center gap-3 border-b border-line/60 px-4 py-2 text-left">
-                    <span className="w-14 shrink-0 text-[13px] text-text-soft">
+                  <button onClick={() => open(i.id, 'schedule')} className={`flex min-h-14 w-full items-center gap-3 border-b px-4 py-2 text-left ${saved ? 'border-paper bg-paper text-ink' : 'border-line/60'}`}>
+                    <span className={`w-14 shrink-0 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
                       {i.approx_time ? '~' : ''}
                       {timeIST(i.starts_at!).replace(' ', ' ')}
                     </span>
-                    <span className="h-9 w-1 shrink-0 rounded-full" style={{ background: CAT_COLOR[i.category] }} />
                     <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-[16px] font-semibold ${saved ? 'text-gold' : 'text-text'}`}>{i.title}</span>
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-text-soft">
+                      <span className="block truncate text-[16px] font-semibold">{i.title}</span>
+                      <span className={`mt-0.5 inline-flex items-center gap-1 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
                         <span className="h-2 w-2 rounded-full" style={{ background: s?.color }} />
                         {s?.name}
                       </span>
                     </span>
-                    {saved && <LeafIcon className="h-5 w-5 shrink-0 text-gold" />}
+                    {saved && <LeafIcon className="h-5 w-5 shrink-0 text-olive-fill" />}
                   </button>
                 </li>
               )
@@ -438,115 +467,6 @@ function ListView({
         </section>
       ))}
     </div>
-  )
-}
-
-/* ---------- My plan: your picks for the day, with walks, clashes and free time between ---------- */
-function Agenda({
-  day,
-  picks,
-  stageById,
-  onFind,
-}: {
-  day: number
-  picks: ProgrammeItem[]
-  stageById: Record<string, Stage>
-  onFind: (from: number, to: number) => void
-}) {
-  const open = useOpenItem()
-  const navigate = useNavigate()
-  const rows = buildAgenda(picks)
-  const { items } = useProgramme()
-  const plan = usePlan()
-  const allDayPicks = items.filter((i) => i.slot !== 'timed' && plan.includes(i.id))
-
-  if (!picks.length) {
-    return (
-      <div className="flex flex-col items-center px-8 pt-16 text-center">
-        <LeafIcon className="h-10 w-10 text-gold" />
-        <p className="mt-3 text-[17px] text-text">Nothing saved for {['', 'Friday', 'Saturday', 'Sunday'][day]} yet</p>
-        <button onClick={() => navigate('/discover')} className="mt-5 h-14 w-full max-w-xs rounded-full bg-gold text-[17px] font-semibold text-ink">
-          Start swiping
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <div key={day} className="px-4 pb-8 pt-1">
-      <ol className="space-y-1">
-        {rows.map((r, idx) => (
-          <AgendaLine key={idx} row={r} stageById={stageById} onOpen={(id) => open(id, 'schedule')} onFind={onFind} />
-        ))}
-      </ol>
-      {allDayPicks.length > 0 && (
-        <p className="mt-4 text-[13px] text-text-muted">
-          Also saved: {allDayPicks.map((i) => i.title).join(', ')}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function AgendaLine({
-  row,
-  stageById,
-  onOpen,
-  onFind,
-}: {
-  row: AgendaRow
-  stageById: Record<string, Stage>
-  onOpen: (id: string) => void
-  onFind: (from: number, to: number) => void
-}) {
-  if (row.kind === 'walk') {
-    return (
-      <li className="flex items-center gap-2 py-0.5 pl-[22px]" aria-label={`${row.minutes} minute walk${row.tight ? ', tight' : ''}`}>
-        <span aria-hidden className="h-5 border-l-2 border-dotted border-text-muted" />
-        <span className="text-[13px] text-text-soft">{row.minutes} min walk</span>
-        {row.tight && <span className="rounded-full bg-terracotta/15 px-2 py-0.5 text-[13px] font-semibold text-terracotta">Tight · {Math.max(0, row.gap)} min gap</span>}
-      </li>
-    )
-  }
-  if (row.kind === 'free') {
-    return (
-      <li className="my-1 flex items-center justify-between gap-2 rounded-xl border border-dashed border-line py-0.5 pl-3 pr-1">
-        <span className="text-[15px] text-text-soft">
-          Free time · <span className="font-semibold text-text">{duration(row.to - row.from)}</span>
-        </span>
-        <button onClick={() => onFind(row.from, row.to)} className="min-h-11 px-2 text-[15px] font-semibold text-gold underline underline-offset-4">
-          Find something
-        </button>
-      </li>
-    )
-  }
-  const { item, clashWith } = row
-  const s = stageById[item.stage_id!]
-  const realClash = clashWith.filter((c) => !isKeptBoth(c.id, item.id))
-  return (
-    <li>
-      <button
-        onClick={() => onOpen(item.id)}
-        className={`flex w-full items-center gap-3 rounded-xl bg-surface px-3 py-2 text-left ${realClash.length ? 'ring-1 ring-terracotta/70' : ''}`}
-        style={{ borderLeft: `4px solid ${CAT_COLOR[item.category]}` }}
-      >
-        <span className="w-[74px] shrink-0 whitespace-nowrap leading-tight">
-          <span className="block font-serif text-[16px] text-text">{timeIST(item.starts_at!).replace(' ', '\u2009')}</span>
-          <span className="block text-[13px] text-text-muted">to {timeIST(item.ends_at!).replace(/\s?(AM|PM)$/, '')}</span>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-serif text-[17px] leading-snug text-text">{item.title}</span>
-          <span className="flex items-center gap-1.5 text-[13px] text-text-soft">
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s?.color }} />
-            <span className="truncate">{s?.name}</span>
-            {item.previous_starts_at && <span className="shrink-0 text-dusty">· was {timeIST(item.previous_starts_at)}</span>}
-          </span>
-          {realClash.length > 0 && (
-            <span className="block truncate text-[13px] font-semibold text-terracotta">Clash with {realClash.map((c) => c.title).join(', ')} · tap to choose</span>
-          )}
-        </span>
-      </button>
-    </li>
   )
 }
 

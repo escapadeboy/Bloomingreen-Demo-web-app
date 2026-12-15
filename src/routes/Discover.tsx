@@ -145,7 +145,7 @@ export function Discover() {
         <div className="flex min-h-11 items-center justify-between">
           <Logo size="sm" />
           <Link
-            to="/schedule?view=mine"
+            to="/schedule"
             className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-semibold text-gold"
             aria-label={`${plan.length} saved. See my plan`}
           >
@@ -177,9 +177,7 @@ export function Discover() {
             <div className="relative min-h-0 flex-1">
               <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enterFrom={dir} onSwipe={go} />
             </div>
-            <p aria-live="polite" className="pt-1 text-center text-[13px] text-text-muted">
-              {index === 0 ? 'Swipe up for the next one' : `${index + 1} of ${deck.length}`}
-            </p>
+            {index === 0 && <p className="pt-1 text-center text-[13px] text-text-muted">Swipe up for the next one</p>}
             <ActionBar item={current} onNext={() => go(1)} onToggle={toggleSave} />
           </>
         ) : (
@@ -201,7 +199,7 @@ export function Discover() {
             <h2 className="mt-2 text-2xl">You’ve picked 5</h2>
             <p className="mt-1 text-[15px] text-text-soft">Your day is taking shape. See it on the schedule, with walking time between stages.</p>
             <button
-              onClick={() => navigate('/schedule?view=mine')}
+              onClick={() => navigate('/schedule')}
               className="mt-5 h-14 w-full rounded-full bg-gold text-[17px] font-semibold text-ink"
             >
               See your day
@@ -299,7 +297,7 @@ function EndOfStack({ label, onBack, onRestart }: { label: string; onBack: () =>
       <LeafIcon className="h-10 w-10 text-gold" />
       <h2 className="mt-3 text-[28px] text-text">That’s all the {label.toLowerCase()}</h2>
       <p className="mt-2 text-[15px] text-text-soft">See how your picks fit together, with clashes and walking time.</p>
-      <button onClick={() => navigate('/schedule?view=mine')} className="mt-6 h-14 w-full rounded-full bg-gold text-[17px] font-semibold text-ink">
+      <button onClick={() => navigate('/schedule')} className="mt-6 h-14 w-full rounded-full bg-gold text-[17px] font-semibold text-ink">
         See my plan
       </button>
       <button onClick={onRestart} className="mt-2 min-h-11 w-full text-[15px] font-medium text-text-soft">

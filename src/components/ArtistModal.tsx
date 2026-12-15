@@ -175,10 +175,10 @@ export function ArtistModal() {
         </button>
         {tip && (
           <button
-            onClick={() => navigate('/schedule?view=mine')}
+            onClick={() => navigate('/schedule')}
             className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4"
           >
-            Saved. See your day in My plan
+            Saved. See it on the schedule
           </button>
         )}
         <div className="mt-1 flex items-center justify-center gap-6">

@@ -64,7 +64,7 @@ export function SharedPlan() {
 
       <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-bg/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         {copied ? (
-          <button onClick={() => navigate('/schedule?view=mine')} className="flex h-14 w-full items-center justify-center gap-2 rounded-full border border-gold text-[17px] font-semibold text-gold">
+          <button onClick={() => navigate('/schedule')} className="flex h-14 w-full items-center justify-center gap-2 rounded-full border border-gold text-[17px] font-semibold text-gold">
             <CheckIcon className="h-5 w-5" /> Added. See my plan
           </button>
         ) : (

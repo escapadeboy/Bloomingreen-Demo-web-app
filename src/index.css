@@ -88,3 +88,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* River between picked sets: water flowing down the line, one direction, slow. */
+@keyframes river-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.river-flow {
+  animation: river-flow 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .river-flow {
+    animation: none;
+  }
+}
