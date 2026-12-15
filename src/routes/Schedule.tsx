@@ -378,6 +378,8 @@ function TimelineCard({
   const tiny = h < 30
   // Sets of 45 min or more have room for the + ; shorter ones open the sheet on tap.
   const withAdd = h >= 50
+  // Tall cards keep the + at the bottom so long names get the full width.
+  const addLow = h >= 66
   const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16 - (clash && h >= 80 ? 22 : 0)) / 17)))
   const changed = !!item.previous_starts_at
   return (
@@ -403,7 +405,7 @@ function TimelineCard({
       />
       <span className={`pointer-events-none relative block px-2 ${tiny ? 'py-0.5' : 'pt-1'}`}>
         <span
-          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd ? 'pr-[30px]' : saved ? 'pr-5' : ''}`}
+          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd && !addLow ? 'pr-[30px]' : !withAdd && saved ? 'pr-5' : ''}`}
           style={tiny ? undefined : { display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
         >
           {item.title}
@@ -417,7 +419,7 @@ function TimelineCard({
         )}
       </span>
       {withAdd ? (
-        <span className="absolute -right-1.5 -top-1.5">
+        <span className={`absolute -right-1.5 ${addLow ? '-bottom-1.5' : '-top-1.5'}`}>
           <AddToggle saved={saved} onToggle={onToggle} label={item.title} size={26} onInk />
         </span>
       ) : (
