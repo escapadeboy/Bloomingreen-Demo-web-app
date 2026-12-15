@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { AlertBanner } from './AlertBanner'
 import { ArtistModal } from './ArtistModal'
+import { Milestones, NightMode } from './Night'
 import { OfflineBanner } from './OfflineBanner'
 import { TabBar } from './TabBar'
 import { UndoToast } from './UndoToast'
@@ -15,6 +16,8 @@ export function AppShell() {
       <ArtistModal />
       <UndoToast />
       <AlertBanner />
+      <NightMode />
+      <Milestones />
     </div>
   )
 }

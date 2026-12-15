@@ -140,6 +140,13 @@ export function annotateUndo(message: string, action?: { label: string; run: () 
   undoListeners.forEach((l) => l())
 }
 
+/** Re-word the toast without the warning dot, e.g. for a milestone. */
+export function relabelUndo(message: string) {
+  if (!undoEntry) return
+  undoEntry = { ...undoEntry, message }
+  undoListeners.forEach((l) => l())
+}
+
 export function useUndo() {
   return useSyncExternalStore(
     (l) => {

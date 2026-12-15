@@ -712,7 +712,11 @@ function NextUp({ day }: { day: number }) {
   const nowM = dayMinutes(now.toISOString(), today)
   const picks = items.filter((i) => i.slot === 'timed' && i.day === today && plan.includes(i.id)).sort((a, b) => startMin(a) - startMin(b))
   const next = picks.find((i) => startMin(i) >= nowM)
-  if (!next) return null
+  if (!next) {
+    const last = picks.at(-1)
+    if (!last || endMin(last) > nowM) return null
+    return <EndOfDay day={today} picks={picks} tomorrow={items.filter((i) => i.slot === 'timed' && i.day === today + 1 && plan.includes(i.id)).sort((x, y) => startMin(x) - startMin(y))[0]} />
+  }
   const current = picks.filter((i) => startMin(i) < nowM && endMin(i) > nowM).at(-1)
   const walk = walkMinutes(current?.stage_id ?? null, next.stage_id)
   const leaveIn = startMin(next) - nowM - walk
@@ -735,6 +739,37 @@ function NextUp({ day }: { day: number }) {
       >
         <MapIcon className="h-4 w-4" /> Way
       </Link>
+    </div>
+  )
+}
+
+/* ---------- End of the day: a small summary once your last pick has finished ---------- */
+function EndOfDay({ day, picks, tomorrow }: { day: number; picks: ProgrammeItem[]; tomorrow?: ProgrammeItem }) {
+  const minutes = picks.reduce((n, i) => n + endMin(i) - startMin(i), 0)
+  const walked = picks.slice(1).reduce((n, i, k) => n + walkMinutes(picks[k].stage_id, i.stage_id), 0)
+  const stagesSeen = new Set(picks.map((i) => i.stage_id)).size
+  const dayName = ['Friday', 'Saturday', 'Sunday'][day - 1]
+  return (
+    <div className="relative mx-4 mb-2 overflow-hidden rounded-2xl border border-gold/40 p-4" style={{ background: 'linear-gradient(160deg, #2A3350, #1A221D 70%)' }}>
+      <svg aria-hidden viewBox="0 0 40 40" className="absolute right-3 top-3 h-9 w-9">
+        <path d="M27 6a14 14 0 1 0 7 22A12 12 0 0 1 27 6z" fill="#F4DC8A" />
+      </svg>
+      <p className="text-[13px] font-semibold uppercase tracking-wider text-gold">{dayName}, done</p>
+      <p className="mt-1 pr-10 font-serif text-[22px] leading-tight text-text">
+        {picks.length} {picks.length === 1 ? 'set' : 'sets'} across {stagesSeen} {stagesSeen === 1 ? 'stage' : 'stages'}, {duration(minutes)} in all
+      </p>
+      <p className="mt-1 text-[14px] text-text-soft">
+        {walked > 0 ? `About ${walked} min walking between them. ` : ''}
+        {tomorrow ? (
+          <>
+            Tomorrow starts with <span className="font-semibold text-text">{tomorrow.title}</span> at {timeIST(tomorrow.starts_at!)}.
+          </>
+        ) : day < 3 ? (
+          'Nothing picked for tomorrow yet.'
+        ) : (
+          'That’s BiG 7.0. Thank you for coming.'
+        )}
+      </p>
     </div>
   )
 }
