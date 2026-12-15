@@ -1,12 +1,12 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 
 /**
  * A handful of leaves that pop out of the add button, in the stage's colour.
- * Change `burst` (a counter) to fire it. Skipped when the phone asks for reduced motion.
+ * Change `burst` (a counter) to fire it. Small and short (under a second), so it plays even with
+ * reduced motion on: it's feedback, not movement across the screen.
  */
 export function LeafBurst({ burst, color = '#D4B06A' }: { burst: number; color?: string }) {
-  const reduce = useReducedMotion()
-  if (!burst || reduce) return null
+  if (!burst) return null
   const leaves = Array.from({ length: 9 }, (_, i) => {
     const angle = (-160 + (i * 140) / 8) * (Math.PI / 180) // fan upwards
     const dist = 70 + (i % 3) * 22

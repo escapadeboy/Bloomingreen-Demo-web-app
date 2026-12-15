@@ -82,8 +82,9 @@
   100% { opacity: 0; visibility: hidden; }
 }
 
+/* Reduced motion: shorten transitions, but keep the gentle river flowing (it doesn't move the page). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.river-flow), *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -100,6 +101,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .river-flow {
-    animation: none;
+    animation-duration: 2.6s;
   }
 }

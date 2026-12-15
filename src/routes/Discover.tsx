@@ -26,19 +26,36 @@ const MILESTONE_KEY = 'bloom.discover.milestone5'
 const VAGUE = new Set(Object.entries(BLURBS).filter(([, b]) => b.startsWith('A session from')).map(([t]) => t))
 
 /** Timed sets by day and time, then all-day, then BiG 7.0. Sessions we can't describe yet go last. */
-function sortKey(i: ProgrammeItem) {
-  const slot = i.slot === 'timed' ? 0 : i.slot === 'all_day' ? 1 : 2
-  const vague = VAGUE.has(i.title) || (i.category === 'music' && !MUSIC[i.id]) ? 1 : 0
-  return `${vague}-${slot}-${i.day ?? 9}-${i.starts_at ?? ''}-${i.title}`
+/**
+ * Discovery order is random, not by time: a fresh shuffle each visit (kept for the session so
+ * swiping back and the saved place still work). Sessions we can't describe yet still go last.
+ */
+const SEED_KEY = 'bloom.discover.seed'
+function sessionSeed() {
+  let seed = Number(sessionStorage.getItem(SEED_KEY))
+  if (!seed) {
+    seed = Math.floor(Math.random() * 2 ** 31) + 1
+    sessionStorage.setItem(SEED_KEY, String(seed))
+  }
+  return seed
 }
+/** Stable pseudo-random number per item for this session's seed. */
+function rank(id: string, seed: number) {
+  let h = seed
+  for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 2654435761) >>> 0
+  h ^= h >>> 16
+  return Math.imul(h, 2246822507) >>> 0
+}
+const isVague = (i: ProgrammeItem) => VAGUE.has(i.title) || (i.category === 'music' && !MUSIC[i.id])
 
-/** Same act playing twice (e.g. a set + a sunrise ceremony) shows once per day/stage, as listed. */
 function useDeck(category: Category) {
   const { items } = useProgramme()
-  return useMemo(
-    () => items.filter((i) => i.category === category).sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
-    [items, category],
-  )
+  return useMemo(() => {
+    const seed = sessionSeed()
+    return items
+      .filter((i) => i.category === category)
+      .sort((a, b) => Number(isVague(a)) - Number(isVague(b)) || rank(a.id, seed) - rank(b.id, seed))
+  }, [items, category])
 }
 
 function readPositions(): Partial<Record<Category, number>> {
