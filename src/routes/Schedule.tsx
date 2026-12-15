@@ -254,6 +254,7 @@ function Timeline({
               return (
                 <TimelineCard
                   key={i.id}
+                  color={s.color}
                   item={i}
                   saved={plan.includes(i.id)}
                   clash={clash}
@@ -281,6 +282,7 @@ function Timeline({
 
 /** A schedule card answers three things at a glance: what, when, is it mine. Everything else is in the modal. */
 function TimelineCard({
+  color,
   item,
   saved,
   clash,
@@ -290,6 +292,7 @@ function TimelineCard({
   width,
   onOpen,
 }: {
+  color: string
   item: ProgrammeItem
   saved: boolean
   clash: boolean
@@ -308,9 +311,9 @@ function TimelineCard({
       onClick={onOpen}
       aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}`}
       className={`absolute z-[2] flex flex-col justify-start overflow-hidden rounded-[10px] text-left ${
-        saved ? 'bg-paper text-ink shadow-[0_2px_10px_rgba(0,0,0,0.35)]' : 'border border-line bg-surface text-text'
-      } ${playing ? 'outline-2 outline-offset-1 outline-terracotta' : ''}`}
-      style={{ top: top + 1, left: left + 2, width: width - 4, height: h }}
+        saved ? 'text-ink shadow-[0_4px_14px_-4px_rgba(0,0,0,0.6)]' : 'border border-line bg-surface text-text'
+      } ${playing ? 'outline-2 outline-offset-1 outline-text' : ''}`}
+      style={{ top: top + 1, left: left + 2, width: width - 4, height: h, background: saved ? color : undefined }}
     >
       <span className={`block px-2 ${tiny ? 'py-0.5' : 'pt-1.5'}`}>
         <span
@@ -321,13 +324,13 @@ function TimelineCard({
         </span>
         {!tiny && (
           <span className={`mt-0.5 flex items-center gap-1 text-[13px] leading-4 ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
-            {saved ? <LeafIcon className="h-3 w-3 text-olive-fill" /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: CAT_COLOR[item.category] }} />}
+            {saved ? <LeafIcon className="h-3 w-3 text-ink/80" /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: CAT_COLOR[item.category] }} />}
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(' ', '\u2009')}
           </span>
         )}
       </span>
-      {clash && <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-terracotta-fill" />}
+      {clash && <span aria-hidden className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ${saved ? 'bg-ink' : 'bg-terracotta'}`} />}
       {changed && !clash && <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-dusty" />}
     </button>
   )
@@ -446,7 +449,7 @@ function ListView({
               const s = stageById[i.stage_id!]
               return (
                 <li key={i.id}>
-                  <button onClick={() => open(i.id, 'schedule')} className={`flex min-h-14 w-full items-center gap-3 border-b px-4 py-2 text-left ${saved ? 'border-paper bg-paper text-ink' : 'border-line/60'}`}>
+                  <button onClick={() => open(i.id, 'schedule')} className={`flex min-h-14 w-full items-center gap-3 border-b px-4 py-2 text-left ${saved ? 'border-bg text-ink' : 'border-line/60'}`} style={saved ? { background: s?.color } : undefined}>
                     <span className={`w-14 shrink-0 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
                       {i.approx_time ? '~' : ''}
                       {timeIST(i.starts_at!).replace(' ', ' ')}
@@ -458,7 +461,7 @@ function ListView({
                         {s?.name}
                       </span>
                     </span>
-                    {saved && <LeafIcon className="h-5 w-5 shrink-0 text-olive-fill" />}
+                    {saved && <LeafIcon className="h-5 w-5 shrink-0 text-ink/80" />}
                   </button>
                 </li>
               )

@@ -7,9 +7,12 @@ import { minLabel, overlaps, startMin } from '../lib/schedule'
 import { timeIST } from '../lib/format'
 import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
-import type { ProgrammeItem } from '../lib/types'
-import { CardBody, MUSIC } from './ActCard'
-import { CheckIcon, CloseIcon, LeafIcon, MapIcon } from './icons'
+import type { ProgrammeItem, Stage } from '../lib/types'
+import { CAT_COLOR, CategoryGlyph, MUSIC } from './ActCard'
+import { BLURBS } from '../data/blurbs'
+import { whenWhere } from '../lib/format'
+import { togglePreview, usePreviewState } from '../lib/usePreview'
+import { CheckIcon, ExternalIcon, LeafIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
 
 const FIRST_SAVE_KEY = 'bloom.firstSaveTip'
 
@@ -90,7 +93,6 @@ export function ArtistModal() {
   const pickedItems = items.filter((i) => plan.includes(i.id) && i.slot === 'timed')
   const clashes = item.slot === 'timed' ? pickedItems.filter((p) => p.id !== item.id && p.day === item.day && overlaps(p, item)) : []
   const clash = clashes.find((c) => !(saved && isKeptBoth(item.id, c.id)))
-  const art = MUSIC[item.id]?.art
 
   function toggle() {
     if (!item) return
@@ -103,101 +105,151 @@ export function ArtistModal() {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={item.title} className="fixed inset-0 z-40 flex flex-col overflow-clip bg-bg">
-      {/* Blurred art behind */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip">
-        {art && (
-          <div key={art} className="absolute inset-[-40px] bg-cover bg-center opacity-60" style={{ backgroundImage: `url(${art})`, filter: 'blur(36px)' }} />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-bg/60 via-bg/75 to-bg/95" />
-      </div>
+    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={item.title}>
+      {/* Tap anywhere above the sheet to go back */}
+      <motion.button
+        aria-label="Back to schedule"
+        onClick={close}
+        className="absolute inset-0 bg-black/55"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18 }}
+      />
+      <motion.div
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col overflow-clip rounded-t-[28px] border-t border-line bg-surface"
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+      >
+        {/* A wash of the stage colour at the top of the sheet */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(${stage?.color ?? '#93B4CF'}38, transparent)` }} />
 
-      {/* Top bar: handle, same-time dots, close */}
-      <div className="relative z-10 mx-auto w-full max-w-md px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]">
-        <div aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-text/30" />
-        <div className="mt-1 flex min-h-11 items-center justify-between">
-          <span className="text-[13px] font-medium text-text-soft">
-            {item.slot === 'timed' && slot.length > 1 ? `${slot.length} on at ${minLabel(startMin(item))} · swipe to see` : ''}
-          </span>
-          <button onClick={close} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-bg/60 text-text">
-            <CloseIcon className="h-5 w-5" />
-          </button>
-        </div>
-        {slot.length > 1 && (
-          <div className="flex justify-center gap-1.5" aria-hidden>
-            {slot.map((s, i) => (
-              <span key={s.id} className={`h-1.5 rounded-full ${i === pos ? 'w-5 bg-gold' : 'w-1.5 bg-text/35'}`} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Card: drag sideways to browse same-time sets, down to close */}
-      <SwipeableCard key={item.id} onClose={close} onStep={(d) => (slot[pos + d] ? step(d) : false)}>
-        <CardBody item={item} stage={stage} withEnd />
-      </SwipeableCard>
-
-      {/* Sticky bottom: clash, main action, map */}
-      <div className="relative z-10 mx-auto w-full max-w-md px-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        {clash && (
-          <div className="mb-3 rounded-2xl border border-terracotta/50 bg-bg/80 p-3 text-left">
-            <p className="text-[15px] text-text">
-              <span className="font-semibold text-terracotta">Clashes</span> with {clash.title} ({stageById[clash.stage_id!]?.name}, {timeIST(clash.starts_at!)})
-            </p>
-            <div className="mt-2 flex gap-2">
-              <button
-                onClick={() => swapPick(item.id, clash.id)}
-                className="min-h-11 flex-1 rounded-full border border-text/40 text-[15px] font-semibold text-text"
-              >
-                {saved ? `Drop ${shorten(clash.title)}` : `Swap for this`}
-              </button>
-              <button
-                onClick={() => {
-                  keepBoth(item.id, clash.id)
-                  if (!saved) savePick(item.id, 'modal')
-                }}
-                className="min-h-11 flex-1 rounded-full border border-text/40 text-[15px] font-semibold text-text"
-              >
-                Keep both
-              </button>
-            </div>
-          </div>
-        )}
-        <button
-          onClick={toggle}
-          aria-pressed={saved}
-          className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold ${
-            saved ? 'border border-gold bg-bg/70 text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
-          }`}
-        >
-          {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
-          {saved ? 'In your plan' : 'Add to my plan'}
+        <button onClick={close} aria-label="Close" className="relative z-10 mx-auto flex h-7 w-24 items-center justify-center">
+          <span aria-hidden className="h-1.5 w-10 rounded-full bg-text/40" />
         </button>
-        {tip && (
+        <div className="relative z-10 flex min-h-9 items-center justify-between px-5">
+          <span className="text-[13px] font-medium text-text-soft">
+            {item.slot === 'timed' && slot.length > 1 ? `${slot.length} on at ${minLabel(startMin(item))} · swipe sideways` : ''}
+          </span>
+          {slot.length > 1 && (
+            <span className="flex gap-1.5" aria-hidden>
+              {slot.map((x, i) => (
+                <span key={x.id} className={`h-1.5 rounded-full ${i === pos ? 'w-5 bg-text' : 'w-1.5 bg-text/35'}`} />
+              ))}
+            </span>
+          )}
+        </div>
+
+        <SwipeableCard key={item.id} onClose={close} onStep={(d) => (slot[pos + d] ? step(d) : false)}>
+          <SheetBody item={item} stage={stage} />
+        </SwipeableCard>
+
+        <div className="relative z-10 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+          {clash && (
+            <div className="mb-3 rounded-2xl border border-terracotta/50 bg-bg/60 p-3">
+              <p className="text-[15px] text-text">
+                <span className="font-semibold text-terracotta">Clashes</span> with {clash.title} ({stageById[clash.stage_id!]?.name}, {timeIST(clash.starts_at!)})
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => swapPick(item.id, clash.id)} className="min-h-11 flex-1 rounded-full border border-text/40 text-[15px] font-semibold text-text">
+                  {saved ? 'Keep only this' : 'Swap for this'}
+                </button>
+                <button
+                  onClick={() => {
+                    keepBoth(item.id, clash.id)
+                    if (!saved) savePick(item.id, 'modal')
+                  }}
+                  className="min-h-11 flex-1 rounded-full border border-text/40 text-[15px] font-semibold text-text"
+                >
+                  Keep both
+                </button>
+              </div>
+            </div>
+          )}
           <button
-            onClick={() => navigate('/schedule')}
-            className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4"
+            onClick={toggle}
+            aria-pressed={saved}
+            className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold ${
+              saved ? 'border border-gold text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
+            }`}
           >
-            Saved. See it on the schedule
+            {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
+            {saved ? 'In your plan · tap to remove' : 'Add to my plan'}
           </button>
-        )}
-        <div className="mt-1 flex items-center justify-center gap-6">
-          {saved && !tip && (
-            <button onClick={toggle} className="min-h-11 text-[15px] font-medium text-text-soft underline underline-offset-4">
-              Remove
+          {tip && from !== 'schedule' && (
+            <button onClick={() => navigate('/schedule')} className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4">
+              Saved. See it on the schedule
             </button>
           )}
           {stage && (
-            <Link
-              to={`/map?stage=${stage.id}`}
-              onClick={stopPreview}
-              className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-text-soft underline underline-offset-4"
-            >
-              <MapIcon className="h-4 w-4" /> Show on map
-            </Link>
+            <div className="mt-1 flex justify-center">
+              <Link
+                to={`/map?stage=${stage.id}`}
+                onClick={stopPreview}
+                className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-text-soft underline underline-offset-4"
+              >
+                <MapIcon className="h-4 w-4" /> Show {stage.name} on map
+              </Link>
+            </div>
           )}
         </div>
+      </motion.div>
+    </div>
+  )
+}
+
+/** Compact sheet content: art and play on the left, name and when/where on the right, one line, listen links. */
+function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
+  const music = MUSIC[item.id]
+  const { playing, progress } = usePreviewState(item.id)
+  const color = stage?.color ?? CAT_COLOR[item.category]
+  const line = item.category === 'music' ? (music ? `${music.genre} · “${music.track}”` : 'No preview yet') : (BLURBS[item.title] ?? '')
+  return (
+    <div className="px-5 pt-2">
+      <div className="flex items-center gap-4">
+        <div className="relative h-28 w-28 shrink-0">
+          {music ? (
+            <img src={music.art} alt="" draggable={false} className="h-28 w-28 rounded-2xl object-cover shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)]" />
+          ) : (
+            <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-line" style={{ background: `linear-gradient(150deg, ${color}55, #222B1C 80%)` }}>
+              <div className="scale-[0.7]">
+                <CategoryGlyph category={item.category} color={color} />
+              </div>
+            </div>
+          )}
+          {music && (
+            <button
+              onClick={() => togglePreview(item.id, music.preview)}
+              onPointerDownCapture={(e) => e.stopPropagation()}
+              aria-label={playing ? `Pause ${item.title} preview` : `Play 30-second preview of ${item.title}`}
+              className="absolute -bottom-2 -right-2 flex h-12 w-12 items-center justify-center rounded-full bg-text text-ink shadow-lg"
+            >
+              <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden>
+                <circle cx="24" cy="24" r="22" fill="none" stroke="#D4B06A" strokeWidth="3.5" strokeDasharray={138.2} strokeDashoffset={138.2 * (1 - progress)} strokeLinecap="round" />
+              </svg>
+              {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="ml-0.5 h-5 w-5" />}
+            </button>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.14em]" style={{ color }}>
+            {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
+          </p>
+          <h2 className="mt-1 text-[26px] leading-[1.1] text-text">{item.title}</h2>
+          <p className="mt-1 text-[15px] text-text-soft">{whenWhere(item, undefined, true)}</p>
+        </div>
       </div>
+      {line && <p className="mt-4 text-[15px] leading-snug text-text-soft">{line}</p>}
+      {item.category === 'music' && (
+        <p className="mt-1 flex gap-5 text-[14px] font-semibold">
+          <a href={music?.appleArtist ?? `https://music.apple.com/in/search?term=${encodeURIComponent(item.title)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-text">
+            Apple Music <ExternalIcon className="h-3.5 w-3.5" />
+          </a>
+          <a href={`https://open.spotify.com/search/${encodeURIComponent(music?.artist ?? item.title)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-text">
+            Spotify <ExternalIcon className="h-3.5 w-3.5" />
+          </a>
+        </p>
+      )}
     </div>
   )
 }
@@ -232,7 +284,7 @@ function SwipeableCard({ children, onClose, onStep }: { children: React.ReactNod
 
   return (
     <motion.div
-      className="relative z-10 mx-auto w-full max-w-md min-h-0 flex-1 touch-none"
+      className="relative z-10 touch-none"
       style={{ x, y }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -246,10 +298,6 @@ function SwipeableCard({ children, onClose, onStep }: { children: React.ReactNod
       {children}
     </motion.div>
   )
-}
-
-function shorten(t: string) {
-  return t.length > 16 ? `${t.slice(0, 15)}…` : t
 }
 
 export type { ProgrammeItem }
