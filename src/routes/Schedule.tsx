@@ -13,11 +13,11 @@ export function Schedule() {
         One day toggle and an All / My plan switch, with clashes, walking time and free time between your picks.
         <ul className="mt-3 grid grid-cols-3 gap-2">
           {FESTIVAL_DAYS.map((d) => (
-            <li key={d.day} className="rounded-xl bg-paper px-3 py-2 text-center">
-              <span className="block font-serif text-lg text-ink">
+            <li key={d.day} className="rounded-xl bg-surface-2 px-3 py-2 text-center">
+              <span className="block font-serif text-lg text-text">
                 {items.filter((i) => i.day === d.day && i.slot === 'timed').length}
               </span>
-              <span className="text-[13px] text-ink-soft">{d.short} Feb</span>
+              <span className="text-[13px] text-text-muted">{d.short} Feb</span>
             </li>
           ))}
         </ul>

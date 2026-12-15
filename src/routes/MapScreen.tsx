@@ -12,7 +12,7 @@ export function MapScreen() {
         airplane mode.
         <ul className="mt-3 flex flex-wrap gap-2">
           {stages.map((s) => (
-            <li key={s.id} className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-[13px] text-ink">
+            <li key={s.id} className="flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[13px] text-text">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
               {s.name}
             </li>

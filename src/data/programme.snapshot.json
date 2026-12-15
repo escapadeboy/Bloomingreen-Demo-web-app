@@ -1,52 +1,52 @@
 {
-  "generated_at": "2026-12-15T16:06:25.076Z",
+  "generated_at": "2026-12-15T16:17:21.641Z",
   "stages": [
     {
       "id": "bloom",
       "name": "Bloom Stage",
-      "color": "#A4472A",
+      "color": "#E08462",
       "is_music": true,
       "sort": 1
     },
     {
       "id": "bush",
       "name": "Bush Stage",
-      "color": "#7A4E6E",
+      "color": "#C595BA",
       "is_music": true,
       "sort": 2
     },
     {
       "id": "prana",
       "name": "Prana",
-      "color": "#B8862F",
+      "color": "#D9A84E",
       "is_music": false,
       "sort": 3
     },
     {
       "id": "maya",
       "name": "Maya",
-      "color": "#5B6A2E",
+      "color": "#A9B96C",
       "is_music": false,
       "sort": 4
     },
     {
       "id": "leela",
       "name": "Leela",
-      "color": "#C0705A",
+      "color": "#E39A84",
       "is_music": false,
       "sort": 5
     },
     {
       "id": "aix",
       "name": "AIX Lounge",
-      "color": "#7E9B7A",
+      "color": "#9CC09A",
       "is_music": false,
       "sort": 6
     },
     {
       "id": "after",
       "name": "After Experiences",
-      "color": "#2F3B2A",
+      "color": "#B3AED0",
       "is_music": false,
       "sort": 7
     }

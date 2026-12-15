@@ -15,7 +15,7 @@ Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
 - 13 px text floor (15 px body); 44 px tap targets; one main action per screen; no hover-only actions.
 - Only one animated element on a screen (the "now playing" pulse) plus a small leaf on save.
 - Plain section names: Discover, Schedule, Map, Alerts.
-- Every screen shows the "Demo · BiG 6.0 schedule" pill.
+- Dark "forest at night" theme by default; all text at least 4.5:1 contrast. The BiG text logo replaces page titles; Welcome says it is a demo.
 - Only **Bloom Stage** and **Bush Stage** are music. Every other stage is workshops or experiences.
 - BiG 7.0 announced items are labelled "Coming at BiG 7.0 · time TBA".
 - No official poster art, logo or artist photos until the organisers agree. Draw motifs in code/SVG.
@@ -31,5 +31,5 @@ Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
 - Local only for now; GitHub and Vercel come later.
 
 ## Design tokens
-Paper #EFE6D2 · olive #5B6A2E · terracotta #A4472A · gold #C9A25A · dusty blue #7D9BB5 · plum #7A4E6E · ink #2B2A22 · night forest #1C2418.
+Dark theme: bg #161D13 · surface #222B1C · text #EFE6D2 · gold #D4B06A (primary, saved) · terracotta #E08462 · olive #A9B96C · dusty blue #93B4CF · plum #C595BA. Poster originals (#5B6A2E, #A4472A) only as fills behind light text.
 Fonts: Fraunces (headings, names, times), DM Sans (body).

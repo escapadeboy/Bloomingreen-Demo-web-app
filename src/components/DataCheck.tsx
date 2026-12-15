@@ -9,7 +9,7 @@ export function DataCheck() {
   const allDay = items.filter((i) => i.slot === 'all_day').length
   const tba = items.filter((i) => i.slot === 'tba').length
   return (
-    <p className="mx-5 mt-4 text-[13px] text-ink-soft">
+    <p className="mx-5 mt-4 text-[13px] text-text-muted">
       {timed} sets across {stages.length} stages · {allDay} all-day · {tba} coming at BiG 7.0
       <br />
       <span className="inline-flex items-center gap-1.5">

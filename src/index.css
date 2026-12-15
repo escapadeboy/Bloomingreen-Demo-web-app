@@ -2,25 +2,42 @@
 @import '@fontsource-variable/dm-sans';
 @import 'tailwindcss';
 
-/* Design tokens: Bloom in Green 7.0 poster palette (plan → Design direction) */
+/*
+ * Design tokens: "forest at night" dark theme on the BiG 7.0 poster palette.
+ * Every text colour below is at least 4.5:1 on bg and surface (checked with WCAG contrast).
+ * The poster's original terracotta and olive are too dark to read on this background, so text
+ * and icons use lifted versions; the originals stay as fills behind light text.
+ */
 @theme {
+  /* Surfaces */
+  --color-bg: #161d13;
+  --color-surface: #222b1c;
+  --color-surface-2: #2d3825;
+  --color-line: #3d4a33;
+
+  /* Text */
+  --color-text: #efe6d2; /* 13.9:1 on bg */
+  --color-text-soft: #c4bca4; /* 9.1:1 */
+  --color-text-muted: #a39b84; /* 6.2:1 */
+
+  /* Accents (lifted for dark) */
+  --color-gold: #d4b06a; /* saved state, primary action */
+  --color-terracotta: #e08462; /* music, clash warnings */
+  --color-olive: #a9b96c;
+  --color-dusty: #93b4cf;
+  --color-plum: #c595ba;
+
+  /* Poster originals, for fills behind light text */
+  --color-olive-fill: #5b6a2e;
+  --color-terracotta-fill: #a4472a;
   --color-paper: #efe6d2;
-  --color-paper-deep: #e5d9bf;
-  --color-olive: #5b6a2e;
-  --color-olive-deep: #44501f;
-  --color-terracotta: #a4472a;
-  --color-gold: #c9a25a;
-  --color-dusty: #7d9bb5;
-  --color-plum: #7a4e6e;
-  --color-ink: #2b2a22;
-  --color-ink-soft: #5a5848;
-  --color-forest: #1c2418;
+  --color-ink: #161d13;
 
   /* Category colours */
-  --color-cat-music: #a4472a;
-  --color-cat-workshop: #5b6a2e;
-  --color-cat-experience: #7d9bb5;
-  --color-cat-conversation: #7a4e6e;
+  --color-cat-music: #e08462;
+  --color-cat-workshop: #a9b96c;
+  --color-cat-experience: #93b4cf;
+  --color-cat-conversation: #c595ba;
 
   --font-serif: 'Fraunces Variable', Georgia, serif;
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
@@ -31,7 +48,8 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    background: var(--color-paper);
+    background: var(--color-bg);
+    color-scheme: dark;
   }
   body {
     margin: 0;
@@ -39,10 +57,10 @@
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.45;
-    color: var(--color-ink);
-    background-color: var(--color-paper);
-    /* Paper grain, drawn in code */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    /* Faint grain so the dark reads as paper at night, not flat black */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.94 0 0 0 0 0.9 0 0 0 0 0.82 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3 {
@@ -54,9 +72,14 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-olive);
+    outline: 2px solid var(--color-gold);
     outline-offset: 2px;
   }
+}
+
+@keyframes splash-out {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {

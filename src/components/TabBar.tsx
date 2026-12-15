@@ -12,7 +12,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-olive/15 bg-paper/95 backdrop-blur-sm"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <ul className="mx-auto flex max-w-md justify-around">
@@ -22,15 +22,13 @@ export function TabBar() {
               to={to}
               className={({ isActive }) =>
                 `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium ${
-                  isActive ? 'text-olive-deep' : 'text-ink-soft'
+                  isActive ? 'text-gold' : 'text-text-muted'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <span
-                    className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-olive/12' : ''}`}
-                  >
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-gold/15' : ''}`}>
                     <Icon className="h-[22px] w-[22px]" />
                   </span>
                   {label}

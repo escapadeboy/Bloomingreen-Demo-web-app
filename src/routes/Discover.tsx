@@ -16,9 +16,9 @@ export function Discover() {
         every Bloom and Bush Stage act.
         <ul className="mt-3 grid grid-cols-2 gap-2">
           {CAT_ORDER.map((c) => (
-            <li key={c} className="rounded-xl bg-paper px-3 py-2 text-ink">
+            <li key={c} className="rounded-xl bg-surface-2 px-3 py-2 text-text">
               <span className="font-serif text-lg">{items.filter((i) => i.category === c).length}</span>{' '}
-              <span className="text-[13px] text-ink-soft">{CATEGORY_LABEL[c]}</span>
+              <span className="text-[13px] text-text-muted">{CATEGORY_LABEL[c]}</span>
             </li>
           ))}
         </ul>

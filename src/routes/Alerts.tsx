@@ -10,7 +10,7 @@ export function Alerts() {
         Set changes, rain and shuttle updates arrive here and as a banner on every screen, the moment the organisers send
         them.
       </Placeholder>
-      <Link to="/roadmap" className="mx-5 mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold text-olive underline underline-offset-4">
+      <Link to="/roadmap" className="mx-5 mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold text-gold underline underline-offset-4">
         What's coming next →
       </Link>
     </>

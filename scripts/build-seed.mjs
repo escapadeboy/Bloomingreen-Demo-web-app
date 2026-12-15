@@ -7,13 +7,13 @@ const FESTIVAL_DAYS = { fri: { day: 1, date: '2027-02-05' }, sat: { day: 2, date
 const TZ = '+05:30'
 
 export const stages = [
-  { id: 'bloom', name: 'Bloom Stage', color: '#A4472A', is_music: true, sort: 1 },
-  { id: 'bush', name: 'Bush Stage', color: '#7A4E6E', is_music: true, sort: 2 },
-  { id: 'prana', name: 'Prana', color: '#B8862F', is_music: false, sort: 3 },
-  { id: 'maya', name: 'Maya', color: '#5B6A2E', is_music: false, sort: 4 },
-  { id: 'leela', name: 'Leela', color: '#C0705A', is_music: false, sort: 5 },
-  { id: 'aix', name: 'AIX Lounge', color: '#7E9B7A', is_music: false, sort: 6 },
-  { id: 'after', name: 'After Experiences', color: '#2F3B2A', is_music: false, sort: 7 },
+  { id: 'bloom', name: 'Bloom Stage', color: '#E08462', is_music: true, sort: 1 },
+  { id: 'bush', name: 'Bush Stage', color: '#C595BA', is_music: true, sort: 2 },
+  { id: 'prana', name: 'Prana', color: '#D9A84E', is_music: false, sort: 3 },
+  { id: 'maya', name: 'Maya', color: '#A9B96C', is_music: false, sort: 4 },
+  { id: 'leela', name: 'Leela', color: '#E39A84', is_music: false, sort: 5 },
+  { id: 'aix', name: 'AIX Lounge', color: '#9CC09A', is_music: false, sort: 6 },
+  { id: 'after', name: 'After Experiences', color: '#B3AED0', is_music: false, sort: 7 },
 ]
 const stageByName = Object.fromEntries(stages.map((s) => [s.name, s.id]))
 

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import './index.css'
 import { AppShell } from './components/AppShell'
+import { Splash } from './components/Splash'
 import { ProgrammeProvider } from './lib/useProgramme'
 import { logEvent } from './lib/events'
 import { Alerts } from './routes/Alerts'
@@ -43,6 +44,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProgrammeProvider>
       <RouterProvider router={router} />
+      <Splash />
     </ProgrammeProvider>
   </StrictMode>,
 )
