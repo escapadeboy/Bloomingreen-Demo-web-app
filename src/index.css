@@ -1,0 +1,67 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/dm-sans';
+@import 'tailwindcss';
+
+/* Design tokens: Bloom in Green 7.0 poster palette (plan → Design direction) */
+@theme {
+  --color-paper: #efe6d2;
+  --color-paper-deep: #e5d9bf;
+  --color-olive: #5b6a2e;
+  --color-olive-deep: #44501f;
+  --color-terracotta: #a4472a;
+  --color-gold: #c9a25a;
+  --color-dusty: #7d9bb5;
+  --color-plum: #7a4e6e;
+  --color-ink: #2b2a22;
+  --color-ink-soft: #5a5848;
+  --color-forest: #1c2418;
+
+  /* Category colours */
+  --color-cat-music: #a4472a;
+  --color-cat-workshop: #5b6a2e;
+  --color-cat-experience: #7d9bb5;
+  --color-cat-conversation: #7a4e6e;
+
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    /* Paper grain, drawn in code */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

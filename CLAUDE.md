@@ -1,0 +1,35 @@
+# Bloom in Green 7.0 · Demo app
+
+A mobile-first web app that shows the Bloom in Green organisers (Karloom Entertainment) what their attendee app could feel like at BiG 7.0, 5–7 Feb 2027, Terrea by Wonderla, Bengaluru. It is a **demo**, sent only to the organisers.
+
+Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
+
+## Stack and commands
+- Vite + React + TypeScript + Tailwind v4, React Router, framer-motion, idb-keyval
+- Supabase (project `bloomingreen-demo`, Mumbai) for data; Vercel for hosting (later)
+- `npm run dev` · `npm run build` · `npm run seed:build` (regenerates `supabase/seed.sql` and `src/data/programme.snapshot.json` from `supabase/programme.csv`)
+- Migrations live in `supabase/migrations/`; apply them in order.
+
+## Rules
+- Mobile-first at 390 px; check 1280 px for the organiser dashboard.
+- 13 px text floor (15 px body); 44 px tap targets; one main action per screen; no hover-only actions.
+- Only one animated element on a screen (the "now playing" pulse) plus a small leaf on save.
+- Plain section names: Discover, Schedule, Map, Alerts.
+- Every screen shows the "Demo · BiG 6.0 schedule" pill.
+- Only **Bloom Stage** and **Bush Stage** are music. Every other stage is workshops or experiences.
+- BiG 7.0 announced items are labelled "Coming at BiG 7.0 · time TBA".
+- No official poster art, logo or artist photos until the organisers agree. Draw motifs in code/SVG.
+
+## Data rules
+- Programme comes from Supabase, cached in IndexedDB, with the bundled snapshot as first-load/offline fallback.
+- Never put the service-role key in client code. `.env.local` holds only the publishable key.
+- Every table has RLS. Organiser writes go through `private.is_organiser()`.
+- Times past midnight belong to the festival day before (the CSV writes them as 24:00–27:00).
+
+## Workflow
+- Build one phase at a time (0 Foundation → 5 Polish). Show screenshots at 390 px and 1280 px, then stop for Nithin's OK before the next phase.
+- Local only for now; GitHub and Vercel come later.
+
+## Design tokens
+Paper #EFE6D2 · olive #5B6A2E · terracotta #A4472A · gold #C9A25A · dusty blue #7D9BB5 · plum #7A4E6E · ink #2B2A22 · night forest #1C2418.
+Fonts: Fraunces (headings, names, times), DM Sans (body).

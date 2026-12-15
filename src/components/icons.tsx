@@ -1,0 +1,33 @@
+type P = { className?: string }
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+export const DiscoverIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <rect x="6" y="4" width="12" height="16" rx="3" />
+    <path d="M3 7.5v9M21 7.5v9" />
+    <path d="M12 9c-1.6 1.2-2 3.4-.4 5 1.4-.5 2.4-2 2.2-3.6" />
+  </svg>
+)
+export const ScheduleIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <rect x="3.5" y="5" width="17" height="15" rx="3" />
+    <path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6" />
+  </svg>
+)
+export const MapIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" />
+    <circle cx="12" cy="10" r="2.3" />
+  </svg>
+)
+export const AlertsIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+  </svg>
+)
+export const LeafIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    <path d="M20 4C10 4 4 9 4 16c0 1.4.3 2.7.8 4C7 13 11 9.5 16 8c-4 2.5-7 6.5-8.6 12 7.5-.5 12.6-6.5 12.6-16z" fill="currentColor" />
+  </svg>
+)
