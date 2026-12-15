@@ -1,12 +1,12 @@
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
+import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BLURBS } from '../data/blurbs'
 import { Logo } from '../components/Logo'
 import { Vine } from '../components/Vine'
-import { CheckIcon, ChevronDownIcon, CloseIcon, LeafIcon } from '../components/icons'
+import { ChevronDownIcon, LeafIcon } from '../components/icons'
 import { CAT_COLOR, CardBody, MUSIC } from '../components/ActCard'
-import { LeafBurst, haptic } from '../components/LeafBurst'
+import { PlanActions } from '../components/PlanActions'
 import { isSaved, removePick, savePick, usePlan } from '../lib/plan'
 import { isListening, playPreview, stopPreview, useStopPreviewOnLeave } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
@@ -353,83 +353,29 @@ function SwipeCard({
 }
 
 /** Bottom: one strong CTA, plus a quiet Next button for people who don't swipe. */
-/**
- * Bottom row. Before adding: [next] [Add to my plan].
- * After adding, the gold button splits: a red ✕ (remove) springs out of it and the rest becomes "View in plan".
- */
+/** Bottom row: [next] plus the shared add interaction (Add → ✕ + View in plan). */
 function ActionBar({ item, color, onNext, onToggle }: { item: ProgrammeItem; color: string; onNext: () => void; onToggle: () => void }) {
   const navigate = useNavigate()
   const saved = isSaved(item.id)
-  const [burst, setBurst] = useState(0)
-  const spring = { type: 'spring', stiffness: 520, damping: 34 } as const
-
-  function add() {
-    onToggle()
-    setBurst((b) => b + 1)
-    haptic()
-  }
-
   return (
     <div className="relative z-10 px-5 pb-4 pt-2">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onNext}
-          aria-label="Next"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-text/30 bg-bg/60 text-text"
-        >
-          <ChevronDownIcon className="h-6 w-6" />
-        </button>
-
-        <AnimatePresence initial={false}>
-          {saved && (
-            <motion.button
-              key="remove"
-              onClick={onToggle}
-              aria-label="Remove from plan"
-              className="flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-terracotta bg-bg/60 text-terracotta"
-              initial={{ width: 0, opacity: 0, scale: 0.4 }}
-              animate={{ width: 56, opacity: 1, scale: 1 }}
-              exit={{ width: 0, opacity: 0, scale: 0.4 }}
-              transition={spring}
-            >
-              <CloseIcon className="h-6 w-6 shrink-0" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-
-        <motion.div layout transition={spring} className="relative flex flex-1">
-          <motion.button
-            layout
-            transition={spring}
-            onClick={saved ? () => navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`) : add}
-            className={`flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full text-[17px] font-semibold transition-colors duration-300 ${
-              saved ? 'border-2 border-gold bg-bg/60 text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
-            }`}
+      <PlanActions
+        saved={saved}
+        onAdd={onToggle}
+        onRemove={onToggle}
+        afterLabel="View in plan"
+        onAfter={() => navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)}
+        color={color}
+        leading={
+          <button
+            onClick={onNext}
+            aria-label="Next"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-text/30 bg-bg/60 text-text"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={saved ? 'view' : 'add'}
-                className="flex items-center gap-2 whitespace-nowrap"
-                initial={{ y: 14, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -14, opacity: 0 }}
-                transition={{ duration: 0.16 }}
-              >
-                {saved ? (
-                  <>
-                    <CheckIcon className="h-5 w-5" /> View in plan
-                  </>
-                ) : (
-                  <>
-                    <LeafIcon className="h-5 w-5" /> Add to my plan
-                  </>
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
-          <LeafBurst burst={burst} color={color} />
-        </motion.div>
-      </div>
+            <ChevronDownIcon className="h-6 w-6" />
+          </button>
+        }
+      />
     </div>
   )
 }

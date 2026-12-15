@@ -9,12 +9,12 @@ import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { ProgrammeItem, Stage } from '../lib/types'
 import { CAT_COLOR, CategoryGlyph, MUSIC } from './ActCard'
-import { LeafBurst, haptic } from './LeafBurst'
+import { PlanActions } from './PlanActions'
 import { StageMark } from './StageMark'
 import { BLURBS } from '../data/blurbs'
 import { whenWhere } from '../lib/format'
 import { togglePreview, usePreviewState } from '../lib/usePreview'
-import { CheckIcon, ExternalIcon, LeafIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
+import { ExternalIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
 
 const FIRST_SAVE_KEY = 'bloom.firstSaveTip'
 
@@ -44,7 +44,6 @@ export function ArtistModal() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
   const item = items.find((i) => i.id === id)
   const [tip, setTip] = useState(false)
-  const [burst, setBurst] = useState(0)
 
   // Sets on at the same moment (start of this one), in stage order, for side-swiping.
   const slot = useMemo(() => {
@@ -101,8 +100,6 @@ export function ArtistModal() {
     if (!item) return
     if (isSaved(item.id)) return removePick(item.id, 'modal')
     savePick(item.id, 'modal')
-    setBurst((b) => b + 1)
-    haptic()
     if (!localStorage.getItem(FIRST_SAVE_KEY)) {
       localStorage.setItem(FIRST_SAVE_KEY, '1')
       setTip(true)
@@ -171,19 +168,14 @@ export function ArtistModal() {
               </div>
             </div>
           )}
-          <div className="relative">
-          <LeafBurst burst={burst} color={stage?.color} />
-          <button
-            onClick={toggle}
-            aria-pressed={saved}
-            className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold ${
-              saved ? 'border border-gold text-gold' : 'bg-gold text-ink shadow-[0_6px_0_-2px_#8F7440]'
-            }`}
-          >
-            {saved ? <CheckIcon className="h-5 w-5" /> : <LeafIcon className="h-5 w-5" />}
-            {saved ? 'In your plan · tap to remove' : 'Add to my plan'}
-          </button>
-          </div>
+          <PlanActions
+            saved={saved}
+            onAdd={toggle}
+            onRemove={() => removePick(item.id, 'modal')}
+            afterLabel={from === 'schedule' ? 'Back to schedule' : 'View in plan'}
+            onAfter={() => (from === 'schedule' ? close() : (close(), navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)))}
+            color={stage?.color}
+          />
           {tip && from !== 'schedule' && (
             <button onClick={() => navigate('/schedule')} className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4">
               Saved. See it on the schedule
