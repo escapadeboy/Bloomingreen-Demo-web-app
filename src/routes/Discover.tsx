@@ -59,7 +59,8 @@ export function Discover() {
   const deck = useDeck(filter)
   // Where you are in each filter's stack, kept for this visit.
   const [positions, setPositions] = useState(readPositions)
-  const [dir, setDir] = useState<1 | -1>(1)
+  const [enter, setEnter] = useState<{ axis: 'x' | 'y'; dir: 1 | -1 }>({ axis: 'y', dir: 1 })
+  const chipRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({})
   const [milestone, setMilestone] = useState(false)
   const index = Math.min(positions[filter] ?? 0, deck.length)
   const current = deck[index]
@@ -78,19 +79,37 @@ export function Discover() {
     (step: 1 | -1) => {
       const nextIndex = Math.max(0, Math.min(deck.length, index + step))
       if (nextIndex === index) return false
-      setDir(step)
+      setEnter({ axis: 'y', dir: step })
       setPositions((p) => ({ ...p, [filter]: nextIndex }))
       return true
     },
     [deck.length, index, filter],
   )
 
-  // Keyboard and mouse wheel on laptops: down = next, up = previous.
+  /** Sideways: the next or previous category. Each keeps its own place. */
+  const switchCategory = useCallback(
+    (step: 1 | -1) => {
+      const i = FILTERS.findIndex((f) => f.id === filter) + step
+      if (i < 0 || i >= FILTERS.length) return false
+      setEnter({ axis: 'x', dir: step })
+      setFilter(FILTERS[i].id)
+      return true
+    },
+    [filter],
+  )
+
+  useEffect(() => {
+    chipRefs.current[filter]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [filter])
+
+  // Keyboard and mouse wheel on laptops: down = next, up = previous; left/right = category.
   useEffect(() => {
     let last = 0
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown' || e.key === 'PageDown') go(1)
       if (e.key === 'ArrowUp' || e.key === 'PageUp') go(-1)
+      if (e.key === 'ArrowRight') switchCategory(1)
+      if (e.key === 'ArrowLeft') switchCategory(-1)
     }
     const onWheel = (e: WheelEvent) => {
       const now = Date.now()
@@ -104,7 +123,7 @@ export function Discover() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('wheel', onWheel)
     }
-  }, [go])
+  }, [go, switchCategory])
 
   function toggleSave() {
     if (!current) return
@@ -159,9 +178,16 @@ export function Discover() {
           {FILTERS.map((f) => (
             <button
               key={f.id}
+              ref={(el) => {
+                chipRefs.current[f.id] = el
+              }}
               role="tab"
               aria-selected={filter === f.id}
-              onClick={() => setFilter(f.id)}
+              onClick={() => {
+                const step = FILTERS.findIndex((x) => x.id === f.id) > FILTERS.findIndex((x) => x.id === filter) ? 1 : -1
+                setEnter({ axis: 'x', dir: step })
+                setFilter(f.id)
+              }}
               className={`min-h-11 shrink-0 rounded-full px-3 text-[14px] font-medium ${
                 filter === f.id ? 'bg-text text-ink' : 'border border-text/25 bg-bg/40 text-text'
               }`}
@@ -177,20 +203,36 @@ export function Discover() {
         {current ? (
           <>
             <div className="relative min-h-0 flex-1">
-              <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enterFrom={dir} onSwipe={go} />
+              <SwipeCard key={current.id} item={current} stage={stageById[current.stage_id ?? '']} enter={enter} onSwipe={go} onCategory={switchCategory} />
             </div>
-            {index === 0 && <p className="pt-1 text-center text-[13px] text-text-muted">Swipe up for the next one</p>}
+            {index === 0 && (
+              <p className="pt-1 text-center text-[13px] text-text-muted">
+                Swipe up for more{FILTERS[FILTERS.findIndex((f) => f.id === filter) + 1] ? ` · sideways for ${FILTERS[FILTERS.findIndex((f) => f.id === filter) + 1].label.toLowerCase()}` : ''}
+              </p>
+            )}
             <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onNext={() => go(1)} onToggle={toggleSave} />
           </>
         ) : (
+          <motion.div
+            key={`end-${filter}`}
+            className="flex min-h-0 flex-1 touch-pan-y flex-col"
+            drag="x"
+            dragSnapToOrigin
+            dragElastic={0.5}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -80) switchCategory(1)
+              else if (info.offset.x > 80) switchCategory(-1)
+            }}
+          >
           <EndOfStack
             label={FILTERS.find((f) => f.id === filter)!.label}
             onBack={() => go(-1)}
             onRestart={() => {
-              setDir(1)
+              setEnter({ axis: 'y', dir: 1 })
               setPositions((p) => ({ ...p, [filter]: 0 }))
             }}
           />
+          </motion.div>
         )}
       </main>
 
@@ -223,40 +265,69 @@ export function Discover() {
 function SwipeCard({
   item,
   stage,
-  enterFrom,
+  enter,
   onSwipe,
+  onCategory,
 }: {
   item: ProgrammeItem
   stage?: Stage
-  enterFrom: 1 | -1
+  enter: { axis: 'x' | 'y'; dir: 1 | -1 }
   onSwipe: (step: 1 | -1) => boolean
+  onCategory: (step: 1 | -1) => boolean
 }) {
+  const x = useMotionValue(0)
   const y = useMotionValue(0)
-  const opacity = useTransform(y, [-260, 0, 260], [0.2, 1, 0.2])
+  const opacityY = useTransform(y, [-260, 0, 260], [0.2, 1, 0.2])
+  const opacityX = useTransform(x, [-260, 0, 260], [0.2, 1, 0.2])
+  const opacity = useTransform(() => Math.min(opacityX.get(), opacityY.get()))
   const done = useRef(false)
+  const spring = { type: 'spring', stiffness: 400, damping: 32 } as const
 
   function onDragEnd(_: unknown, info: PanInfo) {
-    const step = info.offset.y < -80 || info.velocity.y < -500 ? 1 : info.offset.y > 80 || info.velocity.y > 500 ? -1 : 0
-    if (step && !done.current) {
-      done.current = true
-      animate(y, step === 1 ? -420 : 420, { duration: 0.18, ease: 'easeIn' }).then(() => {
-        if (!onSwipe(step as 1 | -1)) {
-          done.current = false
-          animate(y, 0, { type: 'spring', stiffness: 400, damping: 32 })
-        }
-      })
-    } else animate(y, 0, { type: 'spring', stiffness: 400, damping: 32 })
+    if (done.current) return
+    const horizontal = Math.abs(info.offset.x) > Math.abs(info.offset.y)
+    if (horizontal) {
+      // Left = next category, right = previous category.
+      const step = info.offset.x < -80 || info.velocity.x < -500 ? 1 : info.offset.x > 80 || info.velocity.x > 500 ? -1 : 0
+      if (step) {
+        done.current = true
+        animate(x, step === 1 ? -420 : 420, { duration: 0.18, ease: 'easeIn' }).then(() => {
+          if (!onCategory(step as 1 | -1)) {
+            done.current = false
+            animate(x, 0, spring)
+          }
+        })
+        return
+      }
+    } else {
+      // Up = next in this category, down = previous.
+      const step = info.offset.y < -80 || info.velocity.y < -500 ? 1 : info.offset.y > 80 || info.velocity.y > 500 ? -1 : 0
+      if (step) {
+        done.current = true
+        animate(y, step === 1 ? -420 : 420, { duration: 0.18, ease: 'easeIn' }).then(() => {
+          if (!onSwipe(step as 1 | -1)) {
+            done.current = false
+            animate(y, 0, spring)
+          }
+        })
+        return
+      }
+    }
+    animate(x, 0, spring)
+    animate(y, 0, spring)
   }
 
   return (
     <motion.div
       className="absolute inset-0 touch-none"
-      style={{ y, opacity }}
-      initial={{ y: enterFrom * 140, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      style={{ x, y, opacity }}
+      initial={enter.axis === 'x' ? { x: enter.dir * 160, opacity: 0 } : { y: enter.dir * 140, opacity: 0 }}
+      animate={{ x: 0, y: 0, opacity: 1 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}
-      drag="y"
+      drag
+      dragDirectionLock
       dragElastic={0.7}
+      dragMomentum={false}
       onDragEnd={onDragEnd}
     >
       <CardBody item={item} stage={stage} />
