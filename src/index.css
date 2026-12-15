@@ -109,3 +109,26 @@
   0%, 100% { transform: translateY(-2px); opacity: 0.55; }
   50% { transform: translateY(4px); opacity: 1; }
 }
+
+/* The one ambient animation: a set playing now breathes in its stage colour. */
+.now-playing {
+  animation: breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 1.5px var(--glow), 0 0 10px -2px var(--glow); }
+  50% { box-shadow: 0 0 0 1.5px var(--glow), 0 0 22px 2px var(--glow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-playing { animation: none; box-shadow: 0 0 0 2px var(--glow); }
+}
+
+/* A new clash: the cards give one short shake. */
+.shake {
+  animation: shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes shake {
+  15%, 85% { transform: translateX(-2px); }
+  30%, 70% { transform: translateX(4px); }
+  45%, 55% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+}

@@ -14,7 +14,7 @@ export function UndoToast({ bottom: initialBottom = 'calc(4.25rem + env(safe-are
   if (loc.pathname === '/discover') bottom = 'calc(8.75rem + env(safe-area-inset-bottom))'
   useEffect(() => {
     if (!entry) return
-    const t = setTimeout(() => dismissUndo(entry.id), 5000)
+    const t = setTimeout(() => dismissUndo(entry.id), entry.action ? 7000 : 5000)
     return () => clearTimeout(t)
   }, [entry])
 
@@ -30,7 +30,19 @@ export function UndoToast({ bottom: initialBottom = 'calc(4.25rem + env(safe-are
             transition={{ type: 'spring', stiffness: 500, damping: 36 }}
             className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-paper py-1.5 pl-4 pr-1.5 text-ink shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)]"
           >
+            {entry.warn && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-terracotta-fill" />}
             <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{entry.message}</span>
+            {entry.action && (
+              <button
+                onClick={() => {
+                  entry.action!.run()
+                  dismissUndo(entry.id)
+                }}
+                className="min-h-11 shrink-0 rounded-full bg-ink px-4 text-[15px] font-bold text-paper"
+              >
+                {entry.action.label}
+              </button>
+            )}
             <button onClick={undo} className="min-h-11 shrink-0 rounded-full px-4 text-[15px] font-bold text-terracotta-fill">
               Undo
             </button>

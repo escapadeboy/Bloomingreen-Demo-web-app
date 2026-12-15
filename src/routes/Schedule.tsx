@@ -1,17 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
-import { CAT_COLOR } from '../components/ActCard'
+import { AddToggle } from '../components/AddToggle'
+import { CAT_COLOR, MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { Vine } from '../components/Vine'
-import { LeafIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
+import { CheckIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
 import { walkMinutes } from '../data/walk'
 import { duration, timeIST } from '../lib/format'
 import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
-import { isKeptBoth, usePlan } from '../lib/plan'
-import { dayMinutes, endMin, minLabel, overlaps, routeFrom, startMin } from '../lib/schedule'
+import { annotateUndo, isKeptBoth, removePick, savePick, usePlan } from '../lib/plan'
+import { dayMinutes, endMin, overlaps, routeFrom, startMin } from '../lib/schedule'
 import { encodePlan } from '../lib/share'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
@@ -23,9 +24,9 @@ import type { Category, ProgrammeItem, Stage } from '../lib/types'
  * sideways scroll. With a category filter on, fewer columns stretch to fill the width.
  */
 const PX = 1.2
-const GUTTER = 38
+const GUTTER = 40
 const MIN_COL = 92
-const HEADER_H = 34
+const HEADER_H = 44
 const BAR_H = 60 // pinned day bar
 const PAD = 12 // room above the first hour label
 
@@ -53,7 +54,20 @@ export function Schedule() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
 
   const dayItems = useMemo(() => items.filter((i) => i.slot === 'timed' && i.day === day), [items, day])
-  const planCount = plan.filter((id) => dayItems.some((i) => i.id === id)).length
+  const status = useMemo(() => planStatus(dayItems.filter((i) => plan.includes(i.id))), [dayItems, plan])
+  const open = useOpenItem()
+  const [shake, setShake] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
+
+  /** The + on a card: add or remove in place. A new clash shakes both cards and offers Review. */
+  function togglePick(item: ProgrammeItem) {
+    if (plan.includes(item.id)) return removePick(item.id, 'schedule')
+    savePick(item.id, 'schedule')
+    const others = dayItems.filter((o) => o.id !== item.id && plan.includes(o.id) && overlaps(o, item) && !isKeptBoth(o.id, item.id))
+    if (others.length) {
+      annotateUndo(`Clashes with ${others[0].title}`, { label: 'Review', run: () => open(item.id, 'schedule') })
+      setShake((s) => ({ ids: [item.id, ...others.map((o) => o.id)], n: s.n + 1 }))
+    }
+  }
 
   function set(next: Record<string, string | null>) {
     const p = new URLSearchParams(params)
@@ -86,9 +100,7 @@ export function Schedule() {
       <div className="sticky z-30 flex min-h-11 items-center justify-between gap-2 bg-bg px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]" style={pin}>
         <Logo size="sm" />
         <div className="flex items-center gap-2">
-          <span className="text-[14px] font-semibold text-text-soft">
-            <span className="text-text">{planCount}</span> picked today
-          </span>
+          <PlanStatus {...status} />
           <ShareButton plan={plan} />
         </div>
       </div>
@@ -154,9 +166,9 @@ export function Schedule() {
       </div>
 
       {layout === 'timeline' ? (
-        <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} scroller={scroller} width={width} />
+        <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} scroller={scroller} width={width} onToggle={togglePick} shake={shake} />
       ) : (
-        <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} scroller={scroller} />
+        <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} scroller={scroller} onToggle={togglePick} shake={shake} />
       )}
     </div>
   )
@@ -184,6 +196,8 @@ function Timeline({
   filter,
   scroller,
   width,
+  onToggle,
+  shake,
 }: {
   day: 1 | 2 | 3
   items: ProgrammeItem[]
@@ -192,6 +206,8 @@ function Timeline({
   filter: Category | null
   scroller: React.RefObject<HTMLDivElement | null>
   width: number
+  onToggle: (item: ProgrammeItem) => void
+  shake: { ids: string[]; n: number }
 }) {
   const open = useOpenItem()
   const [params] = useSearchParams()
@@ -235,26 +251,56 @@ function Timeline({
   return (
       <div ref={grid} className="relative" style={{ width: GUTTER + colW * cols.length, height: HEADER_H + PAD + height + 24 }}>
         {/* Stage names: pinned under the day bar while scrolling down */}
-        <div className="sticky z-20 flex border-b border-line bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: BAR_H }}>
-          <div className="sticky left-0 z-10 shrink-0 bg-bg" style={{ width: GUTTER }} />
+        <div className="sticky z-20 flex items-center bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: BAR_H }}>
+          <div className="sticky left-0 z-10 h-full shrink-0 bg-bg" style={{ width: GUTTER }} />
           {cols.map((s) => (
-            <div key={s.id} className="flex shrink-0 items-center gap-1.5 px-1.5" style={{ width: colW }}>
-              <StageMark id={s.id} color={s.color} className="h-4 w-4" />
-              <span className="truncate text-[13px] font-semibold text-text">{s.name.replace(' Stage', '').replace('After Experiences', 'After')}</span>
+            <div key={s.id} className="shrink-0 px-[3px]" style={{ width: colW }}>
+              <div
+                className="flex h-8 items-center justify-center gap-1 rounded-full px-2 text-ink shadow-[0_4px_14px_-6px_rgba(0,0,0,0.7)]"
+                style={{ background: s.color }}
+              >
+                <StageMark id={s.id} color="#161D13" className="h-4 w-4" />
+                <span className="truncate text-[13px] font-bold">{s.name.replace(' Stage', '').replace('After Experiences', 'After').replace(' Lounge', '')}</span>
+              </div>
             </div>
           ))}
         </div>
 
+        {/* Lanes: each stage owns its colour all the way down */}
+        {cols.map((s, ci) => (
+          <div
+            key={`lane-${s.id}`}
+            aria-hidden
+            className="absolute"
+            style={{
+              top: HEADER_H,
+              left: GUTTER + ci * colW + 1,
+              width: colW - 2,
+              bottom: 0,
+              background: `linear-gradient(180deg, ${s.color}1F, ${s.color}0D 30%, ${s.color}0D 70%, ${s.color}1A)`,
+            }}
+          />
+        ))}
+
         {/* Hour lines */}
         {hours.map((h) => (
-          <div key={h} className="absolute border-t border-line/70" style={{ top: HEADER_H + PAD + (h - range.from) * PX, left: GUTTER, right: 0 }} />
+          <div key={h} className="absolute border-t border-dashed border-line/45" style={{ top: HEADER_H + PAD + (h - range.from) * PX, left: GUTTER, right: 0 }} />
         ))}
 
         {/* Time gutter: sticks to the left while scrolling sideways */}
         <div className="sticky left-0 z-10 bg-bg" style={{ width: GUTTER, height: height + PAD }}>
+          {/* Sky strip: dawn peach, day gold, dusk plum, night blue, down the day */}
+          <div aria-hidden className="absolute right-0 w-[3px] rounded-full opacity-80" style={{ top: PAD, height, background: skyGradient(range.from, range.to) }} />
+          {nowMin !== null && nowMin >= range.from && nowMin <= range.to && (
+            <span aria-hidden className="absolute right-0 z-[1] flex -translate-y-1/2 items-center" style={{ top: PAD + (nowMin - range.from) * PX }}>
+              <span className="rounded-full bg-gold px-1 text-[11px] font-bold leading-4 text-ink">NOW</span>
+              <span className="-ml-0.5 h-2.5 w-2.5 rounded-full bg-gold shadow-[0_0_10px_3px_rgba(212,176,106,0.7)]" />
+            </span>
+          )}
           {hours.slice(0, -1).map((h) => (
-            <span key={h} className="absolute left-0 w-full -translate-y-1/2 pr-1 text-right text-[13px] leading-none text-text-muted" style={{ top: PAD + (h - range.from) * PX }}>
-              {minLabel(h, false).replace(' ', ' ').replace('AM', 'a').replace('PM', 'p')}
+            <span key={h} className="absolute left-0 w-full -translate-y-1/2 pr-2 text-right font-serif text-[14px] leading-none text-text-soft" style={{ top: PAD + (h - range.from) * PX }}>
+              {hourNum(h)}
+              <span className="ml-px font-sans text-[10px] text-text-muted">{hourAmPm(h)}</span>
             </span>
           ))}
         </div>
@@ -278,18 +324,25 @@ function Timeline({
                   left={GUTTER + ci * colW}
                   width={colW}
                   onOpen={() => open(i.id, 'schedule')}
+                  onToggle={() => onToggle(i)}
+                  shakeKey={shake.ids.includes(i.id) ? shake.n : 0}
                 />
               )
             }),
         )}
 
-        <RiverLines picks={pickedToday.filter((i) => colIndex[i.stage_id!] !== undefined)} colIndex={colIndex} colW={colW} top={HEADER_H + PAD} from={range.from} />
+        <RiverLines
+          picks={pickedToday.filter((i) => colIndex[i.stage_id!] !== undefined)}
+          colIndex={colIndex}
+          colW={colW}
+          top={HEADER_H + PAD}
+          from={range.from}
+          colorOf={(id) => cols.find((c) => c.id === id)?.color ?? '#93B4CF'}
+        />
 
         {/* Now line */}
         {nowMin !== null && nowMin >= range.from && nowMin <= range.to && (
-          <div aria-hidden className="absolute z-[1] h-0.5 bg-terracotta" style={{ top: HEADER_H + PAD + (nowMin - range.from) * PX, left: GUTTER - 6, right: 0 }}>
-            <span className="absolute -left-1 -top-[5px] h-3 w-3 rounded-full bg-terracotta" />
-          </div>
+          <div aria-hidden className="pointer-events-none absolute z-[5] h-0.5 bg-gold/80 shadow-[0_0_8px_1px_rgba(212,176,106,0.6)]" style={{ top: HEADER_H + PAD + (nowMin - range.from) * PX, left: GUTTER, right: 0 }} />
         )}
       </div>
   )
@@ -306,6 +359,8 @@ function TimelineCard({
   left,
   width,
   onOpen,
+  onToggle,
+  shakeKey,
 }: {
   color: string
   item: ProgrammeItem
@@ -316,39 +371,70 @@ function TimelineCard({
   left: number
   width: number
   onOpen: () => void
+  onToggle: () => void
+  shakeKey: number
 }) {
   const h = Math.max(18, (endMin(item) - startMin(item)) * PX - 3)
   const tiny = h < 30
-  const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16) / 17)))
+  // Sets of 45 min or more have room for the + ; shorter ones open the sheet on tap.
+  const withAdd = h >= 50
+  const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16 - (clash && h >= 80 ? 22 : 0)) / 17)))
   const changed = !!item.previous_starts_at
   return (
-    <button
-      onClick={onOpen}
-      aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}`}
-      className={`absolute z-[2] flex flex-col justify-start overflow-hidden rounded-[10px] text-left ${
-        saved ? 'text-ink shadow-[0_4px_14px_-4px_rgba(0,0,0,0.6)]' : 'border border-line bg-surface text-text'
-      } ${playing ? 'outline-2 outline-offset-1 outline-text' : ''}`}
-      style={{ top: top + 1, left: left + 2, width: width - 4, height: h, background: saved ? color : undefined }}
+    <div
+      key={shakeKey}
+      className={`absolute z-[2] overflow-hidden rounded-[12px] ${saved ? 'text-ink' : 'text-text'} ${playing ? 'now-playing' : ''} ${shakeKey ? 'shake' : ''}`}
+      style={{
+        top: top + 1,
+        left: left + 3,
+        width: width - 6,
+        height: h,
+        background: saved ? color : `linear-gradient(180deg, ${color}3D, ${color}24)`,
+        borderTop: saved ? undefined : `3px solid ${color}`,
+        boxShadow: saved ? `0 0 0 1px ${color}, 0 8px 22px -8px ${color}` : undefined,
+        transition: 'background 250ms ease-out, box-shadow 250ms ease-out',
+        ['--glow' as string]: color,
+      }}
     >
-      <span className={`block px-2 ${tiny ? 'py-0.5' : 'pt-1.5'}`}>
+      <button
+        onClick={onOpen}
+        aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}. Open details`}
+        className="absolute inset-0"
+      />
+      <span className={`pointer-events-none relative block px-2 ${tiny ? 'py-0.5' : 'pt-1'}`}>
         <span
-          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'}`}
+          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd ? 'pr-[30px]' : saved ? 'pr-5' : ''}`}
           style={tiny ? undefined : { display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
         >
           {item.title}
         </span>
         {!tiny && (
-          <span className={`mt-0.5 flex items-center gap-1 text-[13px] leading-4 ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
-            {saved ? <LeafIcon className="h-3 w-3 text-ink/80" /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: CAT_COLOR[item.category] }} />}
+          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'rgba(22,29,19,0.75)' : color }}>
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(' ', '\u2009')}
             {changed && <span className={`font-bold ${saved ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
           </span>
         )}
       </span>
-      {clash && <span aria-hidden className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ${saved ? 'bg-ink' : 'bg-terracotta'}`} />}
-      {changed && !clash && <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-dusty" />}
-    </button>
+      {withAdd ? (
+        <span className="absolute -right-1.5 -top-1.5">
+          <AddToggle saved={saved} onToggle={onToggle} label={item.title} size={26} onInk />
+        </span>
+      ) : (
+        saved && (
+          <span aria-hidden className="pointer-events-none absolute right-1 top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-ink text-gold">
+            <CheckIcon className="h-3 w-3" />
+          </span>
+        )
+      )}
+      {clash &&
+        (h >= 80 ? (
+          <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-ink px-2 text-[13px] font-bold leading-5 text-terracotta">Clash</span>
+        ) : (
+          <span aria-hidden className="pointer-events-none absolute bottom-1 right-1 h-3 w-3 rounded-full border-2 border-ink bg-terracotta" />
+        ))}
+      {changed && !clash && !saved && !withAdd && <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-dusty" />}
+    </div>
   )
 }
 
@@ -356,7 +442,21 @@ function TimelineCard({
  * The plan as a river: picked sets joined in time order by a flowing line with the walk between them.
  * Same stage: no walk, so no label. Overlapping picks (a clash) aren't joined; the card dot says so.
  */
-function RiverLines({ picks, colIndex, colW, top, from }: { picks: ProgrammeItem[]; colIndex: Record<string, number>; colW: number; top: number; from: number }) {
+function RiverLines({
+  picks,
+  colIndex,
+  colW,
+  top,
+  from,
+  colorOf,
+}: {
+  picks: ProgrammeItem[]
+  colIndex: Record<string, number>
+  colW: number
+  top: number
+  from: number
+  colorOf: (stageId: string) => string
+}) {
   const sorted = [...picks].sort((a, b) => startMin(a) - startMin(b))
   const segs = sorted.slice(1).flatMap((b, k) => {
     const a = sorted[k]
@@ -369,7 +469,7 @@ function RiverLines({ picks, colIndex, colW, top, from }: { picks: ProgrammeItem
     const gap = startMin(b) - endMin(a)
     const bend = Math.max(22, (by - ay) / 2)
     const d = ax === bx ? `M${ax},${ay} L${bx},${by}` : `M${ax},${ay} C${ax},${ay + bend} ${bx},${by - bend} ${bx},${by}`
-    return [{ key: `${a.id}-${b.id}`, d, walk, tight: walk > gap, mx: (ax + bx) / 2, my: (ay + by) / 2, same: ax === bx }]
+    return [{ key: `${a.id}-${b.id}`, d, walk, tight: walk > gap, mx: (ax + bx) / 2, my: (ay + by) / 2, same: ax === bx, color: colorOf(b.stage_id!) }]
   })
   if (!segs.length) return null
   return (
@@ -377,8 +477,8 @@ function RiverLines({ picks, colIndex, colW, top, from }: { picks: ProgrammeItem
       <svg aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-visible" width="100%" height="100%">
         {segs.map((s) => (
           <g key={s.key}>
-            <path d={s.d} fill="none" stroke="#93B4CF" strokeOpacity={0.28} strokeWidth={9} strokeLinecap="round" />
-            <path d={s.d} fill="none" stroke="#93B4CF" strokeWidth={2.5} strokeLinecap="round" strokeDasharray="7 9" className="river-flow" />
+            <path d={s.d} fill="none" stroke={s.color} strokeOpacity={0.3} strokeWidth={10} strokeLinecap="round" />
+            <path d={s.d} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="7 9" className="river-flow" />
           </g>
         ))}
       </svg>
@@ -388,9 +488,9 @@ function RiverLines({ picks, colIndex, colW, top, from }: { picks: ProgrammeItem
           <span
             key={s.key}
             className={`pointer-events-none absolute z-[4] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[13px] font-semibold ${
-              s.tight ? 'border-terracotta bg-bg text-terracotta' : 'border-dusty/60 bg-bg text-dusty'
+              s.tight ? 'border-terracotta bg-bg text-terracotta' : 'bg-bg'
             }`}
-            style={{ left: s.mx, top: s.my }}
+            style={{ left: s.mx, top: s.my, ...(s.tight ? {} : { color: s.color, borderColor: s.color }) }}
           >
             {s.walk} min{s.tight ? ' · tight' : ''}
           </span>
@@ -424,7 +524,7 @@ function AllDayStrip() {
   )
 }
 
-/* ---------- List: same programme, by start time, with a short stage chip ---------- */
+/* ---------- List: same programme, by start time; big times, stage pills, the + on the right ---------- */
 function ListView({
   day,
   items,
@@ -432,6 +532,8 @@ function ListView({
   plan,
   filter,
   scroller,
+  onToggle,
+  shake,
 }: {
   day: number
   items: ProgrammeItem[]
@@ -439,6 +541,8 @@ function ListView({
   plan: string[]
   filter: Category | null
   scroller: React.RefObject<HTMLDivElement | null>
+  onToggle: (item: ProgrammeItem) => void
+  shake: { ids: string[]; n: number }
 }) {
   useEffect(() => {
     const el = scroller.current
@@ -447,6 +551,7 @@ function ListView({
   }, [day])
   const open = useOpenItem()
   const shown = (filter ? items.filter((i) => i.category === filter) : items).sort((a, b) => startMin(a) - startMin(b))
+  const picks = items.filter((i) => plan.includes(i.id))
   const groups = new Map<number, ProgrammeItem[]>()
   shown.forEach((i) => {
     const h = Math.floor(startMin(i) / 60) * 60
@@ -456,29 +561,59 @@ function ListView({
     <div key={day} className="pb-6">
       {[...groups.entries()].map(([h, list]) => (
         <section key={h}>
-          <h2 style={{ top: BAR_H }} className="sticky z-10 border-b border-line bg-bg/95 px-4 py-1.5 font-sans text-[13px] font-semibold uppercase tracking-wider text-text-muted backdrop-blur-sm">
-            {minLabel(h, false)}
+          <h2 style={{ top: BAR_H }} className="sticky z-10 flex items-center gap-2 bg-bg/95 px-4 py-1.5 backdrop-blur-sm">
+            <span className="h-2 w-2 rounded-full" style={{ background: skyAt(h) }} />
+            <span className="font-serif text-[15px] text-text-soft">
+              {hourNum(h)}
+              <span className="ml-0.5 font-sans text-[12px] text-text-muted">{hourAmPm(h)}</span>
+            </span>
+            <span className="h-px flex-1 border-t border-dashed border-line/60" />
           </h2>
-          <ul>
+          <ul className="space-y-1.5 px-3 pb-2">
             {list.map((i) => {
               const saved = plan.includes(i.id)
               const s = stageById[i.stage_id!]
+              const color = s?.color ?? '#93B4CF'
+              const clash = saved && picks.some((o) => o.id !== i.id && overlaps(o, i) && !isKeptBoth(o.id, i.id))
+              const genre = i.category === 'music' ? MUSIC[i.id]?.genre : undefined
+              const shakeKey = shake.ids.includes(i.id) ? shake.n : 0
               return (
-                <li key={i.id}>
-                  <button onClick={() => open(i.id, 'schedule')} className={`flex min-h-14 w-full items-center gap-3 border-b px-4 py-2 text-left ${saved ? 'border-bg text-ink' : 'border-line/60'}`} style={saved ? { background: s?.color } : undefined}>
-                    <span className={`w-14 shrink-0 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
+                <li
+                  key={`${i.id}-${shakeKey}`}
+                  className={`relative flex items-center overflow-hidden rounded-2xl ${shakeKey ? 'shake' : ''}`}
+                  style={{
+                    background: saved ? `linear-gradient(90deg, ${color}55, ${color}26)` : `linear-gradient(90deg, ${color}2A, ${color}10)`,
+                    boxShadow: saved ? `inset 0 0 0 1.5px #D4B06A, 0 8px 20px -12px ${color}` : undefined,
+                    transition: 'background 250ms ease-out, box-shadow 250ms ease-out',
+                  }}
+                >
+                  <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: color }} />
+                  <button onClick={() => open(i.id, 'schedule')} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left">
+                    <span className="w-[3.25rem] shrink-0 font-serif text-[20px] leading-none text-text">
                       {i.approx_time ? '~' : ''}
-                      {timeIST(i.starts_at!).replace(' ', ' ')}
+                      {timeIST(i.starts_at!).replace(/ ?[AP]M/i, '')}
+                      <span className="mt-0.5 block font-sans text-[12px] text-text-muted">{/AM/i.test(timeIST(i.starts_at!)) ? 'am' : 'pm'}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-semibold">{i.title}</span>
-                      <span className={`mt-0.5 inline-flex items-center gap-1 text-[13px] ${saved ? 'text-ink/70' : 'text-text-soft'}`}>
-                        <StageMark id={s?.id} color={saved ? '#161D13' : (s?.color ?? '#93B4CF')} className="h-3.5 w-3.5" />
-                        {s?.name}
+                      <span className="block truncate text-[16px] font-semibold text-text">{i.title}</span>
+                      <span className="mt-1 flex items-center gap-1.5">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 text-[13px] font-bold leading-5 text-ink" style={{ background: color }}>
+                          <StageMark id={s?.id} color="#161D13" className="h-3 w-3" />
+                          {s?.name.replace(' Stage', '').replace(' Lounge', '').replace('After Experiences', 'After')}
+                        </span>
+                        {clash ? (
+                          <span className="truncate text-[13px] font-bold text-terracotta">Clash</span>
+                        ) : (
+                          <span className="truncate text-[13px] font-medium" style={{ color }}>
+                            {genre ?? CAT_LABEL[i.category]}
+                          </span>
+                        )}
                       </span>
                     </span>
-                    {saved && <LeafIcon className="h-5 w-5 shrink-0 text-ink/80" />}
                   </button>
+                  <span className="pr-1.5">
+                    <AddToggle saved={saved} onToggle={() => onToggle(i)} label={i.title} />
+                  </span>
                 </li>
               )
             })}
@@ -486,6 +621,43 @@ function ListView({
         </section>
       ))}
     </div>
+  )
+}
+
+const CAT_LABEL: Record<Category, string> = { music: 'Live music', workshop: 'Workshop', experience: 'Experience', conversation: 'Talk' }
+
+/** "5 picks · 1 clash · 1 tight" for the day, in the header. */
+function planStatus(picks: ProgrammeItem[]) {
+  const sorted = [...picks].sort((a, b) => startMin(a) - startMin(b))
+  let clashes = 0
+  let tight = 0
+  sorted.forEach((a, k) => {
+    sorted.slice(k + 1).forEach((b) => {
+      if (overlaps(a, b) && !isKeptBoth(a.id, b.id)) clashes++
+    })
+    const b = sorted[k + 1]
+    if (b && !overlaps(a, b) && walkMinutes(a.stage_id, b.stage_id) > startMin(b) - endMin(a)) tight++
+  })
+  return { picks: picks.length, clashes, tight }
+}
+
+function PlanStatus({ picks, clashes, tight }: { picks: number; clashes: number; tight: number }) {
+  return (
+    <span className="text-[13px] font-semibold text-text-soft" aria-live="polite">
+      <span className="text-text">{picks}</span> {picks === 1 ? 'pick' : 'picks'}
+      {clashes > 0 && (
+        <>
+          {' · '}
+          <span className="text-terracotta">{clashes} clash{clashes > 1 ? 'es' : ''}</span>
+        </>
+      )}
+      {tight > 0 && (
+        <>
+          {' · '}
+          <span className="text-gold">{tight} tight</span>
+        </>
+      )}
+    </span>
   )
 }
 
@@ -554,4 +726,27 @@ function ShareButton({ plan }: { plan: string[] }) {
       {copied ? 'Copied' : 'Share'}
     </button>
   )
+}
+
+/** "10" and "am" for the time gutter (minutes may run past 24:00). */
+function hourNum(m: number) {
+  const h = Math.floor(m / 60) % 24
+  return String(h % 12 === 0 ? 12 : h % 12)
+}
+function hourAmPm(m: number) {
+  return Math.floor(m / 60) % 24 < 12 ? 'am' : 'pm'
+}
+
+/** Colour of the sky for a minute of the festival day. */
+function skyAt(m: number) {
+  const h = (m / 60) % 24
+  if (h >= 5 && h < 8) return '#E8A27A' // dawn
+  if (h >= 8 && h < 16) return '#D4B06A' // day
+  if (h >= 16 && h < 19) return '#C595BA' // dusk
+  return '#6F8FBF' // night
+}
+function skyGradient(from: number, to: number) {
+  const stops: string[] = []
+  for (let m = from; m <= to; m += 30) stops.push(`${skyAt(m)} ${(((m - from) / Math.max(1, to - from)) * 100).toFixed(1)}%`)
+  return `linear-gradient(180deg, ${stops.join(', ')})`
 }

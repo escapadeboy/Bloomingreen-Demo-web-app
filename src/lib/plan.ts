@@ -119,13 +119,20 @@ export function addMany(ids: string[], source = 'share') {
 }
 
 /* ---------- Undo: every plan change can be taken back for a few seconds ---------- */
-type UndoEntry = { id: number; message: string; plan: string[]; keep: string[] }
+type UndoEntry = { id: number; message: string; plan: string[]; keep: string[]; action?: { label: string; run: () => void }; warn?: boolean }
 let undoEntry: UndoEntry | null = null
 const undoListeners = new Set<() => void>()
 let seq = 0
 
 function recordUndo(message: string) {
   undoEntry = { id: ++seq, message, plan: [...current], keep: readKeep() }
+  undoListeners.forEach((l) => l())
+}
+
+/** Re-word the toast for the change just made, e.g. "Clashes with Akira" with a Review button. */
+export function annotateUndo(message: string, action?: { label: string; run: () => void }) {
+  if (!undoEntry) return
+  undoEntry = { ...undoEntry, message, action, warn: true }
   undoListeners.forEach((l) => l())
 }
 
