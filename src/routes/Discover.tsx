@@ -2,17 +2,14 @@ import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'fra
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BLURBS } from '../data/blurbs'
-import musicData from '../data/music.json'
 import { Logo } from '../components/Logo'
-import { CheckIcon, ChevronDownIcon, ExternalIcon, LeafIcon, PauseIcon, PlayIcon } from '../components/icons'
-import { whenWhere } from '../lib/format'
+import { CheckIcon, ChevronDownIcon, LeafIcon } from '../components/icons'
+import { CAT_COLOR, CardBody, MUSIC } from '../components/ActCard'
 import { isSaved, removePick, savePick, usePlan } from '../lib/plan'
-import { isListening, playPreview, stopPreview, togglePreview, usePreviewState, useStopPreviewOnLeave } from '../lib/usePreview'
+import { isListening, playPreview, stopPreview, useStopPreviewOnLeave } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
 
-type Music = { track: string; artist: string; genre: string; preview: string; art: string; apple: string; appleArtist: string | null }
-const MUSIC = musicData as Record<string, Music | null>
 
 const FILTERS: { id: Category; label: string }[] = [
   { id: 'music', label: 'Music' },
@@ -23,12 +20,6 @@ const FILTERS: { id: Category; label: string }[] = [
 const POS_KEY = 'bloom.discover.positions'
 const MILESTONE_KEY = 'bloom.discover.milestone5'
 
-const CAT_COLOR: Record<Category, string> = {
-  music: '#E08462',
-  workshop: '#A9B96C',
-  experience: '#93B4CF',
-  conversation: '#C595BA',
-}
 
 const VAGUE = new Set(Object.entries(BLURBS).filter(([, b]) => b.startsWith('A session from')).map(([t]) => t))
 
@@ -270,125 +261,6 @@ function SwipeCard({
     >
       <CardBody item={item} stage={stage} />
     </motion.div>
-  )
-}
-
-/** Card content: art (or category tile), name, when/where, one line, listen links. Minimum, per Echoes. */
-function CardBody({ item, stage, peek = false }: { item: ProgrammeItem; stage?: Stage; peek?: boolean }) {
-  const music = MUSIC[item.id]
-  const { playing, progress } = usePreviewState(item.id)
-  const saved = isSaved(item.id)
-  const line =
-    item.category === 'music'
-      ? music
-        ? `${music.genre} · “${music.track}”`
-        : 'No preview yet'
-      : (BLURBS[item.title] ?? '')
-
-  return (
-    <div
-      aria-hidden={peek}
-      className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center ${peek ? 'pointer-events-none scale-[0.96] opacity-0' : ''}`}
-    >
-      {/* Art */}
-      <div className="relative">
-        {music ? (
-          <img
-            src={music.art}
-            alt=""
-            draggable={false}
-            className="h-[min(62vw,250px)] w-[min(62vw,250px)] rounded-[var(--radius-card)] object-cover shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
-          />
-        ) : (
-          <div
-            className="flex h-[min(62vw,250px)] w-[min(62vw,250px)] items-center justify-center rounded-[var(--radius-card)] border border-line"
-            style={{ background: `linear-gradient(150deg, ${(stage?.color ?? CAT_COLOR[item.category])}44, #222B1C 75%)` }}
-          >
-            <CategoryGlyph category={item.category} color={stage?.color ?? CAT_COLOR[item.category]} />
-          </div>
-        )}
-        {music && !peek && (
-          <button
-            onClick={() => togglePreview(item.id, music.preview)}
-            onPointerDownCapture={(e) => e.stopPropagation()}
-            aria-label={playing ? `Pause ${item.title} preview` : `Play 30-second preview of ${item.title}`}
-            className="absolute -bottom-6 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-text text-ink shadow-lg"
-          >
-            <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden>
-              <circle cx="32" cy="32" r="30" fill="none" stroke="#D4B06A" strokeWidth="4" strokeDasharray={188.5} strokeDashoffset={188.5 * (1 - progress)} strokeLinecap="round" />
-            </svg>
-            {playing ? <PauseIcon className="h-7 w-7" /> : <PlayIcon className="ml-1 h-7 w-7" />}
-          </button>
-        )}
-      </div>
-
-      {/* Words */}
-      <div className={music ? 'mt-12' : 'mt-7'}>
-        <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: CAT_COLOR[item.category] }}>
-          {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? (item.slot === 'all_day' ? 'All day' : ''))}
-          {saved && <span className="ml-2 text-gold">· In your plan</span>}
-        </p>
-        <h2 className="mt-1.5 text-[32px] leading-[1.08] text-text">{item.title}</h2>
-        <p className="mt-2 text-[15px] text-text-soft">{whenWhere(item, stage)}</p>
-        {line && <p className="mx-auto mt-2 line-clamp-2 max-w-[30ch] text-[15px] text-text-soft">{line}</p>}
-        {item.category === 'music' && !peek && (
-          <p className="mt-3 flex justify-center gap-4 text-[13px] font-semibold">
-            <a
-              href={music?.appleArtist ?? `https://music.apple.com/in/search?term=${encodeURIComponent(item.title)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 text-text underline-offset-4 hover:underline"
-            >
-              Apple Music <ExternalIcon className="h-3.5 w-3.5" />
-            </a>
-            <a
-              href={`https://open.spotify.com/search/${encodeURIComponent(music?.artist ?? item.title)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 text-text underline-offset-4 hover:underline"
-            >
-              Spotify <ExternalIcon className="h-3.5 w-3.5" />
-            </a>
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Drawn mark for cards without album art: no photos until the organisers agree. */
-function CategoryGlyph({ category, color }: { category: Category; color: string }) {
-  const common = { fill: 'none', stroke: color, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  return (
-    <svg viewBox="0 0 96 96" className="h-28 w-28" aria-hidden>
-      {category === 'workshop' && (
-        <g {...common}>
-          <path d="M30 62c-6-6-6-16 2-22l12-10c3-2 7 1 5 5l-6 9h20c4 0 4 6 0 6H52" />
-          <path d="M48 58h14c4 0 4 6 0 6H50M46 64h12c4 0 4 6 0 6H40c-4 0-7-2-10-8" />
-          <path d="M66 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill={color} />
-        </g>
-      )}
-      {category === 'experience' && (
-        <g {...common}>
-          <path d="M58 22a28 28 0 1 0 18 42A24 24 0 0 1 58 22z" />
-          <path d="M28 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill={color} />
-          <path d="M70 30l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill={color} />
-        </g>
-      )}
-      {category === 'conversation' && (
-        <g {...common}>
-          <path d="M18 26h40a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H36l-12 10V56h-6a6 6 0 0 1-6-6V32a6 6 0 0 1 6-6z" />
-          <path d="M70 40h6a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-4v8l-10-8H50a6 6 0 0 1-6-6v-2" />
-        </g>
-      )}
-      {category === 'music' && (
-        <g {...common}>
-          <path d="M38 66V28l32-8v38" />
-          <circle cx="30" cy="66" r="8" />
-          <circle cx="62" cy="58" r="8" />
-        </g>
-      )}
-    </svg>
   )
 }
 

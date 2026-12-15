@@ -70,3 +70,31 @@ export async function syncAllPicks() {
     .from('picks')
     .upsert(current.map((item_id) => ({ user_id: userId, item_id })), { onConflict: 'user_id,item_id', ignoreDuplicates: true })
 }
+
+/* "Keep both" on a clash: remembered so the warning softens instead of nagging. */
+const KEEP_KEY = 'bloom.keepBoth'
+const pairKey = (a: string, b: string) => [a, b].sort().join('|')
+function readKeep(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(KEEP_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+export function keepBoth(a: string, b: string) {
+  const k = pairKey(a, b)
+  const cur = readKeep()
+  if (!cur.includes(k)) localStorage.setItem(KEEP_KEY, JSON.stringify([...cur, k]))
+  listeners.forEach((l) => l())
+}
+export const isKeptBoth = (a: string, b: string) => readKeep().includes(pairKey(a, b))
+
+/** Swap: keep this one, drop the one it clashes with. */
+export function swapPick(keepId: string, dropId: string, source = 'modal') {
+  removePick(dropId, source)
+  savePick(keepId, source)
+}
+
+export function addMany(ids: string[], source = 'share') {
+  ids.forEach((id) => savePick(id, source))
+}

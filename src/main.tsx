@@ -24,6 +24,7 @@ const router = createBrowserRouter([
   { path: '/', element: <Home /> },
   { path: '/welcome', element: <Welcome /> },
   { path: '/organiser', element: <Organiser /> },
+  { path: '/p/:code', element: <div className="mx-auto min-h-dvh max-w-md"><SharedPlan /></div> },
   {
     element: <AppShell />,
     children: [
@@ -32,7 +33,6 @@ const router = createBrowserRouter([
       { path: '/map', element: <MapScreen /> },
       { path: '/alerts', element: <Alerts /> },
       { path: '/roadmap', element: <Roadmap /> },
-      { path: '/p/:code', element: <SharedPlan /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

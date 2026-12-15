@@ -63,3 +63,24 @@ export const ChevronDownIcon = ({ className }: P) => (
     <path d="M6 9.5l6 6 6-6" />
   </svg>
 )
+export const ListIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <circle cx="4.5" cy="6" r="1" />
+    <circle cx="4.5" cy="12" r="1" />
+    <circle cx="4.5" cy="18" r="1" />
+  </svg>
+)
+export const TimelineIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <rect x="3.5" y="4" width="4.5" height="7" rx="1.2" />
+    <rect x="9.75" y="8" width="4.5" height="10" rx="1.2" />
+    <rect x="16" y="5" width="4.5" height="5" rx="1.2" />
+  </svg>
+)
+export const ShareIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" />
+    <path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" />
+  </svg>
+)
