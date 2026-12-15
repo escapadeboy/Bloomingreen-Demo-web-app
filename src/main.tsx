@@ -6,6 +6,7 @@ import { AppShell } from './components/AppShell'
 import { Splash } from './components/Splash'
 import { ProgrammeProvider } from './lib/useProgramme'
 import { logEvent } from './lib/events'
+import { syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
 import { MapScreen } from './routes/MapScreen'
@@ -39,6 +40,8 @@ const router = createBrowserRouter([
 
 // Signs in anonymously (if enabled in Supabase) and records one 'open' per page load.
 void logEvent('open')
+void syncAllPicks()
+window.addEventListener('online', () => void syncAllPicks())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

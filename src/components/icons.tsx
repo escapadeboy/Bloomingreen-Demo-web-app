@@ -31,3 +31,30 @@ export const LeafIcon = ({ className }: P) => (
     <path d="M20 4C10 4 4 9 4 16c0 1.4.3 2.7.8 4C7 13 11 9.5 16 8c-4 2.5-7 6.5-8.6 12 7.5-.5 12.6-6.5 12.6-16z" fill="currentColor" />
   </svg>
 )
+
+export const PlayIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+  </svg>
+)
+export const PauseIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+    <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+  </svg>
+)
+export const CloseIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2} aria-hidden>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+)
+export const CheckIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.4} aria-hidden>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+)
+export const ExternalIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />
+  </svg>
+)
