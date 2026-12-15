@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import { ArtistModal } from './ArtistModal'
+import { OfflineBanner } from './OfflineBanner'
 import { TabBar } from './TabBar'
 import { UndoToast } from './UndoToast'
 
@@ -7,6 +8,7 @@ import { UndoToast } from './UndoToast'
 export function AppShell() {
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+      <OfflineBanner />
       <Outlet />
       <TabBar />
       <ArtistModal />

@@ -156,7 +156,7 @@ export function Discover() {
   const bgArt = music?.art
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col overflow-clip">
+    <div className="relative flex h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] flex-col overflow-clip">
       {/* Blurred album art background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 overflow-clip">
         {bgArt ? (

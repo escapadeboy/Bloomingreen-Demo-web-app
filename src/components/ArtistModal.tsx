@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { logEvent } from '../lib/events'
 import { isKeptBoth, isSaved, keepBoth, removePick, savePick, swapPick, usePlan } from '../lib/plan'
-import { minLabel, overlaps, startMin } from '../lib/schedule'
+import { minLabel, overlaps, routeFrom, startMin } from '../lib/schedule'
 import { timeIST } from '../lib/format'
 import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
@@ -184,7 +184,7 @@ export function ArtistModal() {
           {stage && (
             <div className="mt-1 flex justify-center">
               <Link
-                to={`/map?stage=${stage.id}`}
+                to={`/map?stage=${stage.id}&from=${routeFrom(item, items, plan)}`}
                 onClick={stopPreview}
                 className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-text-soft underline underline-offset-4"
               >

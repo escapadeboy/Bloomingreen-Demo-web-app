@@ -1,24 +1,703 @@
-import { Placeholder } from '../components/Placeholder'
-import { ScreenHeader } from '../components/ScreenHeader'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
+import { useOpenItem } from '../components/ArtistModal'
+import { CloseIcon, LeafIcon } from '../components/icons'
+import { Logo } from '../components/Logo'
+import { StageMark } from '../components/StageMark'
+import { AMENITIES, GATE, MAP_H, MAP_W, STAGE_POS, placeOf, type Amenity, type AmenityKind, type Point } from '../data/site'
+import { walkMinutes } from '../data/walk'
+import { DAY_LABEL, timeIST } from '../lib/format'
+import { festivalDay, getNow } from '../lib/now'
+import { usePlan } from '../lib/plan'
+import { dayMinutes, endMin, startMin } from '../lib/schedule'
+import type { Stage } from '../lib/types'
 import { useProgramme } from '../lib/useProgramme'
+
+/* ---------------------------------------------------------------------------------------------
+ * Map: an illustrated site plan drawn in code (no official artwork). Drag to move, pinch or
+ * scroll to zoom, + / − / fit buttons for people who don't pinch. Tap a stage to see what's on.
+ * ?stage=bush focuses a stage; ?stage=bush&from=bloom also draws the walking route.
+ * ------------------------------------------------------------------------------------------- */
+
+type View = { x: number; y: number; k: number }
+type Layer = 'all' | 'stages' | AmenityKind
+
+const LAYERS: { id: Layer; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'stages', label: 'Stages' },
+  { id: 'food', label: 'Food' },
+  { id: 'water', label: 'Water' },
+  { id: 'firstaid', label: 'First aid' },
+  { id: 'toilets', label: 'Toilets' },
+]
+
+const TOP = 112 // logo + chips overlay
+const MAX_K = 2.6
+
+const shortName = (s: Stage) => (s.id === 'aix' ? 'AIX Lounge' : s.id === 'after' ? 'After' : s.name.replace(' Stage', ''))
 
 export function MapScreen() {
   const { stages } = useProgramme()
+  const [params, setParams] = useSearchParams()
+  const selected = params.get('stage')
+  const amenityId = params.get('spot')
+  const from = params.get('from')
+  const [layer, setLayer] = useState<Layer>('all')
+
+  const box = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ w: 390, h: 700 })
+  const [view, setView] = useState<View>({ x: 0, y: 0, k: 0.36 })
+  const [animate, setAnimate] = useState(false)
+  const fitted = useRef(false)
+
+  const panelOpen = !!selected || !!amenityId
+  const bottomInset = panelOpen ? Math.round(size.h * 0.42) : 24
+
+  const fitView = useCallback(
+    (w = size.w, h = size.h): View => {
+      const k = Math.min((w - 24) / MAP_W, (h - TOP - 24) / MAP_H)
+      return { k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - 24 - MAP_H * k) / 2 }
+    },
+    [size],
+  )
+
+  const minK = fitView().k * 0.85
+
+  /** Centre one or two points in the space between the chips and the panel. */
+  const focus = useCallback(
+    (pts: Point[], bottom: number) => {
+      const xs = pts.map((p) => p.x)
+      const ys = pts.map((p) => p.y)
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      const availH = size.h - TOP - bottom
+      const k = Math.min(pts.length === 1 ? 0.75 : 1.1, (size.w - 120) / Math.max(1, x1 - x0), (availH - 100) / Math.max(1, y1 - y0))
+      const cx = (x0 + x1) / 2
+      const cy = (y0 + y1) / 2
+      setAnimate(true)
+      setView({ k, x: size.w / 2 - cx * k, y: TOP + availH / 2 - cy * k })
+    },
+    [size],
+  )
+
+  // Measure the screen; fit the whole site on first load.
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const measure = () => {
+      const w = el.clientWidth
+      const h = el.clientHeight
+      setSize({ w, h })
+      if (!fitted.current) {
+        fitted.current = true
+        const k = Math.min((w - 24) / MAP_W, (h - TOP - 24) / MAP_H)
+        setView({ k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - 24 - MAP_H * k) / 2 })
+      }
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // Arriving with ?stage= (from "Way" or "Show on map"): fly there, and fit the route if there is one.
+  useEffect(() => {
+    if (!selected) return
+    const to = placeOf(selected)
+    if (!to) return
+    const start = placeOf(from)
+    focus(start ? [start, to] : [to], Math.round(size.h * 0.42))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, from, size.w, size.h])
+
+  function select(stageId: string | null, spot?: string) {
+    const next = new URLSearchParams(params)
+    next.delete('stage')
+    next.delete('spot')
+    next.delete('from')
+    if (stageId) next.set('stage', stageId)
+    if (spot) next.set('spot', spot)
+    setParams(next, { replace: true })
+  }
+
+  /* ---------- gestures: drag, pinch, wheel ---------- */
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef<{ start: View; d0: number; mid0: Point; p0: Point; moved: boolean } | null>(null)
+  const suppressClick = useRef(false)
+
+  const clampView = useCallback(
+    (v: View): View => {
+      const k = Math.min(MAX_K, Math.max(minK, v.k))
+      // Keep at least a quarter of the map on screen.
+      const minX = size.w * 0.25 - MAP_W * k
+      const maxX = size.w * 0.75
+      const minY = size.h * 0.25 - MAP_H * k
+      const maxY = size.h * 0.75
+      return { k, x: Math.min(maxX, Math.max(minX, v.x)), y: Math.min(maxY, Math.max(minY, v.y)) }
+    },
+    [minK, size],
+  )
+
+  function local(e: { clientX: number; clientY: number }): Point {
+    const r = box.current!.getBoundingClientRect()
+    return { x: e.clientX - r.left, y: e.clientY - r.top }
+  }
+
+  function beginGesture() {
+    const pts = [...pointers.current.values()]
+    const mid = pts.length > 1 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : pts[0]
+    const d0 = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
+    gesture.current = { start: view, d0, mid0: mid, p0: pts[0], moved: gesture.current?.moved ?? false }
+  }
+
+  function onPointerDown(e: React.PointerEvent) {
+    if ((e.target as HTMLElement).closest('[data-overlay]')) return
+    pointers.current.set(e.pointerId, local(e))
+    suppressClick.current = false
+    setAnimate(false)
+    beginGesture()
+  }
+
+  function onPointerMove(e: React.PointerEvent) {
+    if (!pointers.current.has(e.pointerId) || !gesture.current) return
+    pointers.current.set(e.pointerId, local(e))
+    const g = gesture.current
+    const pts = [...pointers.current.values()]
+    if (pts.length > 1 && g.d0) {
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+      const k = Math.min(MAX_K, Math.max(minK, g.start.k * (d / g.d0)))
+      const mx = (g.mid0.x - g.start.x) / g.start.k
+      const my = (g.mid0.y - g.start.y) / g.start.k
+      g.moved = true
+      setView(clampView({ k, x: mid.x - mx * k, y: mid.y - my * k }))
+    } else {
+      const dx = pts[0].x - g.p0.x
+      const dy = pts[0].y - g.p0.y
+      if (!g.moved && Math.hypot(dx, dy) < 6) return
+      if (!g.moved) {
+        g.moved = true
+        box.current?.setPointerCapture(e.pointerId)
+      }
+      setView(clampView({ ...g.start, x: g.start.x + dx, y: g.start.y + dy }))
+    }
+  }
+
+  function onPointerUp(e: React.PointerEvent) {
+    pointers.current.delete(e.pointerId)
+    if (gesture.current?.moved) suppressClick.current = true
+    if (pointers.current.size) beginGesture()
+    else gesture.current = null
+  }
+
+  // Mouse wheel / trackpad zoom around the cursor (non-passive so the page doesn't scroll).
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const p = local(e)
+      setAnimate(false)
+      setView((v) => {
+        const k = Math.min(MAX_K, Math.max(minK, v.k * Math.exp(-e.deltaY * 0.0015)))
+        return clampView({ k, x: p.x - ((p.x - v.x) / v.k) * k, y: p.y - ((p.y - v.y) / v.k) * k })
+      })
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [minK, clampView])
+
+  function zoomBy(f: number) {
+    setAnimate(true)
+    setView((v) => {
+      const cx = size.w / 2
+      const cy = TOP + (size.h - TOP - bottomInset) / 2
+      const k = Math.min(MAX_K, Math.max(minK, v.k * f))
+      return clampView({ k, x: cx - ((cx - v.x) / v.k) * k, y: cy - ((cy - v.y) / v.k) * k })
+    })
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && panelOpen) select(null)
+      if (e.key === '+' || e.key === '=') zoomBy(1.4)
+      if (e.key === '-') zoomBy(1 / 1.4)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const toScreen = (p: Point) => ({ left: p.x * view.k + view.x, top: p.y * view.k + view.y })
+  const trans = animate ? 'transform 380ms cubic-bezier(.2,.8,.2,1), left 380ms cubic-bezier(.2,.8,.2,1), top 380ms cubic-bezier(.2,.8,.2,1)' : 'none'
+
+  const dim = (kind: 'stage' | AmenityKind) =>
+    layer === 'all' || (layer === 'stages' ? kind === 'stage' || kind === 'gate' : kind === layer || kind === 'gate') ? 1 : 0.22
+
+  const routeStart = selected ? placeOf(from) : null
+  const routeEnd = selected ? placeOf(selected) : null
+  const walk = from && selected ? walkMinutes(from, selected) : 0
+  const fromName = from === 'gate' ? 'the entry gate' : stages.find((s) => s.id === from)?.name
+
   return (
-    <>
-      <ScreenHeader title="Map" />
-      <Placeholder phase={3} title="Thirty acres, in your pocket">
-        An illustrated site map with every stage, water, food, first aid and toilets. It opens full screen and works in
-        airplane mode.
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {stages.map((s) => (
-            <li key={s.id} className="flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[13px] text-text">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
-              {s.name}
-            </li>
+    <div
+      ref={box}
+      className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] touch-none select-none overflow-hidden bg-[#12180F]"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onClickCapture={(e) => {
+        if (suppressClick.current) {
+          e.stopPropagation()
+          e.preventDefault()
+          suppressClick.current = false
+        }
+      }}
+    >
+      {/* The drawn site: scales with zoom. */}
+      <svg
+        width={MAP_W}
+        height={MAP_H}
+        viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+        className="absolute left-0 top-0 origin-top-left"
+        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transition: trans }}
+        aria-hidden
+        onClick={() => panelOpen && select(null)}
+      >
+        <SiteArt />
+        {routeStart && routeEnd && <Route a={routeStart} b={routeEnd} k={view.k} />}
+      </svg>
+
+      {/* Pins: fixed size on screen, so they stay readable and tappable at any zoom. */}
+      <div className="pointer-events-none absolute inset-0">
+        {AMENITIES.map((a) => (
+          <AmenityPin key={a.id} a={a} pos={toScreen(a)} trans={trans} opacity={dim(a.kind)} active={amenityId === a.id} onTap={() => select(null, a.id)} />
+        ))}
+        {stages.map((s) => {
+          const p = STAGE_POS[s.id]
+          if (!p) return null
+          return <StagePin key={s.id} stage={s} pos={toScreen(p)} trans={trans} opacity={dim('stage')} active={selected === s.id} onTap={() => select(s.id)} />
+        })}
+        {routeStart && routeEnd && walk > 0 && (
+          <div
+            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#93B4CF] px-2.5 py-1 text-[13px] font-bold text-ink shadow-lg"
+            style={{ ...toScreen(curveMid(routeStart, routeEnd)), transition: trans }}
+          >
+            {walk} min walk
+          </div>
+        )}
+      </div>
+
+      {/* Top: logo, note, layer chips. */}
+      <div data-overlay className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-bg via-bg/90 to-transparent px-4 pb-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <span className="text-[13px] text-text-muted">Illustrated · not to scale</span>
+        </div>
+        <div role="tablist" aria-label="Show on map" className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {LAYERS.map((l) => (
+            <button
+              key={l.id}
+              role="tab"
+              aria-selected={layer === l.id}
+              onClick={() => setLayer(l.id)}
+              className={`min-h-11 shrink-0 rounded-full px-3.5 text-[14px] font-medium ${
+                layer === l.id ? 'bg-text text-ink' : 'border border-text/25 bg-bg/70 text-text'
+              }`}
+            >
+              {l.label}
+            </button>
           ))}
-        </ul>
-      </Placeholder>
-    </>
+        </div>
+      </div>
+
+      {/* Zoom controls (no pinch needed). */}
+      <div
+        data-overlay
+        className="absolute right-3 z-10 flex flex-col gap-2 transition-[bottom] duration-300"
+        style={{ bottom: panelOpen ? (selected ? size.h * 0.42 + 12 : 96) : 16 }}
+      >
+        <MapButton label="Zoom in" onClick={() => zoomBy(1.4)}>
+          <path d="M12 5v14M5 12h14" />
+        </MapButton>
+        <MapButton label="Zoom out" onClick={() => zoomBy(1 / 1.4)}>
+          <path d="M5 12h14" />
+        </MapButton>
+        <MapButton
+          label="Fit the whole site"
+          onClick={() => {
+            setAnimate(true)
+            setView(fitView())
+          }}
+        >
+          <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+        </MapButton>
+      </div>
+
+      {selected && (
+        <StagePanel stageId={selected} walk={walk} fromName={fromName} onClose={() => select(null)} />
+      )}
+      {!selected && amenityId && <AmenityPanel a={AMENITIES.find((a) => a.id === amenityId)} onClose={() => select(null)} />}
+    </div>
+  )
+}
+
+/* ---------- pins ---------- */
+function StagePin({ stage, pos, trans, opacity, active, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; onTap: () => void }) {
+  return (
+    <button
+      data-overlay
+      onClick={onTap}
+      aria-label={`${stage.name}: see what's on`}
+      className="pointer-events-auto absolute flex min-h-11 -translate-x-[22px] -translate-y-1/2 items-center gap-1.5"
+      style={{ ...pos, transition: `${trans}${trans === 'none' ? '' : ', opacity 200ms'}`, opacity }}
+    >
+      <span
+        className={`flex h-11 w-11 items-center justify-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.55)] ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
+        style={{ background: stage.color }}
+      >
+        <StageMark id={stage.id} color="#161D13" className="h-6 w-6" />
+      </span>
+      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow ${active ? 'bg-text text-ink' : 'bg-bg/85 text-text'}`}>
+        {shortName(stage)}
+      </span>
+    </button>
+  )
+}
+
+const AMENITY_STYLE: Record<AmenityKind, { bg: string; fg: string }> = {
+  food: { bg: '#D4B06A', fg: '#161D13' },
+  water: { bg: '#93B4CF', fg: '#161D13' },
+  firstaid: { bg: '#EFE6D2', fg: '#B5462C' },
+  toilets: { bg: '#C595BA', fg: '#161D13' },
+  parking: { bg: '#EFE6D2', fg: '#161D13' },
+  gate: { bg: '#EFE6D2', fg: '#161D13' },
+  isle: { bg: 'transparent', fg: '#EFE6D2' },
+}
+
+function AmenityPin({ a, pos, trans, opacity, active, onTap }: { a: Amenity; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; onTap: () => void }) {
+  const st = AMENITY_STYLE[a.kind]
+  if (a.kind === 'isle')
+    return (
+      <button
+        data-overlay
+        onClick={onTap}
+        className="pointer-events-auto absolute min-h-11 -translate-x-1/2 -translate-y-1/2 px-2 font-serif text-[15px] italic text-text"
+        style={{ ...pos, transition: trans, opacity, textShadow: '0 1px 6px #000' }}
+      >
+        The Isle
+      </button>
+    )
+  const big = a.kind === 'gate' || a.kind === 'parking'
+  return (
+    <button
+      data-overlay
+      onClick={onTap}
+      aria-label={a.label}
+      className="pointer-events-auto absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+      style={{ ...pos, transition: trans, opacity }}
+    >
+      <span
+        className={`flex items-center justify-center rounded-full shadow-[0_3px_10px_rgba(0,0,0,0.5)] ${big ? 'h-9 w-9' : 'h-7 w-7'} ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
+        style={{ background: st.bg, color: st.fg }}
+      >
+        <AmenityGlyph kind={a.kind} />
+      </span>
+    </button>
+  )
+}
+
+function AmenityGlyph({ kind }: { kind: AmenityKind }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  if (kind === 'toilets') return <span className="text-[11px] font-extrabold">WC</span>
+  if (kind === 'parking') return <span className="text-[17px] font-extrabold">P</span>
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
+      {kind === 'food' && (
+        <g {...p}>
+          <path d="M4 12h16a8 8 0 0 1-16 0z" />
+          <path d="M9 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" />
+        </g>
+      )}
+      {kind === 'water' && <path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z" fill="currentColor" />}
+      {kind === 'firstaid' && <path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z" fill="currentColor" />}
+      {kind === 'gate' && (
+        <g {...p}>
+          <path d="M4 20V10a8 8 0 0 1 16 0v10" />
+          <path d="M9 20v-7h6v7" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
+function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-11 w-11 items-center justify-center rounded-full border border-text/25 bg-bg/90 text-text shadow-lg"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {children}
+      </svg>
+    </button>
+  )
+}
+
+/* ---------- panels ---------- */
+function StagePanel({ stageId, walk, fromName, onClose }: { stageId: string; walk: number; fromName?: string; onClose: () => void }) {
+  const { items, stages } = useProgramme()
+  const plan = usePlan()
+  const openItem = useOpenItem()
+  const stage = stages.find((s) => s.id === stageId)
+  const now = getNow()
+  const today = festivalDay(now)
+  const [day, setDay] = useState<1 | 2 | 3>(today ?? 1)
+  const nowM = today === day ? dayMinutes(now.toISOString(), day) : null
+
+  const list = useMemo(
+    () => items.filter((i) => i.stage_id === stageId && i.day === day && i.slot === 'timed').sort((a, b) => startMin(a) - startMin(b)),
+    [items, stageId, day],
+  )
+  const allDay = items.filter((i) => i.stage_id === stageId && i.day === day && i.slot !== 'timed')
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Scroll to what's on now (or next) when the panel opens during the festival.
+  useEffect(() => {
+    if (nowM == null) return
+    const idx = list.findIndex((i) => endMin(i) > nowM)
+    const el = listRef.current?.children[Math.max(0, idx)] as HTMLElement | undefined
+    el?.scrollIntoView({ block: 'nearest' })
+  }, [list, nowM])
+
+  if (!stage) return null
+  return (
+    <section
+      data-overlay
+      aria-label={stage.name}
+      className="absolute inset-x-0 bottom-0 z-20 flex max-h-[42%] flex-col rounded-t-[24px] border-t border-line bg-surface shadow-[0_-12px_30px_rgba(0,0,0,0.5)]"
+      style={{ backgroundImage: `linear-gradient(180deg, ${stage.color}26, transparent 120px)` }}
+    >
+      <header className="flex items-start gap-3 px-4 pb-2 pt-3">
+        <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: stage.color }}>
+          <StageMark id={stage.id} color="#161D13" className="h-6 w-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-serif text-[22px] font-semibold leading-tight text-text">{stage.name}</h2>
+          <p className="text-[13px] text-text-soft">
+            {walk > 0 && fromName ? (
+              <>
+                <span className="font-semibold text-[#93B4CF]">{walk} min walk</span> from {fromName}
+              </>
+            ) : stage.is_music ? (
+              'Music stage'
+            ) : (
+              'Workshops and experiences'
+            )}
+          </p>
+        </div>
+        <button onClick={onClose} aria-label="Close" className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-soft">
+          <CloseIcon className="h-6 w-6" />
+        </button>
+      </header>
+      <div className="flex gap-1.5 px-4 pb-2">
+        {([1, 2, 3] as const).map((d) => (
+          <button
+            key={d}
+            onClick={() => setDay(d)}
+            className={`min-h-9 rounded-full px-3 text-[13px] font-medium ${day === d ? 'bg-text text-ink' : 'border border-text/25 text-text'}`}
+          >
+            {DAY_LABEL[d].slice(0, 5)}
+            {today === d && <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-terracotta align-middle" />}
+          </button>
+        ))}
+      </div>
+      <ul ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 [touch-action:pan-y]">
+        {list.length === 0 && allDay.length === 0 && <li className="px-2 py-3 text-[15px] text-text-soft">Nothing listed here on {DAY_LABEL[day]}.</li>}
+        {allDay.map((i) => (
+          <li key={i.id}>
+            <button onClick={() => openItem(i.id, 'map')} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left">
+              <span className="w-[68px] shrink-0 text-[13px] font-semibold text-text-soft">All day</span>
+              <span className="truncate text-[15px] text-text">{i.title}</span>
+            </button>
+          </li>
+        ))}
+        {list.map((i) => {
+          const saved = plan.includes(i.id)
+          const live = nowM != null && startMin(i) <= nowM && endMin(i) > nowM
+          return (
+            <li key={i.id}>
+              <button
+                onClick={() => openItem(i.id, 'map')}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left ${saved ? 'text-ink' : 'text-text'}`}
+                style={saved ? { background: stage.color } : undefined}
+              >
+                <span className={`w-[68px] shrink-0 font-serif text-[14px] font-semibold ${saved ? 'text-ink' : 'text-text-soft'}`}>{timeIST(i.starts_at!)}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{i.title}</span>
+                {live && <span className="shrink-0 rounded-full bg-terracotta-fill px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-paper">Now</span>}
+                {saved && <LeafIcon className="h-4 w-4 shrink-0 text-ink/80" />}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+const AMENITY_NOTE: Partial<Record<AmenityKind, string>> = {
+  water: 'Free refills. Bring your own bottle, it is a plastic-free festival.',
+  food: 'Food stalls and drinks.',
+  firstaid: 'Medical team on site through the night.',
+  toilets: 'Toilets and hand wash.',
+  gate: 'Entry and exit. Wristband check.',
+  parking: 'Car and bike parking.',
+  isle: 'A small island in the lake.',
+}
+
+function AmenityPanel({ a, onClose }: { a?: Amenity; onClose: () => void }) {
+  if (!a) return null
+  return (
+    <section data-overlay className="absolute inset-x-3 bottom-3 z-20 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pl-4 shadow-xl">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-[16px] font-semibold text-text">{a.label}</h2>
+        <p className="text-[13px] text-text-soft">{AMENITY_NOTE[a.kind]}</p>
+      </div>
+      <button onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-soft">
+        <CloseIcon className="h-5 w-5" />
+      </button>
+    </section>
+  )
+}
+
+/* ---------- route ---------- */
+function curveCtrl(a: Point, b: Point): Point {
+  const mx = (a.x + b.x) / 2
+  const my = (a.y + b.y) / 2
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  return { x: mx - dy * 0.18, y: my + dx * 0.18 }
+}
+/** Midpoint of the quadratic curve (t = 0.5). */
+function curveMid(a: Point, b: Point): Point {
+  const c = curveCtrl(a, b)
+  return { x: 0.25 * a.x + 0.5 * c.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * c.y + 0.25 * b.y }
+}
+
+function Route({ a, b, k }: { a: Point; b: Point; k: number }) {
+  const c = curveCtrl(a, b)
+  const d = `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
+  const s = 1 / Math.max(k, 0.3) // keep the line about the same thickness on screen
+  return (
+    <g>
+      <path d={d} fill="none" stroke="#93B4CF" strokeOpacity="0.28" strokeWidth={16 * s} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#93B4CF" strokeWidth={4 * s} strokeLinecap="round" strokeDasharray={`${10 * s} ${8 * s}`} className="river-flow" />
+      <circle cx={a.x} cy={a.y} r={9 * s} fill="#93B4CF" stroke="#161D13" strokeWidth={3 * s} />
+    </g>
+  )
+}
+
+/* ---------- the drawn site ---------- */
+const LAKE = { cx: 190, cy: 300, rx: 175, ry: 135 }
+
+const PATHS: [Point, Point][] = [
+  [GATE, STAGE_POS.aix],
+  [GATE, { x: 210, y: 1300 }],
+  [STAGE_POS.aix, STAGE_POS.bush],
+  [STAGE_POS.aix, STAGE_POS.leela],
+  [STAGE_POS.aix, { x: 770, y: 1080 }],
+  [STAGE_POS.bush, STAGE_POS.after],
+  [STAGE_POS.after, STAGE_POS.bloom],
+  [STAGE_POS.bloom, STAGE_POS.leela],
+  [STAGE_POS.bloom, STAGE_POS.maya],
+  [STAGE_POS.maya, STAGE_POS.prana],
+  [STAGE_POS.leela, STAGE_POS.maya],
+  [STAGE_POS.bloom, { x: 360, y: 380 }],
+  [STAGE_POS.after, { x: 300, y: 500 }],
+  [STAGE_POS.bush, { x: 400, y: 790 }],
+]
+
+function rng(seed: number) {
+  return () => {
+    seed |= 0
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const TREES = (() => {
+  const r = rng(7)
+  const pathPts = PATHS.flatMap(([a, b]) => {
+    const c = curveCtrl(a, b)
+    return Array.from({ length: 24 }, (_, i) => {
+      const t = i / 23
+      return { x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t * t * b.y }
+    })
+  })
+  const clear = [...Object.values(STAGE_POS).map((p) => ({ ...p, r: 105 })), ...AMENITIES.map((a) => ({ x: a.x, y: a.y, r: 50 }))]
+  const out: { x: number; y: number; r: number; c: number }[] = []
+  for (let n = 0; n < 1400 && out.length < 420; n++) {
+    const x = 30 + r() * (MAP_W - 60)
+    const y = 30 + r() * (MAP_H - 60)
+    if (((x - LAKE.cx) / (LAKE.rx + 25)) ** 2 + ((y - LAKE.cy) / (LAKE.ry + 25)) ** 2 < 1) continue
+    if (clear.some((p) => Math.hypot(p.x - x, p.y - y) < p.r)) continue
+    if (pathPts.some((p) => Math.hypot(p.x - x, p.y - y) < 30)) continue
+    if (y > 1230 && x < 330) continue // parking
+    out.push({ x, y, r: 12 + r() * 14, c: Math.floor(r() * 4) })
+  }
+  return out
+})()
+
+const TREE_FILL = ['#1E2B17', '#25351C', '#2B3C20', '#213019']
+
+function SiteArt() {
+  return (
+    <g>
+      {/* Site ground with a soft boundary. */}
+      <path
+        d="M70 120 C220 30 640 20 900 110 C980 300 990 700 950 1000 C930 1200 860 1370 600 1385 C380 1395 130 1390 60 1280 C20 1000 30 400 70 120 Z"
+        fill="#1A2315"
+        stroke="#3A4730"
+        strokeWidth="3"
+        strokeDasharray="14 10"
+      />
+      {/* Stream from the lake. */}
+      <path d="M250 420 C300 560 140 640 170 780 C200 920 90 1000 120 1160" fill="none" stroke="#1F3A45" strokeWidth="14" strokeLinecap="round" />
+      {/* Lake with The Isle. */}
+      <ellipse {...LAKE} fill="#1F3A45" />
+      <ellipse cx={LAKE.cx} cy={LAKE.cy} rx={LAKE.rx - 18} ry={LAKE.ry - 16} fill="none" stroke="#2C4D5A" strokeWidth="2" />
+      <ellipse cx="175" cy="300" rx="62" ry="40" fill="#2A3A20" />
+      <circle cx="160" cy="292" r="14" fill="#33472A" />
+      <circle cx="188" cy="306" r="11" fill="#2E4125" />
+      {/* Parking. */}
+      <rect x="120" y="1250" width="190" height="100" rx="14" fill="#222A1C" stroke="#3A4730" strokeWidth="2" />
+      {[150, 180, 210, 240, 270].map((x) => (
+        <path key={x} d={`M${x} 1262v32M${x} 1306v32`} stroke="#3A4730" strokeWidth="2" />
+      ))}
+      {/* Paths. */}
+      {PATHS.map(([a, b], i) => {
+        const c = curveCtrl(a, b)
+        const d = `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
+        return (
+          <g key={i}>
+            <path d={d} fill="none" stroke="#2E3925" strokeWidth="22" strokeLinecap="round" />
+            <path d={d} fill="none" stroke="#3C4A31" strokeWidth="12" strokeLinecap="round" />
+          </g>
+        )
+      })}
+      {/* Clearings for each stage. */}
+      {Object.entries(STAGE_POS).map(([id, p]) => (
+        <circle key={id} cx={p.x} cy={p.y} r={id === 'bloom' ? 92 : 70} fill="#263020" stroke="#34412B" strokeWidth="2" />
+      ))}
+      {/* Forest. */}
+      {TREES.map((t, i) => (
+        <g key={i}>
+          <circle cx={t.x} cy={t.y} r={t.r} fill={TREE_FILL[t.c]} />
+          <circle cx={t.x - t.r * 0.3} cy={t.y - t.r * 0.3} r={t.r * 0.45} fill="#34482A" opacity="0.55" />
+        </g>
+      ))}
+    </g>
   )
 }

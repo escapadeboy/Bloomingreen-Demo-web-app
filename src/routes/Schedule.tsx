@@ -11,7 +11,7 @@ import { duration, timeIST } from '../lib/format'
 import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
 import { isKeptBoth, usePlan } from '../lib/plan'
-import { dayMinutes, endMin, minLabel, overlaps, startMin } from '../lib/schedule'
+import { dayMinutes, endMin, minLabel, overlaps, routeFrom, startMin } from '../lib/schedule'
 import { encodePlan } from '../lib/share'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
@@ -79,7 +79,7 @@ export function Schedule() {
     <div
       ref={scroller}
       onScroll={(e) => (scrollMemory[`${layout}-${day}`] = { top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
-      className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] overflow-auto overscroll-contain [scrollbar-width:none]"
+      className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] overflow-auto overscroll-contain [scrollbar-width:none]"
     >
       <h1 className="sr-only">Schedule</h1>
       {/* Scrolls away: logo and All / My plan */}
@@ -515,7 +515,7 @@ function NextUp({ day }: { day: number }) {
         </p>
       </div>
       <Link
-        to={`/map?stage=${next.stage_id}`}
+        to={`/map?stage=${next.stage_id}&from=${current?.stage_id ?? routeFrom(next, items, plan)}`}
         aria-label="Show the way on the map"
         className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-text/30 px-3 text-[14px] font-semibold text-text"
       >

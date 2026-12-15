@@ -53,3 +53,16 @@ export function buildAgenda(picks: ProgrammeItem[]): AgendaRow[] {
   })
   return rows
 }
+
+/**
+ * Where you'd be walking from to reach `item`: the stage of your previous pick that day
+ * (the one that ends last before this starts), else the entry gate.
+ */
+export function routeFrom(item: ProgrammeItem, items: ProgrammeItem[], plan: string[]): string {
+  if (item.slot !== 'timed' || !item.day) return 'gate'
+  const before = items
+    .filter((i) => i.id !== item.id && i.slot === 'timed' && i.day === item.day && plan.includes(i.id) && startMin(i) < startMin(item))
+    .sort((a, b) => endMin(a) - endMin(b))
+    .at(-1)
+  return before?.stage_id && before.stage_id !== item.stage_id ? before.stage_id : 'gate'
+}
