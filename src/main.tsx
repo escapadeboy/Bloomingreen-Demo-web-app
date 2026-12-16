@@ -1,4 +1,5 @@
 import './lib/install'
+import { inject } from '@vercel/analytics'
 import { prefetchArt } from './lib/prefetchArt'
 import { MotionConfig } from 'framer-motion'
 import { StrictMode } from 'react'
@@ -55,6 +56,16 @@ if (!location.pathname.startsWith('/organiser')) logOpenOnce()
 startAlerts()
 startNotice()
 prefetchArt()
+// Vercel Web Analytics: page views only, no cookies. Query strings (?now=, ?at=) are dropped,
+// and share codes are collapsed so no one's link is recorded.
+inject({
+  beforeSend: (e) => {
+    const u = new URL(e.url)
+    u.search = ''
+    u.pathname = u.pathname.replace(/^\/p\/[^/]+/, '/p/[code]')
+    return { ...e, url: u.toString() }
+  },
+})
 void syncAllPicks()
 window.addEventListener('online', () => void syncAllPicks())
 
