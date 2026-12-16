@@ -3,6 +3,7 @@ import { ALERT_COLOR, ALERT_LABEL, AlertGlyph, ago } from '../components/AlertBi
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { useAlerts, type AlertKind } from '../lib/alerts'
+import { useNotice } from '../lib/notice'
 import { DAY_LABEL, timeIST } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import type { ProgrammeItem } from '../lib/types'
@@ -75,12 +76,14 @@ export function Organiser() {
 
   const secs = updated ? Math.round((Date.now() - updated) / 1000) : null
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-8 py-7">
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-5">
-          <Logo />
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+          <span className="shrink-0">
+            <Logo />
+          </span>
           <div>
-            <h1 className="font-serif text-[26px] leading-tight text-text">Organiser dashboard</h1>
+            <h1 className="font-serif text-[22px] leading-tight text-text sm:text-[26px]">Organiser dashboard</h1>
             <p className="text-[13px] text-text-muted">Demo · BiG 6.0 schedule on 7.0 dates · totals only, nothing personal</p>
           </div>
         </div>
@@ -93,22 +96,25 @@ export function Organiser() {
         </div>
       </header>
 
-      <section className="mt-6 grid grid-cols-4 gap-4">
+      <section className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-6 lg:grid-cols-4">
         <Tile label="Phones" value={stats?.devices} hint="devices that opened the app" />
         <Tile label="Previews played" value={stats?.previews} hint="30-second listens" />
         <Tile label="Saved to plans" value={stats?.saves} hint="adds minus removes" accent />
         <Tile label="Plans shared" value={stats?.shares} hint="share links sent" />
       </section>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6">
-        <div className="flex flex-col gap-6">
+      {/* Phone: the actions come first. Laptop: numbers left, actions right. */}
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6">
+        <div className="flex flex-col gap-4 lg:gap-6">
           <MostSaved stats={stats} />
           <Paths stats={stats} />
         </div>
-        <div className="flex flex-col gap-6">
+        <div className="order-first flex flex-col gap-4 lg:order-none lg:gap-6">
+          <PinnedNotice orgKey={key} />
           <SendAlert orgKey={key} />
+          <WhatTheySee orgKey={key} />
           <MoveSet orgKey={key} />
-          <RecentAlerts />
+          <RecentAlerts orgKey={key} />
         </div>
       </div>
     </main>
@@ -118,8 +124,8 @@ export function Organiser() {
 /* ---------- pieces ---------- */
 function Card({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-      <div className="mb-3 flex items-center justify-between">
+    <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-text-soft">{title}</h2>
         {right}
       </div>
@@ -130,16 +136,16 @@ function Card({ title, children, right }: { title: string; children: ReactNode; 
 
 function Tile({ label, value, hint, accent }: { label: string; value?: number; hint: string; accent?: boolean }) {
   return (
-    <div className={`rounded-[var(--radius-card)] border p-5 ${accent ? 'border-gold/50 bg-gold/10' : 'border-line bg-surface'}`}>
+    <div className={`rounded-[var(--radius-card)] border p-4 sm:p-5 ${accent ? 'border-gold/50 bg-gold/10' : 'border-line bg-surface'}`}>
       <p className="text-[13px] font-semibold uppercase tracking-wider text-text-soft">{label}</p>
-      <p className={`mt-1 font-serif text-[44px] leading-none tabular-nums ${accent ? 'text-gold' : 'text-text'}`}>{value ?? '–'}</p>
+      <p className={`mt-1 font-serif text-[34px] leading-none sm:text-[44px] tabular-nums ${accent ? 'text-gold' : 'text-text'}`}>{value ?? '–'}</p>
       <p className="mt-2 text-[13px] text-text-muted">{hint}</p>
     </div>
   )
 }
 
 function MostSaved({ stats }: { stats: Stats | null }) {
-  const { items, stages } = useProgramme()
+  const { allItems: items = [], stages } = useProgramme()
   const rows = stats?.top ?? []
   const max = Math.max(1, ...rows.map((r) => r.net))
   return (
@@ -152,7 +158,7 @@ function MostSaved({ stats }: { stats: Stats | null }) {
             const it = items.find((x) => x.id === r.item_id)
             const st = stages.find((s) => s.id === it?.stage_id)
             return (
-              <li key={r.item_id} className="grid grid-cols-[24px_minmax(0,1fr)_120px_56px] items-center gap-3 rounded-lg px-1 py-1.5">
+              <li key={r.item_id} className="grid grid-cols-[20px_minmax(0,1fr)_48px] items-center gap-2 rounded-lg px-1 py-1.5 sm:grid-cols-[24px_minmax(0,1fr)_120px_56px] sm:gap-3">
                 <span className="font-serif text-[15px] text-text-muted">{i + 1}</span>
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold text-text">{it?.title ?? r.item_id}</span>
@@ -161,7 +167,7 @@ function MostSaved({ stats }: { stats: Stats | null }) {
                     {st?.name ?? 'All day'} {it?.starts_at && `· ${DAY_LABEL[it.day!].slice(0, 5)} ${timeIST(it.starts_at)}`}
                   </span>
                 </span>
-                <span className="h-2.5 overflow-hidden rounded-full bg-bg">
+                <span className="hidden h-2.5 overflow-hidden rounded-full bg-bg sm:block">
                   <span className="block h-full rounded-full" style={{ width: `${(r.net / max) * 100}%`, background: st?.color ?? '#D4B06A' }} />
                 </span>
                 <span className="text-right text-[14px] tabular-nums text-text">
@@ -234,18 +240,18 @@ function SendAlert({ orgKey }: { orgKey: string }) {
               setTitle(t.title)
               setBody(t.body)
             }}
-            className="min-h-9 rounded-full border border-line bg-bg px-3 text-[13px] text-text-soft hover:text-text"
+            className="min-h-11 rounded-full border border-line bg-bg px-3 text-[13px] text-text-soft hover:text-text"
           >
             {t.title}
           </button>
         ))}
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {(['info', 'change', 'weather', 'safety'] as AlertKind[]).map((k) => (
           <button
             key={k}
             onClick={() => setKind(k)}
-            className={`min-h-9 rounded-full px-3 text-[13px] font-medium ${kind === k ? 'text-ink' : 'border border-line text-text-soft'}`}
+            className={`min-h-11 rounded-full px-3 text-[13px] font-medium ${kind === k ? 'text-ink' : 'border border-line text-text-soft'}`}
             style={kind === k ? { background: ALERT_COLOR[k] } : undefined}
           >
             {ALERT_LABEL[k]}
@@ -306,7 +312,7 @@ function toIso(day: 1 | 2 | 3, hhmm: string) {
 const toHHMM = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })
 
 function MoveSet({ orgKey }: { orgKey: string }) {
-  const { items, stages } = useProgramme()
+  const { allItems: items = [], stages } = useProgramme()
   const [day, setDay] = useState<1 | 2 | 3>(2)
   const options = useMemo(
     () =>
@@ -337,7 +343,7 @@ function MoveSet({ orgKey }: { orgKey: string }) {
   const unchanged = item?.starts_at && toHHMM(item.starts_at) === time
   return (
     <Card title="Move a set">
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {([1, 2, 3] as const).map((d) => (
           <button
             key={d}
@@ -345,13 +351,13 @@ function MoveSet({ orgKey }: { orgKey: string }) {
               setDay(d)
               setItemId('')
             }}
-            className={`min-h-9 rounded-full px-3 text-[13px] font-medium ${day === d ? 'bg-text text-ink' : 'border border-line text-text-soft'}`}
+            className={`min-h-11 rounded-full px-3 text-[13px] font-medium ${day === d ? 'bg-text text-ink' : 'border border-line text-text-soft'}`}
           >
             {DAY_LABEL[d]}
           </button>
         ))}
       </div>
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_120px] gap-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_120px]">
         <select
           value={item?.id ?? ''}
           onChange={(e) => setItemId(e.target.value)}
@@ -394,25 +400,197 @@ function MoveSet({ orgKey }: { orgKey: string }) {
   )
 }
 
-function RecentAlerts() {
+function RecentAlerts({ orgKey }: { orgKey: string }) {
   const { alerts } = useAlerts()
+  const [busy, setBusy] = useState<string | null>(null)
   if (!alerts.length) return null
+  async function takeBack(id: string) {
+    setBusy(id)
+    await supabase?.rpc('org_delete_alert', { p_key: orgKey, p_id: id })
+    setBusy(null)
+  }
   return (
-    <Card title="Sent">
+    <Card title="Sent" right={<span className="text-[13px] text-text-muted">take one back if it was a mistake</span>}>
       <ul className="flex flex-col gap-2">
-        {alerts.slice(0, 5).map((a) => (
-          <li key={a.id} className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: ALERT_COLOR[a.kind] }}>
+        {alerts.slice(0, 6).map((a) => (
+          <li key={a.id} className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: ALERT_COLOR[a.kind] }}>
               <AlertGlyph kind={a.kind} className="h-4 w-4" />
             </span>
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold text-text">{a.title}</span>
               <span className="text-[13px] text-text-muted">{ago(a.created_at)}</span>
             </span>
+            <button
+              onClick={() => takeBack(a.id)}
+              disabled={busy === a.id}
+              className="min-h-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold text-text-soft disabled:opacity-40"
+            >
+              {busy === a.id ? 'Removing…' : 'Take back'}
+            </button>
           </li>
         ))}
       </ul>
     </Card>
+  )
+}
+
+/* ---------- Control what attendees see ---------- */
+
+function PinnedNotice({ orgKey }: { orgKey: string }) {
+  const n = useNotice()
+  const [text, setText] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  useEffect(() => setText(n?.body ?? ''), [n?.body])
+  async function save(body: string) {
+    if (!supabase) return
+    setState('saving')
+    const { error } = await supabase.rpc('org_set_notice', { p_key: orgKey, p_body: body })
+    setState(error ? 'error' : 'saved')
+    if (!error) setTimeout(() => setState('idle'), 2000)
+  }
+  return (
+    <Card title="Pinned notice" right={<span className={`text-[13px] font-semibold ${n ? 'text-olive' : 'text-text-muted'}`}>{n ? 'Showing on phones' : 'Off'}</span>}>
+      <p className="mb-2 text-[14px] text-text-soft">One line at the top of Discover, Schedule and Alerts. Quieter than an alert: no ping.</p>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={160}
+        rows={2}
+        placeholder="e.g. Gates open at 11 AM. Carry a refillable bottle."
+        className="w-full resize-none rounded-xl border border-line bg-bg px-3 py-2 text-[15px] text-text placeholder:text-text-muted"
+      />
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto text-[13px] text-text-muted">{text.length}/160</span>
+        {state === 'saved' && <span className="text-[14px] font-semibold text-olive">Updated on every phone</span>}
+        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't save.</span>}
+        {n && (
+          <button onClick={() => save('')} className="min-h-11 rounded-full border border-line px-4 text-[15px] font-semibold text-text-soft">
+            Remove
+          </button>
+        )}
+        <button
+          onClick={() => save(text)}
+          disabled={!text.trim() || text.trim() === n?.body || state === 'saving'}
+          className="min-h-11 rounded-full bg-gold px-6 text-[15px] font-semibold text-ink disabled:opacity-40"
+        >
+          {n ? 'Update' : 'Pin it'}
+        </button>
+      </div>
+    </Card>
+  )
+}
+
+function WhatTheySee({ orgKey }: { orgKey: string }) {
+  const { allItems = [], stages } = useProgramme()
+  const [q, setQ] = useState('')
+  const [openId, setOpenId] = useState<string | null>(null)
+  const changed = allItems.filter((i) => i.hidden || i.cancelled || i.org_note)
+  const found = q.trim().length >= 2 ? allItems.filter((i) => i.title.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : []
+  const list = [...changed, ...found.filter((f) => !changed.some((c) => c.id === f.id))]
+  return (
+    <Card title="What attendees see" right={<span className="text-[13px] text-text-muted">{changed.length ? `${changed.length} changed` : 'all as planned'}</span>}>
+      <p className="mb-2 text-[14px] text-text-soft">Hide a set from the app, mark it cancelled, or add a short note people see on its card.</p>
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Find an act, workshop or experience"
+        className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-[15px] text-text placeholder:text-text-muted"
+      />
+      {list.length > 0 && (
+        <ul className="mt-2 flex flex-col divide-y divide-line">
+          {list.map((i) => (
+            <ItemControl key={i.id} item={i} stage={stages.find((s) => s.id === i.stage_id)} orgKey={orgKey} open={openId === i.id} onOpen={() => setOpenId(openId === i.id ? null : i.id)} />
+          ))}
+        </ul>
+      )}
+      {q.trim().length >= 2 && found.length === 0 && <p className="mt-3 text-[14px] text-text-muted">Nothing called that.</p>}
+    </Card>
+  )
+}
+
+function ItemControl({ item, stage, orgKey, open, onOpen }: { item: ProgrammeItem; stage?: { id: string; name: string; color: string }; orgKey: string; open: boolean; onOpen: () => void }) {
+  const [hidden, setHidden] = useState(!!item.hidden)
+  const [cancelled, setCancelled] = useState(!!item.cancelled)
+  const [note, setNote] = useState(item.org_note ?? '')
+  const [notify, setNotify] = useState(true)
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  useEffect(() => {
+    setHidden(!!item.hidden)
+    setCancelled(!!item.cancelled)
+    setNote(item.org_note ?? '')
+  }, [item.hidden, item.cancelled, item.org_note])
+  const dirty = hidden !== !!item.hidden || cancelled !== !!item.cancelled || note.trim() !== (item.org_note ?? '')
+  async function save() {
+    if (!supabase) return
+    setState('saving')
+    const { error } = await supabase.rpc('org_update_item', { p_key: orgKey, p_item: item.id, p_hidden: hidden, p_cancelled: cancelled, p_note: note, p_notify: notify })
+    setState(error ? 'error' : 'saved')
+    if (!error) setTimeout(() => setState('idle'), 2000)
+  }
+  const status = item.hidden ? 'Hidden' : item.cancelled ? 'Cancelled' : item.org_note ? 'Note' : null
+  return (
+    <li className="py-1">
+      <button onClick={onOpen} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2 text-left">
+        {stage && <StageMark id={stage.id} color={stage.color} className="h-4 w-4 shrink-0" />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-semibold text-text">{item.title}</span>
+          <span className="block truncate text-[13px] text-text-muted">
+            {stage?.name ?? (item.slot === 'all_day' ? 'All day' : 'BiG 7.0')}
+            {item.starts_at && item.day ? ` · ${DAY_LABEL[item.day].slice(0, 5)} ${timeIST(item.starts_at)}` : ''}
+          </span>
+        </span>
+        {status && (
+          <span className={`shrink-0 rounded-full px-2.5 text-[13px] font-semibold leading-6 ${status === 'Note' ? 'bg-gold/15 text-gold' : 'bg-terracotta/15 text-terracotta'}`}>{status}</span>
+        )}
+      </button>
+      {open && (
+        <div className="mb-2 mt-1 rounded-2xl bg-bg p-3">
+          <div className="flex flex-wrap gap-2">
+            <Toggle on={!hidden} onChange={(v) => setHidden(!v)} label={hidden ? 'Hidden from the app' : 'Shown in the app'} />
+            <Toggle on={cancelled} onChange={setCancelled} label={cancelled ? 'Cancelled' : 'Going ahead'} warn />
+          </div>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={120}
+            placeholder="Note on the card, e.g. Bring a yoga mat"
+            className="mt-2 h-11 w-full rounded-xl border border-line bg-surface px-3 text-[15px] text-text placeholder:text-text-muted"
+          />
+          {cancelled && !item.cancelled && (
+            <label className="mt-2 flex min-h-11 items-center gap-2 text-[15px] text-text">
+              <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="h-5 w-5 accent-[#D4B06A]" />
+              Also send a "cancelled" alert to every phone
+            </label>
+          )}
+          <div className="mt-2 flex items-center justify-end gap-3">
+            {state === 'saved' && <span className="text-[14px] font-semibold text-olive">Phones update now</span>}
+            {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't save.</span>}
+            <button onClick={save} disabled={!dirty || state === 'saving'} className="min-h-11 rounded-full bg-gold px-6 text-[15px] font-semibold text-ink disabled:opacity-40">
+              {state === 'saving' ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  )
+}
+
+function Toggle({ on, onChange, label, warn }: { on: boolean; onChange: (v: boolean) => void; label: string; warn?: boolean }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-[14px] font-semibold ${
+        on ? (warn ? 'border-terracotta/60 text-terracotta' : 'border-olive/60 text-olive') : 'border-line text-text-soft'
+      }`}
+    >
+      <span className={`relative h-5 w-9 rounded-full transition-colors ${on ? (warn ? 'bg-terracotta' : 'bg-olive') : 'bg-line'}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-paper transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
+      </span>
+      {label}
+    </button>
   )
 }
 
@@ -436,7 +614,7 @@ function ResetButton({ orgKey }: { orgKey: string }) {
       onClick={reset}
       className={`min-h-11 rounded-full px-4 text-[14px] font-semibold ${armed ? 'bg-terracotta-fill text-paper' : 'border border-line text-text-soft'}`}
     >
-      {busy ? 'Resetting…' : armed ? 'Click again: clear saves, alerts and moved times' : 'Reset demo'}
+      {busy ? 'Resetting…' : armed ? 'Tap again to clear everything' : 'Reset demo'}
     </button>
   )
 }

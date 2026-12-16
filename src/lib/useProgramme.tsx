@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { bundledProgramme, fetchLiveProgramme, loadLocalProgramme } from './programme'
 import { supabase } from './supabase'
 import type { Programme } from './types'
@@ -32,7 +32,9 @@ export function ProgrammeProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <ProgrammeContext.Provider value={programme}>{children}</ProgrammeContext.Provider>
+  // Attendees never see items an organiser has hidden; the dashboard reads allItems.
+  const value = useMemo(() => ({ ...programme, allItems: programme.items, items: programme.items.filter((i) => !i.hidden) }), [programme])
+  return <ProgrammeContext.Provider value={value}>{children}</ProgrammeContext.Provider>
 }
 
 export const useProgramme = () => useContext(ProgrammeContext)

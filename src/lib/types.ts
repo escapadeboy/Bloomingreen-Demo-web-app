@@ -26,11 +26,17 @@ export interface ProgrammeItem {
   blurb: string | null
   spotify_id: string | null
   previous_starts_at: string | null
+  /** Organiser controls (absent in the bundled snapshot). */
+  hidden?: boolean
+  cancelled?: boolean
+  org_note?: string | null
 }
 
 export interface Programme {
   stages: Stage[]
   items: ProgrammeItem[]
+  /** Every item, hidden ones included: for the organiser dashboard only. */
+  allItems?: ProgrammeItem[]
   source: 'live' | 'cache' | 'bundled'
   fetchedAt: string
 }

@@ -2,6 +2,7 @@ import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'fra
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BLURBS } from '../data/blurbs'
+import { NoticeBar } from '../components/NoticeBar'
 import { Logo } from '../components/Logo'
 import { Vine } from '../components/Vine'
 import { ChevronDownIcon, LeafIcon } from '../components/icons'
@@ -56,7 +57,7 @@ function useDeck(category: Category) {
   return useMemo(() => {
     const seed = sessionSeed()
     return items
-      .filter((i) => i.category === category)
+      .filter((i) => i.category === category && !i.cancelled)
       .sort((a, b) => Number(isVague(a)) - Number(isVague(b)) || rank(a.id, seed) - rank(b.id, seed))
   }, [items, category])
 }
@@ -185,6 +186,7 @@ export function Discover() {
       {/* Top: logo, saved count, filter */}
       <header className="relative z-10 px-5 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <h1 className="sr-only">Discover</h1>
+        <NoticeBar className="mb-2" />
         <div className="flex min-h-11 items-center justify-between">
           <Logo size="sm" />
           <Link

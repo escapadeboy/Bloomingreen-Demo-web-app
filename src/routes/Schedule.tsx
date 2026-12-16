@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
 import { AddToggle } from '../components/AddToggle'
+import { NoticeBar } from '../components/NoticeBar'
 import { MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
@@ -142,6 +143,7 @@ export function Schedule() {
 
       {/* Scrolls away: filters, next up, all-day */}
       <div className="sticky z-30 bg-bg" style={pin}>
+        <NoticeBar className="mx-4 mb-2" />
         <NextUp day={day} />
         {plan.length === 0 && (
           <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
@@ -407,7 +409,8 @@ function TimelineCard({
   const h = Math.max(18, (endMin(item) - startMin(item)) * PX - 3)
   const tiny = h < 30
   // Sets of 45 min or more have room for the + ; shorter ones open the sheet on tap.
-  const withAdd = h >= 50
+  const off = !!item.cancelled
+  const withAdd = h >= 50 && !off
   // Tall cards keep the + at the bottom so long names get the full width.
   const addLow = h >= 66
   const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16 - (clash && h >= 80 ? 22 : 0)) / 17)))
@@ -428,6 +431,7 @@ function TimelineCard({
         transition: 'background 250ms ease-out, box-shadow 250ms ease-out, opacity 300ms ease-out, transform 300ms ease-out',
         opacity: hidden ? 0.08 : 1,
         transform: hidden ? 'scale(0.92)' : undefined,
+        filter: off ? 'grayscale(0.8)' : undefined,
         ['--glow' as string]: color,
       }}
     >
@@ -441,9 +445,10 @@ function TimelineCard({
           className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd && !addLow ? 'pr-[30px]' : !withAdd && saved ? 'pr-5' : ''}`}
           style={tiny ? undefined : { display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
         >
-          {item.title}
+          <span className={off ? 'line-through decoration-2' : ''}>{item.title}</span>
         </span>
-        {!tiny && (
+        {!tiny && off && <span className="mt-0.5 inline-block rounded-full bg-ink px-2 text-[13px] font-bold leading-5 text-terracotta">Cancelled</span>}
+        {!tiny && !off && (
           <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'var(--color-ink)' : lift(color) }}>
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(' ', '\u2009')}
@@ -604,19 +609,21 @@ function ListView({
                 >
                   <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: color }} />
                   <button onClick={() => open(i.id, 'schedule')} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left">
-                    <span className="w-[3.25rem] shrink-0 font-serif text-[20px] leading-none text-text">
+                    <span className="w-[3.9rem] shrink-0 font-serif text-[20px] leading-none text-text">
                       {i.approx_time ? '~' : ''}
                       {timeIST(i.starts_at!).replace(/ ?[AP]M/i, '')}
                       <span className="mt-0.5 block font-sans text-[12px] text-text-muted">{/AM/i.test(timeIST(i.starts_at!)) ? 'am' : 'pm'}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-semibold text-text">{i.title}</span>
+                      <span className={`block truncate text-[16px] font-semibold text-text ${i.cancelled ? 'line-through decoration-2 opacity-70' : ''}`}>{i.title}</span>
                       <span className="mt-1 flex items-center gap-1.5">
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 text-[13px] font-bold leading-5 text-ink" style={{ background: color }}>
                           <StageMark id={s?.id} color="#161D13" className="h-3 w-3" />
                           {s?.name.replace(' Stage', '').replace(' Lounge', '').replace('After Experiences', 'After')}
                         </span>
-                        {clash ? (
+                        {i.cancelled ? (
+                          <span className="truncate text-[13px] font-bold text-terracotta">Cancelled</span>
+                        ) : clash ? (
                           <span className="truncate text-[13px] font-bold text-terracotta">Clash</span>
                         ) : (
                           <span className="truncate text-[13px] font-medium" style={{ color }}>
@@ -626,7 +633,7 @@ function ListView({
                       </span>
                     </span>
                   </button>
-                  <span className="pr-1.5">
+                  <span className={`pr-1.5 ${i.cancelled ? 'invisible' : ''}`}>
                     <AddToggle saved={saved} onToggle={() => onToggle(i)} label={i.title} />
                   </span>
                 </li>

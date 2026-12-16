@@ -3,9 +3,9 @@ import snapshot from '../data/programme.snapshot.json'
 import { supabase } from './supabase'
 import type { Programme, ProgrammeItem, Stage } from './types'
 
-const CACHE_KEY = 'programme-v1'
+const CACHE_KEY = 'programme-v2'
 const ITEM_COLUMNS =
-  'id, stage_id, day, slot, starts_at, ends_at, title, category, edition, approx_time, tags, blurb, spotify_id, previous_starts_at'
+  'id, stage_id, day, slot, starts_at, ends_at, title, category, edition, approx_time, tags, blurb, spotify_id, previous_starts_at, hidden, cancelled, org_note'
 
 export const bundledProgramme: Programme = {
   stages: snapshot.stages as Stage[],

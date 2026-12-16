@@ -80,9 +80,16 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
           {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? (item.slot === 'all_day' ? 'All day' : ''))}
           {saved && <span className="ml-2 text-gold">· In your plan</span>}
         </p>
+        {item.cancelled && <p className="mx-auto mt-2 w-fit rounded-full bg-terracotta-fill px-3 py-0.5 text-[13px] font-bold uppercase tracking-wider text-paper">Cancelled</p>}
         <h2 className="mt-1.5 text-[32px] leading-[1.08] text-text">{item.title}</h2>
         <p className="mt-2 text-[15px] text-text-soft">{whenWhere(item, stage, withEnd)}</p>
         {line && <p className="mx-auto mt-2 line-clamp-2 max-w-[30ch] text-[15px] text-text-soft">{line}</p>}
+        {item.org_note && (
+          <p className="mx-auto mt-2 max-w-[32ch] rounded-xl border border-gold/40 bg-gold/10 px-3 py-1.5 text-[14px] text-text">
+            <span className="font-semibold text-gold">Organisers: </span>
+            {item.org_note}
+          </p>
+        )}
         {item.category === 'music' && !peek && (
           <p className="mt-3 flex justify-center gap-4 text-[13px] font-semibold">
             <a

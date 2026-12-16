@@ -7,6 +7,7 @@ import { AppShell } from './components/AppShell'
 import { Splash } from './components/Splash'
 import { ProgrammeProvider } from './lib/useProgramme'
 import { startAlerts } from './lib/alerts'
+import { startNotice } from './lib/notice'
 import { logOpenOnce } from './lib/events'
 import { syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
@@ -15,6 +16,8 @@ import { Schedule } from './routes/Schedule'
 import { Welcome, WELCOME_SEEN_KEY } from './routes/Welcome'
 
 function Home() {
+  // `npm run dev:organiser` serves the dashboard on its own address (localhost:5181).
+  if (import.meta.env.MODE === 'organiser') return <Navigate to={`/organiser${location.hash}`} replace />
   return localStorage.getItem(WELCOME_SEEN_KEY) ? <Navigate to="/discover" replace /> : <Welcome />
 }
 
@@ -47,6 +50,7 @@ const router = createBrowserRouter([
 // and live alerts from the organisers.
 if (!location.pathname.startsWith('/organiser')) logOpenOnce()
 startAlerts()
+startNotice()
 void syncAllPicks()
 window.addEventListener('online', () => void syncAllPicks())
 
