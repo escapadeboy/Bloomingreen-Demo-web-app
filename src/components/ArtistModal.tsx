@@ -214,7 +214,7 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
   return (
     <div className="px-5 pt-2">
       <div className="flex items-center gap-4">
-        <div className="relative h-28 w-28 shrink-0">
+        <div className="relative h-28 w-28 shrink-0" data-cover={item.id}>
           {music ? (
             <img src={music.art} alt="" draggable={false} className="h-28 w-28 rounded-2xl object-cover shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)]" />
           ) : (

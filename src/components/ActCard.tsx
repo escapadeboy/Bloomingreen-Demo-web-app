@@ -34,7 +34,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
       className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center ${peek ? 'pointer-events-none scale-[0.96] opacity-0' : ''}`}
     >
       {/* Art */}
-      <div className="relative">
+      <div className="relative" data-cover={peek ? undefined : item.id}>
         {music ? (
           <img
             src={music.art}

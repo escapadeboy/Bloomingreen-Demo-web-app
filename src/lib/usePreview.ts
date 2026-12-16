@@ -67,6 +67,17 @@ export function usePreviewState(id: string) {
   return { playing: pid === id, progress: pid === id ? Number(p) : 0 }
 }
 
+/** Which preview is playing now, if any. */
+export function usePlayingId() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => playingId,
+  )
+}
+
 /** Stop the preview when a screen unmounts (e.g. switching tabs). */
 export function useStopPreviewOnLeave() {
   useEffect(() => stopPreview, [])

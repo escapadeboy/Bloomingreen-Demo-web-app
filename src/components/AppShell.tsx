@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import { AlertBanner } from './AlertBanner'
 import { ArtistModal } from './ArtistModal'
 import { Forest } from './Forest'
+import { Swarm } from './Swarm'
 import { Milestones, NightMode } from './Night'
 import { OfflineBanner } from './OfflineBanner'
 import { TabBar } from './TabBar'
@@ -20,6 +21,7 @@ export function AppShell() {
       <AlertBanner />
       <NightMode />
       <Milestones />
+      <Swarm />
     </div>
   )
 }

@@ -230,3 +230,12 @@ html.night body {
   0%, 100% { rotate: -2.5deg; }
   50% { rotate: 2.5deg; }
 }
+/* Fireflies around a playing cover: brighter, and they pulse rather than vanish. */
+.swarm-blink {
+  box-shadow: 0 0 12px 5px rgba(244, 220, 138, 0.55);
+  animation: swarm-blink 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes swarm-blink {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
