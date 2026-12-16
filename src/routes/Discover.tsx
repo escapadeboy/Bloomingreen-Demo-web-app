@@ -226,7 +226,7 @@ export function Discover() {
       <main className="relative z-10 flex min-h-0 flex-1 flex-col">
         {current ? (
           <>
-            <div className="relative min-h-0 flex-1">
+            <div className="card-stage relative min-h-0 flex-1">
               <SwipeCard
                 key={current.id}
                 item={current}

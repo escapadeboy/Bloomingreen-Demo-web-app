@@ -239,3 +239,14 @@ html.night body {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
+
+/* Discover: the cover shrinks on short screens so the card always fits between the chips and the button.
+   The words under a music cover need about 280px; the cover gets what is left (96–250px). */
+.card-stage { container-type: size; }
+:root { --cover: clamp(96px, min(62cqw, calc(100cqh - 280px)), 250px); }
+/* The play button scales with the cover, so it never hides a small one. */
+.play-size { width: clamp(44px, calc(var(--cover) * 0.26), 64px); height: clamp(44px, calc(var(--cover) * 0.26), 64px); }
+.cover-size {
+  width: var(--cover);
+  height: var(--cover);
+}

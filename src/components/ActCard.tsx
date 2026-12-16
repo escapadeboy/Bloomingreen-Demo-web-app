@@ -40,13 +40,13 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
             src={music.art}
             alt=""
             draggable={false}
-            className="h-[min(62vw,250px)] w-[min(62vw,250px)] rounded-[var(--radius-card)] object-cover shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+            className="cover-size rounded-[var(--radius-card)] object-cover shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
           />
         ) : item.category === 'music' ? (
           <GeneratedCover title={item.title} color={stage?.color ?? CAT_COLOR.music} />
         ) : (
           <div
-            className="flex h-[min(62vw,250px)] w-[min(62vw,250px)] items-center justify-center rounded-[var(--radius-card)] border border-line"
+            className="flex cover-size items-center justify-center rounded-[var(--radius-card)] border border-line"
             style={{ background: `linear-gradient(150deg, ${(stage?.color ?? CAT_COLOR[item.category])}44, #222B1C 75%)` }}
           >
             <CategoryGlyph category={item.category} color={stage?.color ?? CAT_COLOR[item.category]} />
@@ -64,12 +64,12 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
             onClick={() => togglePreview(item.id, music.preview)}
             onPointerDownCapture={(e) => e.stopPropagation()}
             aria-label={playing ? `Pause ${item.title} preview` : `Play 30-second preview of ${item.title}`}
-            className="absolute -bottom-6 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-text text-ink shadow-lg"
+            className="play-size absolute -bottom-6 left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full bg-text text-ink shadow-lg"
           >
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden>
               <circle cx="32" cy="32" r="30" fill="none" stroke="#D4B06A" strokeWidth="4" strokeDasharray={188.5} strokeDashoffset={188.5 * (1 - progress)} strokeLinecap="round" />
             </svg>
-            {playing ? <PauseIcon className="h-7 w-7" /> : <PlayIcon className="h-7 w-7" />}
+            {playing ? <PauseIcon className="h-[44%] w-[44%]" /> : <PlayIcon className="h-[44%] w-[44%]" />}
           </button>
         )}
       </div>
@@ -81,7 +81,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
           {saved && <span className="ml-2 text-gold">· In your plan</span>}
         </p>
         {item.cancelled && <p className="mx-auto mt-2 w-fit rounded-full bg-terracotta-fill px-3 py-0.5 text-[13px] font-bold uppercase tracking-wider text-paper">Cancelled</p>}
-        <h2 className="mt-1.5 text-[32px] leading-[1.08] text-text">{item.title}</h2>
+        <h2 className={`mt-1.5 leading-[1.08] text-text ${item.title.length > 20 ? 'text-[clamp(24px,7.5cqw,28px)]' : 'text-[32px]'}`}>{item.title}</h2>
         <p className="mt-2 text-[15px] text-text-soft">{whenWhere(item, stage, withEnd)}</p>
         {line && <p className="mx-auto mt-2 line-clamp-2 max-w-[30ch] text-[15px] text-text-soft">{line}</p>}
         {item.org_note && (
@@ -165,7 +165,7 @@ function GeneratedCover({ title, color }: { title: string; color: string }) {
   return (
     <div
       aria-hidden
-      className="relative h-[min(62vw,250px)] w-[min(62vw,250px)] overflow-hidden rounded-[var(--radius-card)] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+      className="relative cover-size overflow-hidden rounded-[var(--radius-card)] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
       style={{ background: `linear-gradient(155deg, ${color}, #2A2418 85%)` }}
     >
       <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
