@@ -30,6 +30,18 @@ type Stats = {
 /** Demo: the dashboard opens without a key (the database allows it too). Set false to bring the key back. */
 const DEMO_OPEN = true
 
+/* The demo dashboard is open, so the database limits how fast things change.
+   When it says "slow down", show that instead of a generic error. */
+let lastError = ''
+async function rpcNote(fn: string, args: Record<string, unknown>) {
+  const res = await supabase!.rpc(fn, args)
+  lastError = res.error?.message ?? ''
+  return res
+}
+function slowText() {
+  return lastError.startsWith('Slow down') ? 'Slow down: too many changes at once. Try again in a minute.' : null
+}
+
 function useOrgKey() {
   const [key, setKey] = useState(() => {
     if (DEMO_OPEN) return 'demo-open'
@@ -88,7 +100,7 @@ export function Organiser() {
           </span>
           <div>
             <h1 className="font-serif text-[22px] leading-tight text-text sm:text-[26px]">Organiser dashboard</h1>
-            <p className="text-[13px] text-text-muted">Demo · BiG 6.0 schedule on 7.0 dates · totals only, nothing personal</p>
+            <p className="text-[13px] text-text-muted">Open demo: anyone with this link can make changes · totals only, nothing personal</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -224,7 +236,7 @@ function SendAlert({ orgKey }: { orgKey: string }) {
   async function send() {
     if (!supabase || !title.trim()) return
     setState('sending')
-    const { error } = await supabase.rpc('org_send_alert', { p_key: orgKey, p_title: title.trim(), p_body: body.trim(), p_kind: kind, p_item: null })
+    const { error } = await rpcNote('org_send_alert', { p_key: orgKey, p_title: title.trim(), p_body: body.trim(), p_kind: kind, p_item: null })
     setState(error ? 'error' : 'sent')
     if (!error) {
       setTitle('')
@@ -293,7 +305,7 @@ function SendAlert({ orgKey }: { orgKey: string }) {
       </div>
       <div className="mt-3 flex items-center justify-end gap-3">
         {state === 'sent' && <span className="text-[14px] font-semibold text-olive">Sent to every phone</span>}
-        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't send. Check the connection.</span>}
+        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">{slowText() ?? "Couldn't send. Check the connection."}</span>}
         <button
           onClick={send}
           disabled={!title.trim() || state === 'sending'}
@@ -338,7 +350,7 @@ function MoveSet({ orgKey }: { orgKey: string }) {
   async function move() {
     if (!supabase || !item || !time) return
     setState('moving')
-    const { error } = await supabase.rpc('org_move_item', { p_key: orgKey, p_item: item.id, p_starts: toIso(day, time), p_notify: notify })
+    const { error } = await rpcNote('org_move_item', { p_key: orgKey, p_item: item.id, p_starts: toIso(day, time), p_notify: notify })
     setState(error ? 'error' : 'moved')
     if (!error) setTimeout(() => setState('idle'), 2500)
   }
@@ -395,7 +407,7 @@ function MoveSet({ orgKey }: { orgKey: string }) {
       </label>
       <div className="mt-2 flex items-center justify-end gap-3">
         {state === 'moved' && <span className="text-[14px] font-semibold text-olive">Moved. Phones update now.</span>}
-        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't move it.</span>}
+        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">{slowText() ?? "Couldn't move it."}</span>}
         <button onClick={move} disabled={!item || !time || !!unchanged || state === 'moving'} className="min-h-11 rounded-full bg-gold px-6 text-[15px] font-semibold text-ink disabled:opacity-40">
           {state === 'moving' ? 'Moving…' : 'Move set'}
         </button>
@@ -449,7 +461,7 @@ function PinnedNotice({ orgKey }: { orgKey: string }) {
   async function save(body: string) {
     if (!supabase) return
     setState('saving')
-    const { error } = await supabase.rpc('org_set_notice', { p_key: orgKey, p_body: body })
+    const { error } = await rpcNote('org_set_notice', { p_key: orgKey, p_body: body })
     setState(error ? 'error' : 'saved')
     if (!error) setTimeout(() => setState('idle'), 2000)
   }
@@ -467,7 +479,7 @@ function PinnedNotice({ orgKey }: { orgKey: string }) {
       <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
         <span className="mr-auto text-[13px] text-text-muted">{text.length}/160</span>
         {state === 'saved' && <span className="text-[14px] font-semibold text-olive">Updated on every phone</span>}
-        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't save.</span>}
+        {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">{slowText() ?? "Couldn't save."}</span>}
         {n && (
           <button onClick={() => save('')} className="min-h-11 rounded-full border border-line px-4 text-[15px] font-semibold text-text-soft">
             Remove
@@ -528,7 +540,7 @@ function ItemControl({ item, stage, orgKey, open, onOpen }: { item: ProgrammeIte
   async function save() {
     if (!supabase) return
     setState('saving')
-    const { error } = await supabase.rpc('org_update_item', { p_key: orgKey, p_item: item.id, p_hidden: hidden, p_cancelled: cancelled, p_note: note, p_notify: notify })
+    const { error } = await rpcNote('org_update_item', { p_key: orgKey, p_item: item.id, p_hidden: hidden, p_cancelled: cancelled, p_note: note, p_notify: notify })
     setState(error ? 'error' : 'saved')
     if (!error) setTimeout(() => setState('idle'), 2000)
   }
@@ -569,7 +581,7 @@ function ItemControl({ item, stage, orgKey, open, onOpen }: { item: ProgrammeIte
           )}
           <div className="mt-2 flex items-center justify-end gap-3">
             {state === 'saved' && <span className="text-[14px] font-semibold text-olive">Phones update now</span>}
-            {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">Couldn't save.</span>}
+            {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">{slowText() ?? "Couldn't save."}</span>}
             <button onClick={save} disabled={!dirty || state === 'saving'} className="min-h-11 rounded-full bg-gold px-6 text-[15px] font-semibold text-ink disabled:opacity-40">
               {state === 'saving' ? 'Saving…' : 'Save'}
             </button>

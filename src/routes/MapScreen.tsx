@@ -343,13 +343,16 @@ export function MapScreen() {
 }
 
 /* ---------- pins ---------- */
+/** Stages near the right edge show their name on the left, so it isn't cut off. */
+const LABEL_LEFT = new Set(['maya'])
+
 function StagePin({ stage, pos, trans, opacity, active, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; onTap: () => void }) {
   return (
     <button
       data-overlay
       onClick={onTap}
       aria-label={`${stage.name}: see what's on`}
-      className="pointer-events-auto absolute flex min-h-11 -translate-x-[22px] -translate-y-1/2 items-center gap-1.5"
+      className={`pointer-events-auto absolute flex min-h-11 -translate-y-1/2 items-center gap-1.5 ${LABEL_LEFT.has(stage.id) ? '-translate-x-[calc(100%-22px)] flex-row-reverse' : '-translate-x-[22px]'}`}
       style={{ ...pos, transition: `${trans}${trans === 'none' ? '' : ', opacity 200ms'}`, opacity }}
     >
       <span
