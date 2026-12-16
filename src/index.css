@@ -161,7 +161,7 @@ html.night body {
 
 /* Fireflies: a slow wander and a soft blink. Hidden when motion is reduced. */
 .firefly {
-  box-shadow: 0 0 8px 3px rgba(244, 220, 138, 0.55);
+  box-shadow: 0 0 6px 2px rgba(244, 220, 138, 0.4);
   animation-name: firefly;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
@@ -191,3 +191,12 @@ html.night body {
   0%, 100% { opacity: 0.75; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.06); }
 }
+
+.firefly-night { box-shadow: 0 0 10px 4px rgba(244, 220, 138, 0.65); }
+/* Landing: a tiny nudge that says "there is more to the right". */
+.nudge-x { animation: nudge-x 2.4s ease-in-out infinite; }
+@keyframes nudge-x { 0%, 60%, 100% { transform: translateX(0); } 30% { transform: translateX(5px); } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.float-y { animation: float-y 5s ease-in-out infinite; }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
