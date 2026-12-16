@@ -406,26 +406,24 @@ function SwipeCard({
 }
 
 /**
- * Quiet labels in the side margins naming the category a sideways swipe leads to.
- * They are also buttons, for people who would rather tap.
+ * Quiet chevrons in the side margins: a hint that sideways leads to another category.
+ * The chips at the top name the categories; these are also buttons for people who'd rather tap.
  */
 function EdgeHints({ filter, onCategory }: { filter: Category; onCategory: (step: 1 | -1) => boolean }) {
   const i = FILTERS.findIndex((f) => f.id === filter)
   const prev = FILTERS[(i - 1 + FILTERS.length) % FILTERS.length]
   const next = FILTERS[(i + 1) % FILTERS.length]
-  const side = 'pointer-events-auto absolute top-1/2 flex w-11 -translate-y-1/2 flex-col items-center gap-1 py-3 text-[13px] font-medium text-text-muted'
+  const side = 'pointer-events-auto absolute top-1/2 flex h-16 w-11 -translate-y-1/2 items-center justify-center text-text-muted/80'
   return (
     <div className="pointer-events-none absolute inset-0 z-[5]">
       {prev && (
         <button onClick={() => onCategory(-1)} aria-label={`Previous: ${prev.label}`} className={`${side} -left-2.5`}>
-          <ChevronDownIcon className="h-4 w-4 rotate-90" />
-          <span className="[writing-mode:vertical-rl] rotate-180 whitespace-nowrap">{prev.label}</span>
+          <ChevronDownIcon className="h-5 w-5 rotate-90" />
         </button>
       )}
       {next && (
         <button onClick={() => onCategory(1)} aria-label={`Next: ${next.label}`} className={`${side} -right-2.5`}>
-          <span className="[writing-mode:vertical-rl] whitespace-nowrap">{next.label}</span>
-          <ChevronDownIcon className="h-4 w-4 -rotate-90" />
+          <ChevronDownIcon className="h-5 w-5 -rotate-90" />
         </button>
       )}
     </div>

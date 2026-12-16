@@ -16,9 +16,7 @@ export function Swarm() {
   const anchor = useRef<HTMLDivElement>(null)
 
   // Keep the swarm mounted a moment after the music stops, so it can fade out.
-  useEffect(() => {
-    if (id) setTarget(id)
-  }, [id])
+  if (id && id !== target) setTarget(id)
   const on = !!id && id === target
 
   // Follow the cover's centre every frame while the swarm is out.
@@ -64,7 +62,9 @@ export function Swarm() {
     flies.forEach((fly, i) => {
       let angle = (i / flies.length) * Math.PI * 2 + Math.random() * 0.5
       const spot = (a: number) => {
-        const r = ring() * (1.05 + Math.random() * 0.45)
+        // Big covers get a loose ring; small ones (the sheet) a tight one that stays off nearby text.
+        const base = ring()
+        const r = base < 80 ? base * (1.04 + Math.random() * 0.16) : base * (1.05 + Math.random() * 0.45)
         return { x: Math.cos(a) * r, y: Math.sin(a) * r }
       }
       const tf = (p: { x: number; y: number }) => `translate3d(${p.x}px, ${p.y}px, 0)`

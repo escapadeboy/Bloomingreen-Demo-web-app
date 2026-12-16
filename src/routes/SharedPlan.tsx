@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { CAT_COLOR } from '../components/ActCard'
 import { Logo } from '../components/Logo'
@@ -7,7 +7,7 @@ import { CheckIcon, LeafIcon } from '../components/icons'
 import { DAY_LABEL, timeIST } from '../lib/format'
 import { addMany, usePlan } from '../lib/plan'
 import { startMin } from '../lib/schedule'
-import { decodePlan } from '../lib/share'
+import { decodePlan, fetchSharedPlan, isLiveCode } from '../lib/share'
 import { useProgramme } from '../lib/useProgramme'
 
 /** A friend's plan, read-only, with one button: copy it into mine. */
@@ -17,7 +17,23 @@ export function SharedPlan() {
   const { items, stages } = useProgramme()
   const mine = usePlan()
   const [copied, setCopied] = useState(false)
-  const ids = useMemo(() => decodePlan(code), [code])
+  const live = isLiveCode(code)
+  const [liveIds, setLiveIds] = useState<string[] | null>(null)
+  const [loading, setLoading] = useState(live)
+  useEffect(() => {
+    if (!live) return
+    let on = true
+    void fetchSharedPlan(code).then((ids) => {
+      if (!on) return
+      setLiveIds(ids)
+      setLoading(false)
+    })
+    return () => {
+      on = false
+    }
+  }, [code, live])
+  const snapshotIds = useMemo(() => (live ? [] : decodePlan(code)), [code, live])
+  const ids = live ? (liveIds ?? []) : snapshotIds
   const picks = items.filter((i) => ids.includes(i.id))
   const stageName = Object.fromEntries(stages.map((s) => [s.id, s.name]))
   const fresh = ids.filter((id) => !mine.includes(id))
@@ -37,7 +53,13 @@ export function SharedPlan() {
       </div>
       <h1 className="mt-4 text-[28px] leading-tight">A friend’s plan</h1>
       <p className="mt-1 text-[15px] text-text-soft">
-        {picks.length} {picks.length === 1 ? 'pick' : 'picks'} for BiG 7.0. {fresh.length < picks.length && `${picks.length - fresh.length} already in yours.`}
+        {loading
+          ? 'Opening their plan…'
+          : <>
+              {picks.length} {picks.length === 1 ? 'pick' : 'picks'} for BiG 7.0. {fresh.length < picks.length && `${picks.length - fresh.length} already in yours.`}
+              {live && liveIds && ' This link always shows their latest plan.'}
+              {live && !liveIds && ' This plan could not be found. Check the link, or try again when you are online.'}
+            </>}
       </p>
 
       {byDay.map(

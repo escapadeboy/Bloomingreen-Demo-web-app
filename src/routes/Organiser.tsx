@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../components/ConfirmSheet'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ALERT_COLOR, ALERT_LABEL, AlertGlyph, ago } from '../components/AlertBits'
 import { Logo } from '../components/Logo'
@@ -61,7 +62,7 @@ export function Organiser() {
   const [stats, setStats] = useState<Stats | null>(null)
   const [denied, setDenied] = useState(false)
   const [updated, setUpdated] = useState<number | null>(null)
-  const [, tick] = useState(0)
+  const [clock, setClock] = useState(() => Date.now())
 
   // Live numbers: refresh every 2 seconds.
   useEffect(() => {
@@ -80,7 +81,7 @@ export function Organiser() {
     }
     void load()
     const t = setInterval(load, 2000)
-    const s = setInterval(() => tick((n) => n + 1), 1000)
+    const s = setInterval(() => setClock(Date.now()), 1000)
     return () => {
       stop = true
       clearInterval(t)
@@ -90,7 +91,7 @@ export function Organiser() {
 
   if (!key || denied) return <KeyGate denied={denied} onKey={(k) => { localStorage.setItem(KEY_STORE, k); setKey(k); setDenied(false) }} />
 
-  const secs = updated ? Math.round((Date.now() - updated) / 1000) : null
+  const secs = updated ? Math.max(0, Math.round((clock - updated) / 1000)) : null
   return (
     <main className="mx-auto min-h-dvh max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -111,6 +112,7 @@ export function Organiser() {
           <ResetButton orgKey={key} />
         </div>
       </header>
+      <SectionBar />
 
       <section className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-6 lg:grid-cols-4">
         <Tile label="Phones" value={stats?.devices} hint="devices that opened the app" />
@@ -138,9 +140,38 @@ export function Organiser() {
 }
 
 /* ---------- pieces ---------- */
+const sectionId = (title: string) => 'sec-' + title.toLowerCase().replace(/[^a-z]+/g, '-')
+
+/** Phones: a sticky row of jumps to each section, since the page is one long scroll. */
+const SECTIONS = [
+  ['Notice', 'Pinned notice'],
+  ['Alert', 'Send an alert to every phone'],
+  ['What they see', 'What attendees see'],
+  ['Move a set', 'Move a set'],
+  ['Sent', 'Sent'],
+  ['Numbers', 'Most saved'],
+] as const
+function SectionBar() {
+  return (
+    <nav aria-label="Sections" className="sticky top-0 z-20 -mx-4 mt-4 bg-bg/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 lg:hidden">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        {SECTIONS.map(([label, title]) => (
+          <button
+            key={label}
+            onClick={() => document.getElementById(sectionId(title))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="min-h-11 shrink-0 rounded-full border border-line bg-surface px-3.5 text-[14px] text-text-soft"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 function Card({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5">
+    <section id={sectionId(title)} className="scroll-mt-20 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-[13px] font-semibold uppercase tracking-wider text-text-soft">{title}</h2>
         {right}
@@ -232,9 +263,11 @@ function SendAlert({ orgKey }: { orgKey: string }) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [asking, setAsking] = useState(false)
 
   async function send() {
     if (!supabase || !title.trim()) return
+    setAsking(false)
     setState('sending')
     const { error } = await rpcNote('org_send_alert', { p_key: orgKey, p_title: title.trim(), p_body: body.trim(), p_kind: kind, p_item: null })
     setState(error ? 'error' : 'sent')
@@ -307,13 +340,32 @@ function SendAlert({ orgKey }: { orgKey: string }) {
         {state === 'sent' && <span className="text-[14px] font-semibold text-olive">Sent to every phone</span>}
         {state === 'error' && <span className="text-[14px] font-semibold text-terracotta">{slowText() ?? "Couldn't send. Check the connection."}</span>}
         <button
-          onClick={send}
+          onClick={() => setAsking(true)}
           disabled={!title.trim() || state === 'sending'}
           className="min-h-11 rounded-full bg-gold px-6 text-[15px] font-semibold text-ink disabled:opacity-40"
         >
           {state === 'sending' ? 'Sending…' : 'Send alert'}
         </button>
       </div>
+      <ConfirmSheet
+        open={asking}
+        title="Send this to every phone?"
+        confirmLabel="Send to every phone"
+        onConfirm={send}
+        onCancel={() => setAsking(false)}
+      >
+        <p>Everyone with the app gets it straight away, with a ping. You can take it back later, but some people will already have seen it.</p>
+        <div className="mt-3 flex items-start gap-3 rounded-2xl bg-paper p-3 text-ink">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: ALERT_COLOR[kind] }}>
+            <AlertGlyph kind={kind} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold uppercase tracking-wider text-ink/60">{ALERT_LABEL[kind]} · from the organisers</span>
+            <span className="block text-[16px] font-semibold">{title}</span>
+            {body && <span className="block text-[14px] text-ink/75">{body}</span>}
+          </span>
+        </div>
+      </ConfirmSheet>
     </Card>
   )
 }
@@ -343,9 +395,12 @@ function MoveSet({ orgKey }: { orgKey: string }) {
   const [notify, setNotify] = useState(true)
   const [state, setState] = useState<'idle' | 'moving' | 'moved' | 'error'>('idle')
 
-  useEffect(() => {
+  const src = `${item?.id}|${item?.starts_at}`
+  const [seenSrc, setSeenSrc] = useState('')
+  if (src !== seenSrc) {
+    setSeenSrc(src)
     if (item?.starts_at) setTime(toHHMM(item.starts_at))
-  }, [item?.id, item?.starts_at])
+  }
 
   async function move() {
     if (!supabase || !item || !time) return
@@ -419,8 +474,10 @@ function MoveSet({ orgKey }: { orgKey: string }) {
 function RecentAlerts({ orgKey }: { orgKey: string }) {
   const { alerts } = useAlerts()
   const [busy, setBusy] = useState<string | null>(null)
+  const [asking, setAsking] = useState<{ id: string; title: string } | null>(null)
   if (!alerts.length) return null
   async function takeBack(id: string) {
+    setAsking(null)
     setBusy(id)
     await supabase?.rpc('org_delete_alert', { p_key: orgKey, p_id: id })
     setBusy(null)
@@ -438,7 +495,7 @@ function RecentAlerts({ orgKey }: { orgKey: string }) {
               <span className="text-[13px] text-text-muted">{ago(a.created_at)}</span>
             </span>
             <button
-              onClick={() => takeBack(a.id)}
+              onClick={() => setAsking({ id: a.id, title: a.title })}
               disabled={busy === a.id}
               className="min-h-11 shrink-0 rounded-full border border-line px-3 text-[13px] font-semibold text-text-soft disabled:opacity-40"
             >
@@ -447,6 +504,18 @@ function RecentAlerts({ orgKey }: { orgKey: string }) {
           </li>
         ))}
       </ul>
+      <ConfirmSheet
+        open={!!asking}
+        title="Take this alert back?"
+        confirmLabel="Take it back"
+        danger
+        onConfirm={() => asking && takeBack(asking.id)}
+        onCancel={() => setAsking(null)}
+      >
+        <p>
+          “{asking?.title}” disappears from every phone. People who already read it won’t be told it was removed.
+        </p>
+      </ConfirmSheet>
     </Card>
   )
 }
@@ -457,7 +526,11 @@ function PinnedNotice({ orgKey }: { orgKey: string }) {
   const n = useNotice()
   const [text, setText] = useState('')
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  useEffect(() => setText(n?.body ?? ''), [n?.body])
+  const [seenBody, setSeenBody] = useState<string | undefined>(undefined)
+  if ((n?.body ?? '') !== seenBody) {
+    setSeenBody(n?.body ?? '')
+    setText(n?.body ?? '')
+  }
   async function save(body: string) {
     if (!supabase) return
     setState('saving')
@@ -531,11 +604,14 @@ function ItemControl({ item, stage, orgKey, open, onOpen }: { item: ProgrammeIte
   const [note, setNote] = useState(item.org_note ?? '')
   const [notify, setNotify] = useState(true)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  useEffect(() => {
+  const src = `${item.hidden}|${item.cancelled}|${item.org_note}`
+  const [seenSrc, setSeenSrc] = useState(src)
+  if (src !== seenSrc) {
+    setSeenSrc(src)
     setHidden(!!item.hidden)
     setCancelled(!!item.cancelled)
     setNote(item.org_note ?? '')
-  }, [item.hidden, item.cancelled, item.org_note])
+  }
   const dirty = hidden !== !!item.hidden || cancelled !== !!item.cancelled || note.trim() !== (item.org_note ?? '')
   async function save() {
     if (!supabase) return

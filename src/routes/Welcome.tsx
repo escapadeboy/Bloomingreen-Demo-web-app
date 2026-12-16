@@ -28,7 +28,6 @@ export function Welcome() {
   const track = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(0)
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]))
-  useEffect(() => setSeen((s) => (s.has(page) ? s : new Set(s).add(page))), [page])
 
   const slides = useMemo(() => buildSlides(stages, items), [stages, items])
   const total = slides.length + 1
@@ -36,7 +35,11 @@ export function Welcome() {
   useEffect(() => {
     const el = track.current
     if (!el) return
-    const onScroll = () => setPage(Math.round(el.scrollLeft / el.clientWidth))
+    const onScroll = () => {
+      const p = Math.round(el.scrollLeft / el.clientWidth)
+      setPage(p)
+      setSeen((s) => (s.has(p) ? s : new Set(s).add(p)))
+    }
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
   }, [])

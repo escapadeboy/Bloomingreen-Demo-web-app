@@ -15,7 +15,7 @@ import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
 import { annotateUndo, isKeptBoth, removePick, savePick, usePlan } from '../lib/plan'
 import { dayMinutes, endMin, overlaps, routeFrom, startMin } from '../lib/schedule'
-import { encodePlan } from '../lib/share'
+import { encodePlan, myShareCode } from '../lib/share'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
 
@@ -49,11 +49,12 @@ export function Schedule() {
   const filter: Category | null = null
   const [mine, setMine] = useState(false)
   // Which way the day changed, so the new day slides in from that side.
-  const prevDay = useRef(day)
-  const dayDir = day === prevDay.current ? 0 : day > prevDay.current ? 1 : -1
-  useEffect(() => {
-    prevDay.current = day
-  }, [day])
+  const [shownDay, setShownDay] = useState(day)
+  const [dayDir, setDayDir] = useState(0)
+  if (day !== shownDay) {
+    setDayDir(day > shownDay ? 1 : -1)
+    setShownDay(day)
+  }
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
 
   const dayItems = useMemo(() => items.filter((i) => i.slot === 'timed' && i.day === day), [items, day])
@@ -74,7 +75,10 @@ export function Schedule() {
 
   function set(next: Record<string, string | null>) {
     const p = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(next)) v === null ? p.delete(k) : p.set(k, v)
+    for (const [k, v] of Object.entries(next)) {
+      if (v === null) p.delete(k)
+      else p.set(k, v)
+    }
     setParams(p, { replace: true })
   }
 
@@ -246,12 +250,10 @@ function Timeline({
     const at = Number(params.get('at'))
     const key = `timeline-${day}`
     const gridTop = (grid.current?.offsetTop ?? 0) - BAR_H
-    if (at) el.scrollTop = gridTop + (at - range.from) * PX
-    else if (scrollMemory[key]) {
-      el.scrollTop = scrollMemory[key].top
-      el.scrollLeft = scrollMemory[key].left
-    } else if (nowMin !== null) el.scrollTop = gridTop + Math.max(0, (nowMin - range.from - 30) * PX)
-    else el.scrollTop = 0
+    if (at) el.scrollTo({ top: gridTop + (at - range.from) * PX, behavior: 'instant' })
+    else if (scrollMemory[key]) el.scrollTo({ top: scrollMemory[key].top, left: scrollMemory[key].left, behavior: 'instant' })
+    else if (nowMin !== null) el.scrollTo({ top: gridTop + Math.max(0, (nowMin - range.from - 30) * PX), behavior: 'instant' })
+    else el.scrollTo({ top: 0, behavior: 'instant' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, params.get('at'), isFinite(range.from)])
 
@@ -563,7 +565,7 @@ function ListView({
 }) {
   useEffect(() => {
     const el = scroller.current
-    if (el) el.scrollTop = scrollMemory[`list-${day}`]?.top ?? 0
+    el?.scrollTo({ top: scrollMemory[`list-${day}`]?.top ?? 0, behavior: 'instant' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day])
   const open = useOpenItem()
@@ -758,9 +760,22 @@ function EndOfDay({ day, picks, tomorrow }: { day: number; picks: ProgrammeItem[
 /* ---------- Share my plan: one link; it opens with "Copy to my plan" ---------- */
 function ShareButton({ plan }: { plan: string[] }) {
   const [copied, setCopied] = useState(false)
+  // Ask for the live code ahead of the tap, so the share sheet opens straight away
+  // (phones only allow it right after a tap).
+  const [code, setCode] = useState<string | null>(null)
+  const hasPlan = plan.length > 0
+  useEffect(() => {
+    if (!hasPlan || code) return
+    let live = true
+    void myShareCode().then((c) => live && setCode(c))
+    return () => {
+      live = false
+    }
+  }, [hasPlan, code])
   async function share() {
     if (!plan.length) return
-    const url = `${location.origin}/p/${encodePlan(plan)}`
+    // Live link when we have one; offline, a snapshot link still works.
+    const url = `${location.origin}/p/${code ?? encodePlan(plan)}`
     void logEvent('share')
     try {
       if (navigator.share) await navigator.share({ title: 'My Bloom in Green plan', url })

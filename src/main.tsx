@@ -1,3 +1,4 @@
+import { prefetchArt } from './lib/prefetchArt'
 import { MotionConfig } from 'framer-motion'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
 if (!location.pathname.startsWith('/organiser')) logOpenOnce()
 startAlerts()
 startNotice()
+prefetchArt()
 void syncAllPicks()
 window.addEventListener('online', () => void syncAllPicks())
 

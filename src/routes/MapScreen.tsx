@@ -106,6 +106,8 @@ export function MapScreen() {
     const to = placeOf(selected)
     if (!to) return
     const start = placeOf(from)
+    // Moving the camera when the address changes is the point of this effect.
+    // oxlint-disable-next-line react/set-state-in-effect
     focus(start ? [start, to] : [to], Math.round(size.h * 0.42))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, from, size.w, size.h])

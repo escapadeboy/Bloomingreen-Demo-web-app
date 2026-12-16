@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { getNow } from '../lib/now'
 
 /* The living forest behind every screen: light that follows the time of day,
@@ -41,13 +42,15 @@ export function usePeriod() {
 /** The whole backdrop, fixed behind the app. Needs a parent with `isolate`. */
 export function Forest() {
   const period = usePeriod()
+  // The Schedule grid is dense, see-through cards: fireflies there read as marks on the cards.
+  const calm = useLocation().pathname.startsWith('/schedule')
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {(Object.keys(LIGHT) as Period[]).map((p) => (
         <div key={p} className="absolute inset-0 transition-opacity duration-[3000ms]" style={{ background: LIGHT[p], opacity: p === period ? 1 : 0 }} />
       ))}
       <Canopy />
-      <Fireflies period={period} />
+      {!calm && <Fireflies period={period} />}
     </div>
   )
 }
