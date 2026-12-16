@@ -79,4 +79,8 @@ scripts/         seed and music-lookup builders
 docs/            screenshots and the design and code review
 ```
 
+## Commits
+
+We use [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`, for example `feat(schedule): add clash warning` or `fix(map): keep the Maya label on screen`. Types and scopes are listed in `CLAUDE.md`.
+
 Design and build rules live in `CLAUDE.md`. The latest review is in `docs/CRITIQUE.md`.

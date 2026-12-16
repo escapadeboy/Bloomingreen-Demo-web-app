@@ -34,3 +34,9 @@ Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
 ## Design tokens
 Dark theme: bg #161D13 · surface #222B1C · text #EFE6D2 · gold #D4B06A (primary, saved) · terracotta #E08462 · olive #A9B96C · dusty blue #93B4CF · plum #C595BA. Poster originals (#5B6A2E, #A4472A) only as fills behind light text.
 Fonts: Fraunces (headings, names, times), DM Sans (body).
+
+## Commit messages
+Conventional Commits, one change per commit: `type(scope): summary` in the imperative, under 72 characters, then an optional body saying why.
+- Types: `feat` (new for users), `fix`, `style` (looks only), `perf`, `refactor`, `docs`, `test`, `chore` (tooling, deps), `db` (Supabase migration).
+- Scopes: `welcome`, `discover`, `schedule`, `map`, `alerts`, `dashboard`, `share`, `forest`, `pwa`, `supabase`, `repo`.
+- Example: `feat(dashboard): confirm before sending an alert`.
