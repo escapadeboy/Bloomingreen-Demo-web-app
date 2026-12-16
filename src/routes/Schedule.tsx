@@ -1,3 +1,4 @@
+import { InstallNudge } from '../components/InstallNudge'
 import { motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -149,6 +150,7 @@ export function Schedule() {
       <div className="sticky z-30 bg-bg" style={pin}>
         <NoticeBar className="mx-4 mb-2" />
         <NextUp day={day} />
+        <InstallNudge className="mx-4 mb-2" />
         {plan.length === 0 && (
           <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
             <Vine className="mx-auto w-40" />

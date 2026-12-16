@@ -1,3 +1,4 @@
+import './lib/install'
 import { prefetchArt } from './lib/prefetchArt'
 import { MotionConfig } from 'framer-motion'
 import { StrictMode } from 'react'
