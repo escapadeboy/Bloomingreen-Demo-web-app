@@ -11,7 +11,7 @@ export function UndoToast({ bottom: initialBottom = 'calc(4.25rem + env(safe-are
   const loc = useLocation()
   const sheetOpen = new URLSearchParams(loc.search).has('item')
   // On Discover, sit above the action buttons instead of over them.
-  if (loc.pathname === '/discover') bottom = 'calc(8.75rem + env(safe-area-inset-bottom))'
+  if (loc.pathname === '/discover' || loc.pathname === '/schedule') bottom = 'calc(8.75rem + env(safe-area-inset-bottom))'
   useEffect(() => {
     if (!entry) return
     const t = setTimeout(() => dismissUndo(entry.id), entry.action ? 7000 : 5000)

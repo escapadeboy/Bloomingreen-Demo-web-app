@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
 import { AddToggle } from '../components/AddToggle'
-import { CAT_COLOR, MUSIC } from '../components/ActCard'
+import { MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { Vine } from '../components/Vine'
@@ -31,12 +31,6 @@ const HEADER_H = 44
 const BAR_H = 60 // pinned day bar
 const PAD = 12 // room above the first hour label
 
-const FILTERS: { id: Category; label: string }[] = [
-  { id: 'music', label: 'Music' },
-  { id: 'workshop', label: 'Workshops' },
-  { id: 'experience', label: 'Experiences' },
-  { id: 'conversation', label: 'Talks' },
-]
 const DAYS = [
   { day: 1, label: 'Fri 5' },
   { day: 2, label: 'Sat 6' },
@@ -51,7 +45,7 @@ export function Schedule() {
   const today = festivalDay()
   const day = (Number(params.get('day')) || today || 1) as 1 | 2 | 3
   const [layout, setLayout] = useState<'timeline' | 'list'>('timeline')
-  const [filter, setFilter] = useState<Category | null>(null)
+  const filter: Category | null = null
   const [mine, setMine] = useState(false)
   // Which way the day changed, so the new day slides in from that side.
   const prevDay = useRef(day)
@@ -113,9 +107,30 @@ export function Schedule() {
         </div>
       </div>
 
-      {/* Pinned once you scroll: the day switch (and list toggle or share) */}
-      <div className="sticky top-0 z-40 flex items-center gap-2 bg-bg px-4 py-2" style={{ ...pin, height: BAR_H }}>
-        <div role="tablist" aria-label="Day" className="flex flex-1 rounded-full border border-line bg-surface p-0.5">
+      {/* Pinned once you scroll: My plan and the list toggle */}
+      <div className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-bg px-4 py-2" style={{ ...pin, height: BAR_H }}>
+        <button
+          aria-pressed={mine}
+          onClick={() => setMine(!mine)}
+          className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition-colors ${
+            mine ? 'bg-gold text-ink' : 'border border-gold/60 bg-surface text-gold'
+          }`}
+        >
+          <LeafIcon className="h-4 w-4" />
+          My plan
+        </button>
+        <button
+          onClick={() => setLayout(layout === 'timeline' ? 'list' : 'timeline')}
+          aria-label={layout === 'timeline' ? 'Show as list' : 'Show as timeline'}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text"
+        >
+          {layout === 'timeline' ? <ListIcon className="h-5 w-5" /> : <TimelineIcon className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {/* Days: a floating bar just above the tabs, always in reach of a thumb */}
+      <div className="pointer-events-none fixed inset-x-0 z-40 mx-auto flex max-w-md justify-center px-6" style={{ bottom: 'calc(4.25rem + env(safe-area-inset-bottom))' }}>
+        <div role="tablist" aria-label="Day" className="pointer-events-auto flex w-full max-w-[20rem] rounded-full border border-line bg-surface/95 p-1 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md">
           {DAYS.map((d) => (
             <SegButton key={d.day} active={d.day === day} onClick={() => set({ day: String(d.day) })} grow>
               {d.label}
@@ -123,49 +138,10 @@ export function Schedule() {
             </SegButton>
           ))}
         </div>
-        {(
-          <button
-            onClick={() => setLayout(layout === 'timeline' ? 'list' : 'timeline')}
-            aria-label={layout === 'timeline' ? 'Show as list' : 'Show as timeline'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text"
-          >
-            {layout === 'timeline' ? <ListIcon className="h-5 w-5" /> : <TimelineIcon className="h-5 w-5" />}
-          </button>
-        )}
       </div>
 
       {/* Scrolls away: filters, next up, all-day */}
       <div className="sticky z-30 bg-bg" style={pin}>
-        {(
-          <div role="group" aria-label="Filter" className="flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
-            <button
-              aria-pressed={mine}
-              onClick={() => setMine(!mine)}
-              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold transition-colors ${
-                mine ? 'bg-gold text-ink' : 'border border-gold/60 bg-surface text-gold'
-              }`}
-            >
-              <LeafIcon className="h-4 w-4" />
-              My plan
-            </button>
-            {FILTERS.map((f) => {
-              const on = filter === f.id
-              return (
-                <button
-                  key={f.id}
-                  aria-pressed={on}
-                  onClick={() => setFilter(on ? null : f.id)}
-                  className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium ${
-                    on ? 'bg-text text-ink' : 'border border-line bg-surface text-text'
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ background: CAT_COLOR[f.id] }} />
-                  {f.label}
-                </button>
-              )
-            })}
-          </div>
-        )}
         <NextUp day={day} />
         {plan.length === 0 && (
           <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
@@ -180,7 +156,6 @@ export function Schedule() {
             </p>
           </div>
         )}
-        {layout === 'timeline' && <AllDayStrip />}
       </div>
 
       <motion.div
@@ -195,6 +170,7 @@ export function Schedule() {
           <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} />
         )}
       </motion.div>
+      <div aria-hidden className="h-20" />
     </div>
   )
 }
@@ -241,7 +217,9 @@ function Timeline({
   const grid = useRef<HTMLDivElement>(null)
   const shown = filter ? items.filter((i) => i.category === filter) : items
   const cols = stages.filter((s) => shown.some((i) => i.stage_id === s.id))
-  const colW = Math.max(MIN_COL, Math.floor((width - GUTTER) / Math.max(cols.length, 1)))
+  const allDay = useProgramme().items.filter((i) => i.slot === 'all_day' && (i.day == null || i.day === day))
+  const nCols = cols.length + (allDay.length ? 1 : 0)
+  const colW = Math.max(MIN_COL, Math.floor((width - GUTTER) / Math.max(nCols, 1)))
 
   // Day range, rounded to whole hours.
   const range = useMemo(() => {
@@ -276,7 +254,7 @@ function Timeline({
   }, [day, params.get('at'), isFinite(range.from)])
 
   return (
-      <div ref={grid} className="relative" style={{ width: GUTTER + colW * cols.length, height: HEADER_H + PAD + height + 24 }}>
+      <div ref={grid} className="relative" style={{ width: GUTTER + colW * nCols, height: HEADER_H + PAD + height + 24 }}>
         {/* Stage names: pinned under the day bar while scrolling down */}
         <div className="sticky z-20 flex items-center bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: BAR_H }}>
           <div className="sticky left-0 z-10 h-full shrink-0 bg-bg" style={{ width: GUTTER }} />
@@ -291,7 +269,29 @@ function Timeline({
               </div>
             </div>
           ))}
+          {allDay.length > 0 && (
+            <div className="shrink-0 px-[3px]" style={{ width: colW }}>
+              <div className="flex h-8 items-center justify-center rounded-full border border-dusty/50 px-2 text-[13px] font-bold text-dusty">All day</div>
+            </div>
+          )}
         </div>
+
+        {/* All day: one card down the whole day, just a list to read */}
+        {allDay.length > 0 && (
+          <div
+            className="absolute z-[2] overflow-hidden rounded-[12px] px-2 py-2"
+            style={{ top: HEADER_H + PAD + 1, left: GUTTER + cols.length * colW + 3, width: colW - 6, height: height - 3, background: 'linear-gradient(180deg, #93B4CF2E, #93B4CF14)' }}
+          >
+            <p className="text-[13px] font-semibold text-dusty">Open all day</p>
+            <ul className="mt-1.5 space-y-2.5">
+              {allDay.map((i) => (
+                <li key={i.id} className="text-[14px] font-semibold leading-[17px] text-text">
+                  {i.title}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Lanes: each stage owns its colour all the way down */}
         {cols.map((s, ci) => (
@@ -424,7 +424,6 @@ function TimelineCard({
         width: width - 6,
         height: h,
         background: saved ? color : `linear-gradient(180deg, ${color}3D, ${color}24)`,
-        borderTop: saved ? undefined : `3px solid ${color}`,
         boxShadow: saved ? `0 0 0 1px ${color}, 0 8px 22px -8px ${color}` : undefined,
         transition: 'background 250ms ease-out, box-shadow 250ms ease-out, opacity 300ms ease-out, transform 300ms ease-out',
         opacity: hidden ? 0.08 : 1,
@@ -532,31 +531,6 @@ function RiverLines({
           </span>
         ))}
     </>
-  )
-}
-
-/** All-day experiences in one line above the grid. Stays put while the grid scrolls sideways. */
-function AllDayStrip() {
-  const { items } = useProgramme()
-  const open = useOpenItem()
-  const plan = usePlan()
-  const allDay = items.filter((i) => i.slot === 'all_day')
-  if (!allDay.length) return null
-  return (
-    <div className="border-b border-line px-4 pb-2">
-      <p className="text-[13px] font-semibold uppercase tracking-wider text-dusty">All day</p>
-      <div className="mt-1 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-        {allDay.map((i) => (
-          <button
-            key={i.id}
-            onClick={() => open(i.id, 'schedule')}
-            className={`min-h-11 shrink-0 rounded-full px-3 text-[13px] font-medium ${plan.includes(i.id) ? 'bg-paper text-ink' : 'border border-line bg-surface text-text'}`}
-          >
-            {i.title}
-          </button>
-        ))}
-      </div>
-    </div>
   )
 }
 
