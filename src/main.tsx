@@ -25,26 +25,68 @@ function Home() {
   return <Welcome />
 }
 
+/**
+ * After a new release, a page that was already open still points at the old, now-deleted
+ * files for Map, Roadmap and the rest. When one of those fails to load, reload once to get
+ * the new release instead of showing an error.
+ */
+const RELOAD_KEY = 'bloom.reloadedForUpdate'
+function reloadForUpdate(): boolean {
+  const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0)
+  if (Date.now() - last < 15_000) return false // already tried: don't loop
+  sessionStorage.setItem(RELOAD_KEY, String(Date.now()))
+  // Go to where they were heading (e.g. the Map), not back to the page they were on.
+  const to = router.state.navigation.location
+  if (to) location.assign(to.pathname + to.search + to.hash)
+  else location.reload()
+  return true
+}
+window.addEventListener('vite:preloadError', (e) => {
+  if (reloadForUpdate()) e.preventDefault()
+})
+async function load<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (err) {
+    if (reloadForUpdate()) return new Promise<T>(() => {}) // the page is reloading
+    throw err
+  }
+}
+
+function RouteError() {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-8 text-center">
+      <h1 className="font-serif text-2xl text-text">This page didn’t load</h1>
+      <p className="mt-2 text-[15px] text-text-soft">The app was probably just updated. Reloading fixes it, and your plan is safe.</p>
+      <button onClick={() => location.reload()} className="mt-6 h-12 rounded-full bg-gold px-8 text-[16px] font-semibold text-ink">
+        Reload
+      </button>
+    </div>
+  )
+}
+
 const router = createBrowserRouter([
   { path: '/', element: <Home /> },
   { path: '/welcome', element: <Welcome /> },
   // Loaded on demand: the dashboard, map and roadmap aren't needed to open the app. (All are precached for offline.)
-  { path: '/organiser', lazy: async () => ({ Component: (await import('./routes/Organiser')).Organiser }) },
+  { path: '/organiser', lazy: async () => ({ Component: (await load(() => import('./routes/Organiser'))).Organiser }), errorElement: <RouteError /> },
   {
     path: '/p/:code',
     lazy: async () => {
-      const { SharedPlan } = await import('./routes/SharedPlan')
+      const { SharedPlan } = await load(() => import('./routes/SharedPlan'))
       return { Component: () => <div className="mx-auto min-h-dvh max-w-md"><SharedPlan /></div> }
     },
+    errorElement: <RouteError />,
   },
   {
     element: <AppShell />,
+    errorElement: <RouteError />,
     children: [
       { path: '/discover', element: <Discover /> },
       { path: '/schedule', element: <Schedule /> },
-      { path: '/map', lazy: async () => ({ Component: (await import('./routes/MapScreen')).MapScreen }) },
+      { path: '/map', lazy: async () => ({ Component: (await load(() => import('./routes/MapScreen'))).MapScreen }) },
       { path: '/alerts', element: <Alerts /> },
-      { path: '/roadmap', lazy: async () => ({ Component: (await import('./routes/Roadmap')).Roadmap }) },
+      { path: '/roadmap', lazy: async () => ({ Component: (await load(() => import('./routes/Roadmap'))).Roadmap }) },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
