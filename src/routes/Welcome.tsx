@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Logo } from '../components/Logo'
 import { Vine } from '../components/Vine'
-import { Fireflies, isNight } from '../components/Night'
+import { Fireflies, usePeriod } from '../components/Forest'
+import { isNight } from '../components/Night'
 import { StageMark } from '../components/StageMark'
 import { getNow } from '../lib/now'
 import { usePlan } from '../lib/plan'
@@ -23,6 +24,7 @@ export function Welcome() {
   const plan = usePlan()
   const hasPlan = plan.length > 0
   const night = isNight()
+  const period = usePeriod()
   const track = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(0)
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]))
@@ -55,7 +57,7 @@ export function Welcome() {
           style={{ background: `radial-gradient(50% 50% at 50% 40%, rgba(111,143,191,${night ? 0.26 : 0.16}), transparent 70%)` }}
         />
       </div>
-      <Fireflies night={night} count={10} />
+      <Fireflies period={period} />
 
       {/* The swipeable story */}
       <div

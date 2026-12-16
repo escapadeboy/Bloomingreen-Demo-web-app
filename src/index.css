@@ -212,3 +212,21 @@ html.night body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .float-y { animation: float-y 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; will-change: transform; }
 @keyframes float-y { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
+
+/* Living forest: fireflies blink as they wander; the canopy sways a little. */
+.firefly-day { box-shadow: 0 0 6px 2px rgba(244, 220, 138, 0.4); }
+.firefly-blink { animation: firefly-blink 5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes firefly-blink {
+  0%, 100% { opacity: 0.12; }
+  45%, 60% { opacity: 0.9; }
+}
+.firefly-day.firefly-blink { animation-name: firefly-blink-day; }
+@keyframes firefly-blink-day {
+  0%, 100% { opacity: 0.08; }
+  45%, 60% { opacity: 0.55; }
+}
+.canopy-sway { animation: canopy-sway 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; transform-box: view-box; }
+@keyframes canopy-sway {
+  0%, 100% { rotate: -2.5deg; }
+  50% { rotate: 2.5deg; }
+}
