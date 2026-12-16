@@ -25,6 +25,8 @@ export function Welcome() {
   const night = isNight()
   const track = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(0)
+  const [seen, setSeen] = useState<Set<number>>(() => new Set([0]))
+  useEffect(() => setSeen((s) => (s.has(page) ? s : new Set(s).add(page))), [page])
 
   const slides = useMemo(() => buildSlides(stages, items), [stages, items])
   const total = slides.length + 1
@@ -49,7 +51,7 @@ export function Welcome() {
       {/* Moonlight, brighter after dark, and the fireflies */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="moon-breathe absolute left-1/2 top-[-14%] h-[70%] w-[150%] -translate-x-1/2"
+          className="moon-breathe ambient absolute left-1/2 top-[-14%] h-[70%] w-[150%] -translate-x-1/2"
           style={{ background: `radial-gradient(50% 50% at 50% 40%, rgba(111,143,191,${night ? 0.26 : 0.16}), transparent 70%)` }}
         />
       </div>
@@ -67,7 +69,7 @@ export function Welcome() {
         </Slide>
         {slides.map((s, i) => (
           <Slide key={s.key} index={i + 1} total={total}>
-            <InfoSlide slide={s} active={page === i + 1} />
+            <InfoSlide slide={s} active={seen.has(i + 1)} />
           </Slide>
         ))}
       </div>
@@ -132,7 +134,7 @@ function WelcomeSlide({ onMore }: { onMore: () => void }) {
   const rise = (i: number) => ({
     initial: { opacity: 0, y: 14 },
     animate: { opacity: 1, y: 0 },
-    transition: { delay: 0.25 + i * 0.18, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] as const },
+    transition: { delay: 0.3 + i * 0.25, duration: 1.1, ease: [0.22, 1, 0.36, 1] as const },
   })
   return (
     <div className="my-auto text-center">
@@ -140,20 +142,13 @@ function WelcomeSlide({ onMore }: { onMore: () => void }) {
         <Logo size="lg" withName alive />
       </motion.div>
       <DrawnVine />
-      <motion.p {...rise(1)} className="mt-6 text-[15px] text-text-soft">
-        {greeting()}
-      </motion.p>
-      <motion.h1 {...rise(1.5)} className="mt-1 font-serif text-[32px] leading-[1.12] text-text">
+      <motion.h1 {...rise(1)} className="mt-7 font-serif text-[32px] leading-[1.12] text-text">
         Welcome to the
         <br />
         magical village
       </motion.h1>
-      <motion.p {...rise(2.5)} className="mx-auto mt-3 max-w-[30ch] text-[16px] leading-snug text-text-soft">
-        Three days of music, movement and slow mornings under the trees. Come as you are.
-      </motion.p>
-      <motion.div {...rise(3.5)} className="mt-7 space-y-1.5">
-        <p className="font-serif text-[22px] text-gold">5 – 7 February 2027</p>
-        <p className="text-[16px] text-text">Terrea by Wonderla, Bengaluru</p>
+      <motion.div {...rise(2)} className="mt-8 space-y-2">
+        <p className="font-serif text-[24px] text-gold">5 – 7 February 2027</p>
         <Countdown />
       </motion.div>
       <motion.button
@@ -161,7 +156,7 @@ function WelcomeSlide({ onMore }: { onMore: () => void }) {
         onClick={onMore}
         className="mx-auto mt-6 flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold text-olive"
       >
-        Swipe to see what's on
+        See what's on
         <svg viewBox="0 0 16 16" className="nudge-x h-4 w-4" aria-hidden>
           <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -197,7 +192,7 @@ function buildSlides(stages: Stage[], items: ProgrammeItem[]): SlideData[] {
       key: 'music',
       eyebrow: 'Music',
       title: 'Two stages, two moods',
-      body: 'Bloom Stage keeps the dance floor warm from noon. Bush Stage goes deep into trance and downtempo, all the way to a sunrise set.',
+      body: 'Dance at Bloom. Trance and downtempo at Bush, till sunrise.',
       stages: st(['bloom', 'bush']),
       count: `${music.length} sets across three days`,
       examples: pick(music.filter((i) => i.stage_id === 'bloom'), 2).concat(pick(music.filter((i) => i.stage_id === 'bush'), 2)),
@@ -207,7 +202,7 @@ function buildSlides(stages: Stage[], items: ProgrammeItem[]): SlideData[] {
       key: 'workshops',
       eyebrow: 'Workshops',
       title: 'Move, breathe, make',
-      body: 'Yoga at first light, breathwork, martial arts and slow crafts. Drop in to any session, no experience needed.',
+      body: 'Yoga, breathwork, movement and crafts. Just drop in.',
       stages: st(['prana', 'maya', 'leela', 'aix']),
       count: `${work.length} sessions on four stages`,
       examples: pick(work, 4),
@@ -217,7 +212,7 @@ function buildSlides(stages: Stage[], items: ProgrammeItem[]): SlideData[] {
       key: 'talks',
       eyebrow: 'Talks and experiences',
       title: 'Circles, stories and quiet wonders',
-      body: 'Sit in on honest conversations, wander into sound journeys and installations, and stay up for the late-night After Experiences.',
+      body: 'Honest conversations, sound journeys and late-night wonders.',
       stages: st(['after', 'aix']),
       count: `${talks.length} talks · ${exp.length} experiences`,
       examples: pick(talks, 2).concat(pick(exp, 2)),
@@ -239,8 +234,8 @@ function buildSlides(stages: Stage[], items: ProgrammeItem[]): SlideData[] {
 function InfoSlide({ slide, active }: { slide: SlideData; active: boolean }) {
   const show = (i: number) => ({
     initial: false as const,
-    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
-    transition: { delay: active ? 0.1 + i * 0.1 : 0, duration: 0.55, ease: [0.2, 0.7, 0.2, 1] as const },
+    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 },
+    transition: { delay: 0.15 + i * 0.12, duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
   })
   return (
     <div className="my-auto">
@@ -286,22 +281,13 @@ function InfoSlide({ slide, active }: { slide: SlideData; active: boolean }) {
           <motion.p {...show(2)} className="mt-3 text-[16px] leading-snug text-text-soft">
             {slide.body}
           </motion.p>
-          <motion.div {...show(3)} className="mt-6 flex flex-wrap gap-2">
-            {slide.stages.map((s) => (
-              <span key={s.id} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 text-[14px] text-text">
-                <StageMark id={s.id} color={s.color} className="h-4 w-4" />
-                {s.name}
-              </span>
-            ))}
-          </motion.div>
+          <motion.p {...show(3)} className="mt-4 text-[14px] text-text-muted">
+            {slide.stages.map((s) => s.name).join(' · ')}
+          </motion.p>
           <motion.p {...show(4)} className="mt-6 font-serif text-[20px]" style={{ color: slide.tint }}>
             {slide.count}
           </motion.p>
-          {slide.examples.length > 0 && (
-            <motion.p {...show(5)} className="mt-1.5 text-[15px] leading-snug text-text-soft">
-              Including {slide.examples.join(' · ')}
-            </motion.p>
-          )}
+
         </>
       )}
     </div>
@@ -320,14 +306,6 @@ const APP_POINTS = [
   { title: 'Find your way', body: 'The map works even when the signal drops.', icon: icon('M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z') },
   { title: 'Hear it first', body: 'Set changes and weather news straight from the organisers.', icon: icon('M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zm4 4h4') },
 ]
-
-function greeting() {
-  const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(getNow()))
-  if (h >= 5 && h < 12) return 'Good morning, traveller'
-  if (h >= 12 && h < 17) return 'Good afternoon, traveller'
-  if (h >= 17 && h < 22) return 'Good evening, traveller'
-  return 'Still awake, night owl?'
-}
 
 /** The vine draws itself, then its leaves open. */
 function DrawnVine() {

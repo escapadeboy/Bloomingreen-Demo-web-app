@@ -31,13 +31,13 @@ export function Fireflies({ night = isNight(), className = 'absolute', count = 8
   return (
     <div
       aria-hidden
-      className={`pointer-events-none inset-0 overflow-hidden transition-opacity duration-[2000ms] motion-reduce:hidden ${className}`}
-      style={{ opacity: night ? 1 : 0.4 }}
+      className={`pointer-events-none inset-0 overflow-hidden transition-opacity duration-[2000ms] ${className}`}
+      style={{ opacity: night ? 1 : 0.6 }}
     >
       {FIREFLIES.slice(0, count).map((f, i) => (
         <span
           key={i}
-          className={`firefly absolute rounded-full bg-[#F4DC8A] ${night ? 'firefly-night h-[5px] w-[5px]' : 'h-[4px] w-[4px]'}`}
+          className={`firefly ambient absolute rounded-full bg-[#F4DC8A] ${night ? 'firefly-night h-[5px] w-[5px]' : 'h-[4px] w-[4px]'}`}
           style={{ left: `${f.x}%`, top: `${f.y}%`, animationDelay: `${f.d}s`, animationDuration: `${f.t}s` }}
         />
       ))}
