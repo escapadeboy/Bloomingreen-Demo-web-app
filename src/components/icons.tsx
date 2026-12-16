@@ -3,9 +3,8 @@ const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLin
 
 export const DiscoverIcon = ({ className }: P) => (
   <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
-    <rect x="6" y="4" width="12" height="16" rx="3" />
-    <path d="M3 7.5v9M21 7.5v9" />
-    <path d="M12 9c-1.6 1.2-2 3.4-.4 5 1.4-.5 2.4-2 2.2-3.6" />
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z" />
   </svg>
 )
 export const ScheduleIcon = ({ className }: P) => (
