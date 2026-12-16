@@ -241,12 +241,18 @@ html.night body {
 }
 
 /* Discover: the cover shrinks on short screens so the card always fits between the chips and the button.
-   The words under a music cover need about 280px; the cover gets what is left (96–250px). */
+   Each card measures its words (--words); the cover gets the height that is left (64–250px). */
 .card-stage { container-type: size; }
-:root { --cover: clamp(96px, min(62cqw, calc(100cqh - 280px)), 250px); }
+.cover-size, .play-size { --cover: clamp(64px, min(62cqw, calc(100cqh - var(--words, 280px))), 250px); }
 /* The play button scales with the cover, so it never hides a small one. */
 .play-size { width: clamp(44px, calc(var(--cover) * 0.26), 64px); height: clamp(44px, calc(var(--cover) * 0.26), 64px); }
 .cover-size {
   width: var(--cover);
   height: var(--cover);
+}
+
+/* Very short screens: a workshop or talk has no real cover, so drop the placeholder tile
+   rather than squeezing it to nothing. The words always keep their room. */
+@container (max-height: 470px) {
+  .glyph-tile { display: none; }
 }

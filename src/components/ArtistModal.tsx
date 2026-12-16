@@ -8,10 +8,11 @@ import { timeIST } from '../lib/format'
 import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { ProgrammeItem, Stage } from '../lib/types'
-import { CAT_COLOR, CategoryGlyph, MUSIC } from './ActCard'
+import { CAT_COLOR, CategoryGlyph, MUSIC, SessionFacts } from './ActCard'
 import { PlanActions } from './PlanActions'
 import { StageMark } from './StageMark'
 import { BLURBS } from '../data/blurbs'
+import { TALKS } from '../data/details'
 import { whenWhere } from '../lib/format'
 import { togglePreview, usePreviewState } from '../lib/usePreview'
 import { ExternalIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
@@ -210,7 +211,7 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
   const music = MUSIC[item.id]
   const { playing, progress } = usePreviewState(item.id)
   const color = stage?.color ?? CAT_COLOR[item.category]
-  const line = item.category === 'music' ? (music ? `${music.genre} · “${music.track}”` : 'No preview yet') : (BLURBS[item.title] ?? '')
+  const line = item.category === 'music' ? (music ? `${music.genre} · “${music.track}”` : 'No preview yet') : item.category === 'conversation' && TALKS[item.title] ? '' : (BLURBS[item.title] ?? '')
   return (
     <div className="px-5 pt-2">
       <div className="flex items-center gap-4">
@@ -253,6 +254,7 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
         </div>
       </div>
       {line && <p className="mt-4 text-[15px] leading-snug text-text-soft">{line}</p>}
+      <SessionFacts item={item} align="left" />
       {item.category === 'music' && (
         <p className="mt-1 flex gap-5 text-[14px] font-semibold">
           <a href={music?.appleArtist ?? `https://music.apple.com/in/search?term=${encodeURIComponent(item.title)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-text">

@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react'
 import { BLURBS } from '../data/blurbs'
+import { SESSION, TALKS } from '../data/details'
 import musicData from '../data/music.json'
 import { whenWhere } from '../lib/format'
 import { isSaved } from '../lib/plan'
@@ -26,10 +28,26 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
       ? music
         ? `${music.genre} · “${music.track}”`
         : 'No preview yet'
-      : (BLURBS[item.title] ?? '')
+      : item.category === 'conversation' && TALKS[item.title]
+        ? ''
+        : (BLURBS[item.title] ?? '')
+
+  // The cover takes whatever height the words leave: measure them, so every card fits its screen.
+  const root = useRef<HTMLDivElement>(null)
+  const words = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = words.current
+    if (!el) return
+    const set = () => root.current?.style.setProperty('--words', `${el.offsetHeight + parseFloat(getComputedStyle(el).marginTop) + 16}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   return (
     <div
+      ref={root}
       aria-hidden={peek}
       className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center ${peek ? 'pointer-events-none scale-[0.96] opacity-0' : ''}`}
     >
@@ -46,7 +64,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
           <GeneratedCover title={item.title} color={stage?.color ?? CAT_COLOR.music} />
         ) : (
           <div
-            className="flex cover-size items-center justify-center rounded-[var(--radius-card)] border border-line"
+            className="glyph-tile flex cover-size items-center justify-center rounded-[var(--radius-card)] border border-line"
             style={{ background: `linear-gradient(150deg, ${(stage?.color ?? CAT_COLOR[item.category])}44, #222B1C 75%)` }}
           >
             <CategoryGlyph category={item.category} color={stage?.color ?? CAT_COLOR[item.category]} />
@@ -75,7 +93,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
       </div>
 
       {/* Words */}
-      <div className={music ? 'mt-12' : 'mt-7'}>
+      <div ref={words} className={music ? 'mt-12' : 'mt-7'}>
         <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: CAT_COLOR[item.category] }}>
           {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? (item.slot === 'all_day' ? 'All day' : ''))}
           {saved && <span className="ml-2 text-gold">· In your plan</span>}
@@ -84,6 +102,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
         <h2 className={`mt-1.5 leading-[1.08] text-text ${item.title.length > 20 ? 'text-[clamp(24px,7.5cqw,28px)]' : 'text-[32px]'}`}>{item.title}</h2>
         <p className="mt-2 text-[15px] text-text-soft">{whenWhere(item, stage, withEnd)}</p>
         {line && <p className="mx-auto mt-2 line-clamp-2 max-w-[30ch] text-[15px] text-text-soft">{line}</p>}
+        {!peek && <SessionFacts item={item} />}
         {item.org_note && (
           <p className="mx-auto mt-2 max-w-[32ch] rounded-xl border border-gold/40 bg-gold/10 px-3 py-1.5 text-[14px] text-text">
             <span className="font-semibold text-gold">Organisers: </span>
@@ -174,6 +193,43 @@ function GeneratedCover({ title, color }: { title: string; color: string }) {
         ))}
         <circle cx={cx} cy={cy} r={9} fill="#EFE6D2" fillOpacity={0.9} />
       </svg>
+    </div>
+  )
+}
+
+/**
+ * Workshops and experiences: who it's for, how long, what to bring.
+ * Talks: the question it answers and who's speaking. Marked as sample until the organisers send the real details.
+ */
+export function SessionFacts({ item, align = 'center' }: { item: ProgrammeItem; align?: 'center' | 'left' }) {
+  if (item.category === 'music') return null
+  const talk = item.category === 'conversation' ? TALKS[item.title] : undefined
+  const session = SESSION[item.title]
+  const mins = item.starts_at && item.ends_at ? Math.round((Date.parse(item.ends_at) - Date.parse(item.starts_at)) / 60000) : null
+  const long = mins ? (mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}${mins % 60 ? `h ${mins % 60}m` : mins === 60 ? ' hour' : ' hours'}`) : item.slot === 'all_day' ? 'Drop in any time' : null
+  const facts = [session?.level, long, session?.bring && `Bring ${session.bring.charAt(0).toLowerCase()}${session.bring.slice(1)}`].filter(Boolean) as string[]
+  const sample = !!(talk || session)
+  if (!talk && !facts.length) return null
+  const center = align === 'center'
+  return (
+    <div className={center ? 'mx-auto mt-3 max-w-[32ch]' : 'mt-3'}>
+      {talk ? (
+        <>
+          <p className="font-serif text-[17px] italic leading-snug text-text">“{talk.question}”</p>
+          <p className="mt-1.5 text-[14px] leading-snug text-text-soft">
+            <span className="font-semibold text-text">{talk.speaker}</span> · {talk.bio}
+          </p>
+        </>
+      ) : (
+        <ul className={`flex flex-wrap gap-1.5 ${center ? 'justify-center' : ''}`}>
+          {facts.map((f) => (
+            <li key={f} className="rounded-full border border-line bg-surface/60 px-2.5 py-0.5 text-[13px] text-text-soft">
+              {f}
+            </li>
+          ))}
+        </ul>
+      )}
+      {sample && <p className="mt-1.5 text-[13px] italic text-text-muted">Sample details</p>}
     </div>
   )
 }
