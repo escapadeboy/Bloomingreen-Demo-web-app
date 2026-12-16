@@ -27,8 +27,12 @@ type Stats = {
   paths: Record<string, number>
 }
 
+/** Demo: the dashboard opens without a key (the database allows it too). Set false to bring the key back. */
+const DEMO_OPEN = true
+
 function useOrgKey() {
   const [key, setKey] = useState(() => {
+    if (DEMO_OPEN) return 'demo-open'
     const m = location.hash.match(/key=([\w-]+)/)
     if (m) {
       localStorage.setItem(KEY_STORE, m[1])
