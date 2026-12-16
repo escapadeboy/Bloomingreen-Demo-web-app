@@ -234,7 +234,7 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
               <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden>
                 <circle cx="24" cy="24" r="22" fill="none" stroke="#D4B06A" strokeWidth="3.5" strokeDasharray={138.2} strokeDashoffset={138.2 * (1 - progress)} strokeLinecap="round" />
               </svg>
-              {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="ml-0.5 h-5 w-5" />}
+              {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="h-5 w-5" />}
             </button>
           )}
         </div>

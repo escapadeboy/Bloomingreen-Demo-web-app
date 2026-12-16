@@ -69,7 +69,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden>
               <circle cx="32" cy="32" r="30" fill="none" stroke="#D4B06A" strokeWidth="4" strokeDasharray={188.5} strokeDashoffset={188.5 * (1 - progress)} strokeLinecap="round" />
             </svg>
-            {playing ? <PauseIcon className="h-7 w-7" /> : <PlayIcon className="ml-1 h-7 w-7" />}
+            {playing ? <PauseIcon className="h-7 w-7" /> : <PlayIcon className="h-7 w-7" />}
           </button>
         )}
       </div>
