@@ -13,12 +13,13 @@ import { syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
 import { Schedule } from './routes/Schedule'
-import { Welcome, WELCOME_SEEN_KEY } from './routes/Welcome'
+import { Welcome } from './routes/Welcome'
 
 function Home() {
   // `npm run dev:organiser` serves the dashboard on its own address (localhost:5181).
   if (import.meta.env.MODE === 'organiser') return <Navigate to={`/organiser${location.hash}`} replace />
-  return localStorage.getItem(WELCOME_SEEN_KEY) ? <Navigate to="/discover" replace /> : <Welcome />
+  // Everyone lands on the welcome screen; its button adapts for people with a plan.
+  return <Welcome />
 }
 
 const router = createBrowserRouter([

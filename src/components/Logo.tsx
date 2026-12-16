@@ -2,7 +2,7 @@
  * Text logo placeholder: "BiG" (Bloom in Green) with a gold leaf as the dot of the i.
  * Swap for the organisers' supplied logo image once they agree.
  */
-export function Logo({ size = 'sm', withName = false }: { size?: 'sm' | 'lg'; withName?: boolean }) {
+export function Logo({ size = 'sm', withName = false, alive = false }: { size?: 'sm' | 'lg'; withName?: boolean; alive?: boolean }) {
   const lg = size === 'lg'
   return (
     <span className={`inline-flex flex-col ${lg ? 'items-center' : 'items-start'}`} aria-label="BiG, Bloom in Green 7.0">
@@ -14,7 +14,7 @@ export function Logo({ size = 'sm', withName = false }: { size?: 'sm' | 'lg'; wi
           B
           <span className="relative inline-block">
             {'\u0131'}
-            <Leaf className={`absolute left-1/2 -translate-x-1/2 text-gold ${lg ? '-top-[2px] h-[30px] w-[30px]' : 'top-[1px] h-[10px] w-[10px]'}`} />
+            <Leaf className={`absolute left-1/2 -translate-x-1/2 text-gold ${alive ? 'leaf-sway' : ''} ${lg ? '-top-[2px] h-[30px] w-[30px]' : 'top-[1px] h-[10px] w-[10px]'}`} />
           </span>
           G
         </span>

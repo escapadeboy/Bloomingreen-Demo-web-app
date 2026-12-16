@@ -174,3 +174,20 @@ html.night body {
   80% { transform: translate(18px, -20px); opacity: 0.15; }
   100% { transform: translate(0, 0); opacity: 0; }
 }
+
+/* Landing: the leaf on the i sways in a breeze, the moon glow breathes. */
+.leaf-sway {
+  transform-origin: 50% 95%;
+  animation: leaf-sway 4.5s ease-in-out infinite;
+}
+@keyframes leaf-sway {
+  0%, 100% { rotate: -7deg; }
+  50% { rotate: 7deg; }
+}
+.moon-breathe {
+  animation: moon-breathe 7s ease-in-out infinite;
+}
+@keyframes moon-breathe {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
