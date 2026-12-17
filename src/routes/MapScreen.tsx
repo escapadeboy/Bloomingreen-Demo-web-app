@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
 import { CloseIcon, LeafIcon, PauseIcon, PlayIcon } from '../components/icons'
@@ -98,7 +98,21 @@ export function MapScreen() {
 
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 390, h: 700 })
-  const [view, setView] = useState<View>({ x: 0, y: 0, k: 0.36 })
+  const [view, setViewState] = useState<View>({ x: 0, y: 0, k: 0.36 })
+  // Gestures read the latest view from here (state can lag a frame behind fast fingers), and
+  // finger moves are batched to one update per frame so pinching stays smooth.
+  const viewRef = useRef(view)
+  const frame = useRef(0)
+  const setView = useCallback((v: View | ((v: View) => View)) => {
+    cancelAnimationFrame(frame.current)
+    viewRef.current = typeof v === 'function' ? v(viewRef.current) : v
+    setViewState(viewRef.current)
+  }, [])
+  const setViewSoon = useCallback((v: View) => {
+    viewRef.current = v
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => setViewState(viewRef.current))
+  }, [])
   const [animate, setAnimate] = useState(false)
   const fitted = useRef(false)
 
@@ -128,7 +142,7 @@ export function MapScreen() {
       setAnimate(true)
       setView({ k, x: size.w / 2 - cx * k, y: TOP + availH / 2 - cy * k })
     },
-    [size],
+    [size, setView],
   )
 
   // Measure the screen; fit the whole site on first load.
@@ -149,7 +163,7 @@ export function MapScreen() {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [setView])
 
   // Arriving with ?stage= (from "Way" or "Show on map"): fly there, and fit the route if there is one.
   useEffect(() => {
@@ -201,7 +215,7 @@ export function MapScreen() {
     const pts = [...pointers.current.values()]
     const mid = pts.length > 1 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : pts[0]
     const d0 = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
-    gesture.current = { start: view, d0, mid0: mid, p0: pts[0], moved: gesture.current?.moved ?? false }
+    gesture.current = { start: viewRef.current, d0, mid0: mid, p0: pts[0], moved: gesture.current?.moved ?? false }
   }
 
   function onPointerDown(e: React.PointerEvent) {
@@ -209,7 +223,18 @@ export function MapScreen() {
     pointers.current.set(e.pointerId, local(e))
     suppressClick.current = false
     setAnimate(false)
+    // Two fingers: hold both, so the pinch keeps going even when a finger slides over a pin.
+    if (pointers.current.size > 1) {
+      for (const id of pointers.current.keys()) {
+        try {
+          box.current?.setPointerCapture(id)
+        } catch {
+          /* pointer already gone */
+        }
+      }
+    }
     beginGesture()
+    if (pointers.current.size > 1) gesture.current!.moved = true // a pinch is never a tap
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -224,7 +249,7 @@ export function MapScreen() {
       const mx = (g.mid0.x - g.start.x) / g.start.k
       const my = (g.mid0.y - g.start.y) / g.start.k
       g.moved = true
-      setView(clampView({ k, x: mid.x - mx * k, y: mid.y - my * k }))
+      setViewSoon(clampView({ k, x: mid.x - mx * k, y: mid.y - my * k }))
     } else {
       const dx = pts[0].x - g.p0.x
       const dy = pts[0].y - g.p0.y
@@ -233,7 +258,7 @@ export function MapScreen() {
         g.moved = true
         box.current?.setPointerCapture(e.pointerId)
       }
-      setView(clampView({ ...g.start, x: g.start.x + dx, y: g.start.y + dy }))
+      setViewSoon(clampView({ ...g.start, x: g.start.x + dx, y: g.start.y + dy }))
     }
   }
 
@@ -259,7 +284,7 @@ export function MapScreen() {
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [minK, clampView])
+  }, [minK, clampView, setView])
 
   function zoomBy(f: number) {
     setAnimate(true)
@@ -429,7 +454,7 @@ const LABEL_LEFT = new Set(['maya'])
 function StagePin({ stage, pos, trans, opacity, active, live, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; live?: Live; onTap: () => void }) {
   return (
     <button
-      data-overlay
+      data-pin
       onClick={onTap}
       aria-label={live ? `${stage.name}: ${live.item.title} is on` : `${stage.name}: see what's on`}
       className={`pointer-events-auto absolute flex min-h-11 -translate-y-1/2 items-center gap-1.5 ${LABEL_LEFT.has(stage.id) ? '-translate-x-[calc(100%-22px)] flex-row-reverse' : '-translate-x-[22px]'}`}
@@ -465,7 +490,7 @@ function AmenityPin({ a, pos, trans, opacity, active, onTap }: { a: Amenity; pos
   if (a.kind === 'isle')
     return (
       <button
-        data-overlay
+        data-pin
         onClick={onTap}
         className="pointer-events-auto absolute min-h-11 -translate-x-1/2 -translate-y-1/2 px-2 font-serif text-[15px] italic text-text"
         style={{ ...pos, transition: trans, opacity, textShadow: '0 1px 6px #000' }}
@@ -476,7 +501,7 @@ function AmenityPin({ a, pos, trans, opacity, active, onTap }: { a: Amenity; pos
   const big = a.kind === 'gate' || a.kind === 'parking'
   return (
     <button
-      data-overlay
+      data-pin
       onClick={onTap}
       aria-label={a.label}
       className="pointer-events-auto absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
@@ -778,7 +803,7 @@ const TREES = (() => {
 
 const TREE_FILL = ['#1E2B17', '#25351C', '#2B3C20', '#213019']
 
-function SiteArt() {
+const SiteArt = memo(function SiteArt() {
   return (
     <g>
       {/* Site ground with a soft boundary. */}
@@ -826,7 +851,7 @@ function SiteArt() {
       ))}
     </g>
   )
-}
+})
 
 /* ---------- living map: live glow, trail, sound peek, clock, quick actions ---------- */
 function ProgressRing({ p, color }: { p: number; color: string }) {
