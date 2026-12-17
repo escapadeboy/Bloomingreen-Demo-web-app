@@ -75,7 +75,15 @@
     "apple": "https://music.apple.com/in/album/lhwar-jewra/1411152994",
     "appleArtist": "https://music.apple.com/in/artist/lo-renzo/1286841526"
   },
-  "d2-bush-aditya-prerna": null,
+  "d2-bush-aditya-prerna": {
+    "track": "Metal Mohana",
+    "artist": "Aditya & Prerna, Prerna V & Aditya Rajaram",
+    "genre": "Metal",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6f/ae/fa/6faefa4c-ff87-7cbd-1ace-2a116ba256d8/mzaf_2739646052655869661.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/60/2d/eb/602deb6c-70c4-de0a-b8bf-77337d1ee020/449865.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/metal-mohana/6775820972",
+    "appleArtist": "https://music.apple.com/in/artist/aditya-prerna/6775820973"
+  },
   "d2-bush-ashil": null,
   "d2-bush-dropamine": {
     "track": "Tharikida",

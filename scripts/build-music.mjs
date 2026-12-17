@@ -7,8 +7,7 @@ const cand = JSON.parse(readFileSync('scripts/music-candidates.json', 'utf8'))
 
 // Wrong-artist matches, dropped (card shows "No preview yet" + Apple Music search link)
 const REJECT = new Set([
-  'big7-shivhari', // Shiv-Hari, the Bollywood duo
-  'd2-bush-aditya-prerna', // a different Aditya and Prerna (metal)
+  'big7-shivhari', // Shiv-Hari, the Bollywood duo (the BiG act is @shivharishankar)
   'd1-bush-br-do', // an esports collab, not the Italian act
   'big7-sub-t', // Sub*T, a rock band
   'big7-xlr8r', // X.L.R.8.R, a metal band
