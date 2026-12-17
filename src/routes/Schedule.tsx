@@ -59,6 +59,12 @@ export function Schedule() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
 
   const dayItems = useMemo(() => items.filter((i) => i.slot === 'timed' && i.day === day), [items, day])
+  // Picks per day, so a day with picks is findable from the day bar.
+  const perDay = useMemo(() => {
+    const c: Record<number, number> = {}
+    for (const i of items) if (i.slot === 'timed' && i.day && plan.includes(i.id)) c[i.day] = (c[i.day] ?? 0) + 1
+    return c
+  }, [items, plan])
   const status = useMemo(() => planStatus(dayItems.filter((i) => plan.includes(i.id))), [dayItems, plan])
   const open = useOpenItem()
   const [shake, setShake] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
@@ -140,6 +146,7 @@ export function Schedule() {
           {DAYS.map((d) => (
             <SegButton key={d.day} active={d.day === day} onClick={() => set({ day: String(d.day) })} grow>
               {d.label}
+              {perDay[d.day] ? <span aria-label={`${perDay[d.day]} picked`} className={`ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[13px] font-bold leading-none ${d.day === day ? 'bg-ink/15 text-ink' : 'bg-gold/20 text-gold'}`}>{perDay[d.day]}</span> : null}
               {d.day === today && <span aria-label="today" className="ml-1 inline-block h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-terracotta" />}
             </SegButton>
           ))}
@@ -151,6 +158,7 @@ export function Schedule() {
         <NoticeBar className="mx-4 mb-2" />
         <NextUp day={day} />
         <InstallNudge className="mx-4 mb-2" />
+        <UnscheduledPicks />
         {plan.length === 0 && (
           <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
             <Vine className="mx-auto w-40" />
@@ -830,4 +838,49 @@ function lift(hex: string) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   const t = [0xef, 0xe6, 0xd2]
   return `rgb(${c.map((v, i) => Math.round(v * 0.7 + t[i] * 0.3)).join(',')})`
+}
+
+/**
+ * Saved items that have no slot in the timeline: announced for BiG 7.0 with the time still to come,
+ * or open all day. They are in your plan, so they show here instead of silently missing from the grid.
+ */
+function UnscheduledPicks() {
+  const { items, stages } = useProgramme()
+  const plan = usePlan()
+  const open = useOpenItem()
+  const [expanded, setExpanded] = useState(false)
+  const loose = items.filter((i) => plan.includes(i.id) && i.slot !== 'timed')
+  if (!loose.length) return null
+  const stageName = (id: string | null) => stages.find((x) => x.id === id)?.name
+  return (
+    <div className="mx-4 mb-2 rounded-2xl border border-gold/40 bg-surface">
+      <button
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-left"
+      >
+        <span className="text-[15px] text-text">
+          <span className="font-semibold">{loose.length} saved</span> without a set time
+        </span>
+        <span className="text-[14px] font-semibold text-gold">{expanded ? 'Hide' : 'Show'}</span>
+      </button>
+      {expanded && (
+        <ul className="border-t border-line px-2 pb-2">
+          {loose.map((i) => (
+            <li key={i.id} className="flex items-center gap-1">
+              <button data-card onClick={() => open(i.id, 'schedule')} className="min-h-11 min-w-0 flex-1 rounded-xl px-2 py-1 text-left">
+                <span className="block truncate text-[15px] font-semibold text-text">{i.title}</span>
+                <span className="block truncate text-[13px] text-text-soft">
+                  {i.edition === '7.0' ? 'Coming at BiG 7.0 · time TBA' : i.slot === 'all_day' ? `All day${stageName(i.stage_id) ? ` · ${stageName(i.stage_id)}` : ''}` : stageName(i.stage_id) ?? ''}
+                </span>
+              </button>
+              <button onClick={() => removePick(i.id, 'schedule')} aria-label={`Remove ${i.title} from my plan`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[18px] text-text-soft">
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
