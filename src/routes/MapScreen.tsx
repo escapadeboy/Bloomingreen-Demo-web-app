@@ -321,7 +321,7 @@ export function MapScreen() {
   return (
     <div
       ref={box}
-      className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] touch-none select-none overflow-hidden bg-[#12180F]"
+      className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] touch-none select-none overflow-hidden bg-[#141C10]"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -339,7 +339,7 @@ export function MapScreen() {
         width={MAP_W}
         height={MAP_H}
         viewBox={`0 0 ${MAP_W} ${MAP_H}`}
-        className="absolute left-0 top-0 origin-top-left"
+        className="absolute left-0 top-0 origin-top-left overflow-visible"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transition: trans }}
         aria-hidden
         onClick={() => panelOpen && select(null)}
@@ -803,9 +803,50 @@ const TREES = (() => {
 
 const TREE_FILL = ['#1E2B17', '#25351C', '#2B3C20', '#213019']
 
+/** Forest beyond the festival fence: two tree tiles of different sizes laid over each other, so
+ * the repeat is hard to spot. Drawn far past the edges so zooming out never shows bare ground. */
+const OUTER = (() => {
+  const tile = (seed: number, size: number, n: number) => {
+    const r = rng(seed)
+    return { size, trees: Array.from({ length: n }, () => ({ x: r() * size, y: r() * size, r: 13 + r() * 16, c: Math.floor(r() * 4) })) }
+  }
+  return [tile(11, 230, 15), tile(23, 370, 22)]
+})()
+const OUTER_FILL = ['#18230F', '#1C2814', '#213019', '#1A2513']
+const BEYOND = 2600 // map units drawn past each edge
+
+function OuterForest() {
+  return (
+    <g>
+      <defs>
+        {OUTER.map((t, i) => (
+          <pattern key={i} id={`outer-${i}`} width={t.size} height={t.size} patternUnits="userSpaceOnUse">
+            {t.trees.flatMap((tr, j) =>
+              // Repeat trees that cross the tile edge on the far side, so the tiles join without seams.
+              [0, -t.size, t.size].flatMap((dx) =>
+                [0, -t.size, t.size].map((dy) => (
+                  <g key={`${j}-${dx}-${dy}`}>
+                    <circle cx={tr.x + dx} cy={tr.y + dy} r={tr.r} fill={OUTER_FILL[tr.c]} />
+                    <circle cx={tr.x + dx - tr.r * 0.3} cy={tr.y + dy - tr.r * 0.3} r={tr.r * 0.45} fill="#2C3D22" opacity="0.5" />
+                  </g>
+                )),
+              ),
+            )}
+          </pattern>
+        ))}
+      </defs>
+      <rect x={-BEYOND} y={-BEYOND} width={MAP_W + 2 * BEYOND} height={MAP_H + 2 * BEYOND} fill="#141C10" />
+      {OUTER.map((_, i) => (
+        <rect key={i} x={-BEYOND} y={-BEYOND} width={MAP_W + 2 * BEYOND} height={MAP_H + 2 * BEYOND} fill={`url(#outer-${i})`} />
+      ))}
+    </g>
+  )
+}
+
 const SiteArt = memo(function SiteArt() {
   return (
     <g>
+      <OuterForest />
       {/* Site ground with a soft boundary. */}
       <path
         d="M70 120 C220 30 640 20 900 110 C980 300 990 700 950 1000 C930 1200 860 1370 600 1385 C380 1395 130 1390 60 1280 C20 1000 30 400 70 120 Z"
