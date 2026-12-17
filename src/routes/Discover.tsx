@@ -8,7 +8,7 @@ import { Vine } from '../components/Vine'
 import { ChevronDownIcon, LeafIcon } from '../components/icons'
 import { CAT_COLOR, CardBody, MUSIC } from '../components/ActCard'
 import { PlanActions } from '../components/PlanActions'
-import { isSaved, removePick, savePick, usePlan } from '../lib/plan'
+import { isSaved, removePick, savePick, usePlan, planLink } from '../lib/plan'
 import { isListening, playPreview, stopPreview, useStopPreviewOnLeave } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
@@ -432,7 +432,7 @@ function ActionBar({ item, color, onToggle }: { item: ProgrammeItem; color: stri
         onAdd={onToggle}
         onRemove={onToggle}
         afterLabel="View in plan"
-        onAfter={() => navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)}
+        onAfter={() => navigate(planLink(item))}
         color={color}
       />
     </div>

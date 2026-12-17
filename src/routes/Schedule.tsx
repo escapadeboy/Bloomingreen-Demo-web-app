@@ -1,5 +1,5 @@
 import { InstallNudge } from '../components/InstallNudge'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
@@ -39,6 +39,8 @@ const DAYS = [
   { day: 3, label: 'Sun 7' },
 ] as const
 const scrollMemory: Record<string, { top: number; left: number }> = {}
+const VIEW_KEY = 'bloom.schedule.view'
+const TOGGLE_TIP_KEY = 'bloom.tip.planToggle'
 
 export function Schedule() {
   const [params, setParams] = useSearchParams()
@@ -48,7 +50,45 @@ export function Schedule() {
   const day = (Number(params.get('day')) || today || 1) as 1 | 2 | 3
   const [layout, setLayout] = useState<'timeline' | 'list'>('timeline')
   const filter: Category | null = null
-  const [mine, setMine] = useState(false)
+  // My plan or Full schedule: a link can ask for one; otherwise the last choice this visit,
+  // else My plan when there are picks.
+  const [mine, setMineState] = useState(() => {
+    const v = params.get('view') ?? sessionStorage.getItem(VIEW_KEY)
+    return v ? v === 'mine' : plan.length > 0
+  })
+  const setMine = (on: boolean) => {
+    sessionStorage.setItem(VIEW_KEY, on ? 'mine' : 'all')
+    setMineState(on)
+    setTip(false)
+  }
+  const wanted = params.get('view')
+  const [lastWanted, setLastWanted] = useState(wanted)
+  if (wanted !== lastWanted) {
+    setLastWanted(wanted)
+    if (wanted) setMineState(wanted === 'mine')
+  }
+  // The card "View in plan" pointed at: scrolled to and lit up once.
+  const focus = params.get('focus')
+  const [glow, setGlow] = useState<{ id: string; n: number } | null>(null)
+  const onFocused = (id: string) => {
+    setGlow((g) => ({ id, n: (g?.n ?? 0) + 1 }))
+    set({ focus: null })
+  }
+  // First time in My plan with picks: a small tip points at the switch.
+  const [tip, setTip] = useState(false)
+  useEffect(() => {
+    if (!mine || !plan.length || localStorage.getItem(TOGGLE_TIP_KEY)) return
+    const show = setTimeout(() => {
+      localStorage.setItem(TOGGLE_TIP_KEY, '1')
+      setTip(true)
+    }, 900)
+    const hide = setTimeout(() => setTip(false), 7500)
+    return () => {
+      clearTimeout(show)
+      clearTimeout(hide)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine])
   // Which way the day changed, so the new day slides in from that side.
   const [shownDay, setShownDay] = useState(day)
   const [dayDir, setDayDir] = useState(0)
@@ -149,16 +189,24 @@ export function Schedule() {
 
       {/* Pinned once you scroll: My plan and the list toggle */}
       <div className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-bg px-4 py-2" style={{ ...pin, height: BAR_H }}>
-        <button
-          aria-pressed={mine}
-          onClick={() => setMine(!mine)}
-          className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition-colors ${
-            mine ? 'bg-gold text-ink' : 'border border-gold/60 bg-surface text-gold'
-          }`}
-        >
-          <LeafIcon className="h-4 w-4" />
-          My plan
-        </button>
+        <div className="relative">
+          <PlanSwitch mine={mine} count={plan.length} onChange={setMine} />
+          <AnimatePresence>
+            {tip && (
+              <motion.button
+                onClick={() => setTip(false)}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
+                className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl bg-text px-4 py-3 text-left text-[14px] leading-snug text-ink shadow-[0_12px_30px_-8px_rgba(0,0,0,0.8)]"
+              >
+                <span aria-hidden className="absolute -top-1.5 right-10 h-3 w-3 rotate-45 bg-text" />
+                <span className="font-semibold">This is your plan.</span> Tap <span className="font-semibold">Full schedule</span> to see everything that’s on.
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
         <button
           onClick={() => setLayout(layout === 'timeline' ? 'list' : 'timeline')}
           aria-label={layout === 'timeline' ? 'Show as list' : 'Show as timeline'}
@@ -209,12 +257,44 @@ export function Schedule() {
         transition={{ duration: 0.24, ease: 'easeOut' }}
       >
         {layout === 'timeline' ? (
-          <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} mine={mine} scroller={scroller} width={width} onToggle={togglePick} shake={shake} />
+          <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} mine={mine} scroller={scroller} width={width} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         ) : (
-          <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} />
+          <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         )}
       </motion.div>
       <div aria-hidden className="h-20" />
+    </div>
+  )
+}
+
+/** My plan | Full schedule. The gold side slides to the one you're on. */
+function PlanSwitch({ mine, count, onChange }: { mine: boolean; count: number; onChange: (mine: boolean) => void }) {
+  const opts = [
+    { on: true, label: count ? `My plan · ${count}` : 'My plan' },
+    { on: false, label: 'Full schedule' },
+  ]
+  return (
+    <div role="radiogroup" aria-label="Show" className="flex rounded-full border border-gold/50 bg-surface p-0.5">
+      {opts.map((o) => {
+        const active = o.on === mine
+        return (
+          <button
+            key={o.label}
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(o.on)}
+            className={`relative flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors duration-300 ${active ? 'text-ink' : 'text-gold'}`}
+          >
+            {active && (
+              <motion.span layoutId="plan-switch" className="absolute inset-0 rounded-full bg-gold" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
+            )}
+            <span className="relative flex items-center gap-1.5">
+              {o.on && <LeafIcon className="h-4 w-4" />}
+              {o.label}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -244,7 +324,13 @@ function Timeline({
   width,
   onToggle,
   shake,
+  focus,
+  onFocused,
+  glow,
 }: {
+  focus: string | null
+  onFocused: (id: string) => void
+  glow: { id: string; n: number } | null
   day: 1 | 2 | 3
   items: ProgrammeItem[]
   stages: Stage[]
@@ -288,12 +374,24 @@ function Timeline({
     const at = Number(params.get('at'))
     const key = `timeline-${day}`
     const gridTop = (grid.current?.offsetTop ?? 0) - BAR_H
-    if (at) el.scrollTo({ top: gridTop + (at - range.from) * PX, behavior: 'instant' })
+    const target = focus ? items.find((i) => i.id === focus) : undefined
+    if (target && colIndex[target.stage_id!] !== undefined) {
+      // Put the card in the middle of the screen: its time down, its stage across.
+      const cardTop = gridTop + HEADER_H + PAD + (startMin(target) - range.from) * PX
+      const cardH = (endMin(target) - startMin(target)) * PX
+      const cardLeft = GUTTER + colIndex[target.stage_id!] * colW
+      el.scrollTo({
+        top: Math.max(0, cardTop - (el.clientHeight - cardH) / 2 + BAR_H / 2),
+        left: Math.max(0, cardLeft - (el.clientWidth - colW) / 2),
+        behavior: 'instant',
+      })
+      onFocused(target.id)
+    } else if (at) el.scrollTo({ top: gridTop + (at - range.from) * PX, behavior: 'instant' })
     else if (scrollMemory[key]) el.scrollTo({ top: scrollMemory[key].top, left: scrollMemory[key].left, behavior: 'instant' })
     else if (nowMin !== null) el.scrollTo({ top: gridTop + Math.max(0, (nowMin - range.from - 30) * PX), behavior: 'instant' })
     else el.scrollTo({ top: 0, behavior: 'instant' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, params.get('at'), isFinite(range.from)])
+  }, [day, params.get('at'), focus, isFinite(range.from)])
 
   return (
       <div ref={grid} data-grid className="relative" style={{ width: GUTTER + colW * nCols, height: HEADER_H + PAD + height + 110 }}>
@@ -396,6 +494,7 @@ function Timeline({
                   onToggle={() => onToggle(i)}
                   shakeKey={shake.ids.includes(i.id) ? shake.n : 0}
                   hidden={mine && !plan.includes(i.id)}
+                  glowKey={glow?.id === i.id ? glow.n : 0}
                 />
               )
             }),
@@ -432,7 +531,9 @@ function TimelineCard({
   onToggle,
   shakeKey,
   hidden = false,
+  glowKey = 0,
 }: {
+  glowKey?: number
   color: string
   item: ProgrammeItem
   saved: boolean
@@ -480,6 +581,7 @@ function TimelineCard({
         aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}. Open details`}
         className="absolute inset-0"
       />
+      {glowKey > 0 && <span key={glowKey} aria-hidden className="focus-glow pointer-events-none absolute inset-0 z-10 rounded-[12px]" />}
       <span className={`pointer-events-none relative block px-2 ${tiny ? 'py-0.5' : 'pt-1'}`}>
         <span
           className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd && !addLow ? 'pr-[30px]' : !withAdd && saved ? 'pr-5' : ''}`}
@@ -590,7 +692,13 @@ function ListView({
   scroller,
   onToggle,
   shake,
+  focus,
+  onFocused,
+  glow,
 }: {
+  focus: string | null
+  onFocused: (id: string) => void
+  glow: { id: string; n: number } | null
   day: number
   items: ProgrammeItem[]
   stageById: Record<string, Stage>
@@ -603,9 +711,13 @@ function ListView({
 }) {
   useEffect(() => {
     const el = scroller.current
-    el?.scrollTo({ top: scrollMemory[`list-${day}`]?.top ?? 0, behavior: 'instant' })
+    const row = focus ? el?.querySelector<HTMLElement>(`[data-id="${CSS.escape(focus)}"]`) : null
+    if (el && row) {
+      el.scrollTo({ top: Math.max(0, row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - (el.clientHeight - row.offsetHeight) / 2), behavior: 'instant' })
+      onFocused(focus!)
+    } else el?.scrollTo({ top: scrollMemory[`list-${day}`]?.top ?? 0, behavior: 'instant' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day])
+  }, [day, focus])
   const open = useOpenItem()
   const shown = (filter ? items.filter((i) => i.category === filter) : items)
     .filter((i) => !mine || plan.includes(i.id))
@@ -639,6 +751,7 @@ function ListView({
               return (
                 <li
                   data-card
+                  data-id={i.id}
                   key={`${i.id}-${shakeKey}`}
                   className={`relative flex items-center overflow-hidden rounded-2xl ${shakeKey ? 'shake' : ''}`}
                   style={{
@@ -648,6 +761,7 @@ function ListView({
                   }}
                 >
                   <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: color }} />
+                  {glow?.id === i.id && <span key={glow.n} aria-hidden className="focus-glow pointer-events-none absolute inset-0 z-10 rounded-2xl" />}
                   <button onClick={() => open(i.id, 'schedule')} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left">
                     <span className="w-[3.9rem] shrink-0 font-serif text-[20px] leading-none text-text">
                       {i.approx_time ? '~' : ''}

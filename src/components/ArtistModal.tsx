@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue, type PanInfo } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { logEvent } from '../lib/events'
-import { isKeptBoth, isSaved, keepBoth, removePick, savePick, swapPick, usePlan } from '../lib/plan'
+import { isKeptBoth, isSaved, keepBoth, removePick, savePick, swapPick, usePlan, planLink } from '../lib/plan'
 import { minLabel, overlaps, routeFrom, startMin } from '../lib/schedule'
 import { timeIST } from '../lib/format'
 import { stopPreview } from '../lib/usePreview'
@@ -182,7 +182,7 @@ export function ArtistModal() {
             onAdd={toggle}
             onRemove={() => removePick(item.id, 'modal')}
             afterLabel={from === 'schedule' ? 'Back to schedule' : 'View in plan'}
-            onAfter={() => (from === 'schedule' ? close() : (close(), navigate(`/schedule${item.day ? `?day=${item.day}` : ''}`)))}
+            onAfter={() => (from === 'schedule' ? close() : (close(), navigate(planLink(item))))}
             color={stage?.color}
           />
           {tip && from !== 'schedule' && (

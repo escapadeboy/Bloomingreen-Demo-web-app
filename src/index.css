@@ -77,6 +77,17 @@
   }
 }
 
+/* "View in plan": the card you just added lights up twice, so the eye finds it. */
+.focus-glow {
+  box-shadow: inset 0 0 0 3px #f4dc8a, inset 0 0 24px 2px rgba(244, 220, 138, 0.45);
+  opacity: 0;
+  animation: focus-glow 1.2s cubic-bezier(0.45, 0, 0.55, 1) 2;
+}
+@keyframes focus-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
 @keyframes splash-out {
   0%, 70% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }

@@ -35,6 +35,10 @@ export function subscribe(l: () => void) {
 
 export const getPlan = () => current
 
+/** Where "View in plan" goes: My plan, on the item's day, scrolled to the item and lit up. */
+export const planLink = (item: { id: string; day: number | null; slot: string }) =>
+  item.slot === 'timed' && item.day ? `/schedule?day=${item.day}&view=mine&focus=${encodeURIComponent(item.id)}` : '/schedule?view=mine'
+
 export function usePlan() {
   return useSyncExternalStore(subscribe, getPlan)
 }
