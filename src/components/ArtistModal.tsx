@@ -15,6 +15,7 @@ import { BLURBS } from '../data/blurbs'
 import { TALKS } from '../data/details'
 import { whenWhere } from '../lib/format'
 import { togglePreview, usePreviewState } from '../lib/usePreview'
+import { INSTAGRAM } from '../data/instagram'
 import { ExternalIcon, MapIcon, PauseIcon, PlayIcon } from './icons'
 
 const FIRST_SAVE_KEY = 'bloom.firstSaveTip'
@@ -256,13 +257,24 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
       {line && <p className="mt-4 text-[15px] leading-snug text-text-soft">{line}</p>}
       <SessionFacts item={item} align="left" />
       {item.category === 'music' && (
-        <p className="mt-1 flex gap-5 text-[14px] font-semibold">
+        <p className="mt-1 flex flex-wrap gap-x-5 text-[14px] font-semibold">
           <a href={music?.appleArtist ?? `https://music.apple.com/in/search?term=${encodeURIComponent(item.title)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-text">
             Apple Music <ExternalIcon className="h-3.5 w-3.5" />
           </a>
           <a href={`https://open.spotify.com/search/${encodeURIComponent(music?.artist ?? item.title)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-text">
             Spotify <ExternalIcon className="h-3.5 w-3.5" />
           </a>
+          {INSTAGRAM[item.title] && (
+            <a
+              href={`https://www.instagram.com/${INSTAGRAM[item.title]}/`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Instagram: @${INSTAGRAM[item.title]}`}
+              className="inline-flex min-h-11 items-center gap-1 text-text"
+            >
+              Instagram <ExternalIcon className="h-3.5 w-3.5" />
+            </a>
+          )}
         </p>
       )}
     </div>
