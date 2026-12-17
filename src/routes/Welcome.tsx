@@ -1,20 +1,22 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Logo } from '../components/Logo'
 import { Fireflies, usePeriod } from '../components/Forest'
 import { isNight } from '../components/Night'
 import { getNow } from '../lib/now'
 import { usePlan } from '../lib/plan'
+import { safeNext } from '../lib/welcomeGate'
 
 export const WELCOME_SEEN_KEY = 'bloom.welcomeSeen'
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * The first screen, once. The logo blooms, then the four things the app does appear one by one,
- * and one button leads into Discover. A tap anywhere shows it all at once; with reduced motion,
- * or on a return visit, it simply shows. People who have been in before go straight to the app.
+ * The first screen. The logo blooms, then the four things the app does appear one by one,
+ * and one button leads into Discover. A tap anywhere shows it all at once; with reduced motion
+ * it simply shows. It plays again after a refresh or 30+ minutes away (lib/welcomeGate), then
+ * the button returns people to where they were.
  */
 export function Welcome() {
   const navigate = useNavigate()
@@ -22,11 +24,14 @@ export function Welcome() {
   const hasPlan = plan.length > 0
   const night = isNight()
   const period = usePeriod()
-  const [skipped, setSkipped] = useState(() => still() || !!localStorage.getItem(WELCOME_SEEN_KEY))
+  // ?next= means a refresh or a long time away sent them here: play it again, then go back.
+  const [params] = useSearchParams()
+  const next = safeNext(params.get('next'))
+  const [skipped, setSkipped] = useState(() => still() || (!next && !!localStorage.getItem(WELCOME_SEEN_KEY)))
 
   function enter() {
     localStorage.setItem(WELCOME_SEEN_KEY, '1')
-    navigate(hasPlan ? '/schedule' : '/discover')
+    navigate(next ?? (hasPlan ? '/schedule' : '/discover'), { replace: !!next })
   }
 
   // Each step waits for the one before. Skipped: no waiting, nothing moves.

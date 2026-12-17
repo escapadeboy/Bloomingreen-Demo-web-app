@@ -17,6 +17,10 @@ import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
 import { Schedule } from './routes/Schedule'
 import { WELCOME_SEEN_KEY, Welcome } from './routes/Welcome'
+import { gateWelcomeOnBoot, watchReturns } from './lib/welcomeGate'
+
+// Refreshing, or coming back after 30+ minutes, plays the welcome again (see welcomeGate).
+const welcomeOnBoot = import.meta.env.MODE !== 'organiser' && gateWelcomeOnBoot()
 
 function Home() {
   // `npm run dev:organiser` serves the dashboard on its own address (localhost:5181).
@@ -110,6 +114,7 @@ inject({
   },
 })
 void syncAllPicks()
+if (import.meta.env.MODE !== 'organiser') watchReturns((to) => void router.navigate(to))
 window.addEventListener('online', () => void syncAllPicks())
 
 createRoot(document.getElementById('root')!).render(
@@ -118,7 +123,8 @@ createRoot(document.getElementById('root')!).render(
     <MotionConfig reducedMotion="user">
       <ProgrammeProvider>
         <RouterProvider router={router} />
-        <Splash />
+        {/* The welcome has its own logo bloom, so the splash would show the logo twice. */}
+        {!welcomeOnBoot && !(location.pathname === '/welcome' || (location.pathname === '/' && !localStorage.getItem(WELCOME_SEEN_KEY))) && <Splash />}
       </ProgrammeProvider>
     </MotionConfig>
   </StrictMode>,
