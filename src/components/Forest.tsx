@@ -1,3 +1,4 @@
+import { lowEnd, useBatteryLow } from '../lib/power'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { getNow } from '../lib/now'
@@ -91,7 +92,9 @@ export function Fireflies({ period, className = 'absolute inset-0' }: { period: 
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
-  const count = FIREFLY_COUNT[period][wide ? 1 : 0]
+  const batteryLow = useBatteryLow()
+  const full = FIREFLY_COUNT[period][wide ? 1 : 0]
+  const count = batteryLow ? 0 : lowEnd ? Math.ceil(full / 2) : full
   const bright = period === 'night' || period === 'dusk'
 
   useEffect(() => {
@@ -125,8 +128,16 @@ export function Fireflies({ period, className = 'absolute inset-0' }: { period: 
       leg()
       anims[anims.length - 1].currentTime = Math.random() * 30_000
     })
+    // Nobody is looking while the tab is hidden: pause the paths, resume where they were.
+    const onVisibility = () =>
+      anims.forEach((a) => {
+        if (document.hidden && a.playState === 'running') a.pause()
+        else if (!document.hidden && a.playState === 'paused') a.play()
+      })
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       alive = false
+      document.removeEventListener('visibilitychange', onVisibility)
       anims.forEach((a) => a.cancel())
     }
   }, [count])

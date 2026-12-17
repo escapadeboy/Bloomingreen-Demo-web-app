@@ -69,8 +69,11 @@ export function Roadmap() {
               <h2 className="font-serif text-[24px] leading-tight text-text">{stage.when}</h2>
               <ul className="mt-3 space-y-2 pb-8">
                 {stage.steps.map((s) => (
-                  <li key={s.title} className="rounded-2xl border border-line bg-surface p-4" style={{ borderLeft: `3px solid ${stage.color}` }}>
-                    <h3 className="text-[16px] font-semibold text-text">{s.title}</h3>
+                  <li key={s.title} className="rounded-2xl border border-line bg-surface p-4">
+                    <h3 className="flex items-center gap-2 text-[16px] font-semibold text-text">
+                      <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: stage.color }} />
+                      {s.title}
+                    </h3>
                     <p className="mt-0.5 text-[15px] text-text-soft">{s.body}</p>
                   </li>
                 ))}

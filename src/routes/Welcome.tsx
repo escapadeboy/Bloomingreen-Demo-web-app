@@ -111,7 +111,7 @@ export function Welcome() {
             onClick={() => navigate('/discover')}
             className="mt-1 flex min-h-11 w-full items-center justify-center text-[15px] font-semibold text-text-soft"
           >
-            {plan.length} {plan.length === 1 ? 'pick' : 'picks'} saved · discover more
+            {plan.length} {plan.length === 1 ? 'pick' : 'picks'} in your plan · discover more
           </button>
         ) : (
           <p className="mt-3 text-center text-[13px] text-text-muted">A demo on the BiG 6.0 schedule, not the official app.</p>

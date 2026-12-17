@@ -186,7 +186,7 @@ export function ArtistModal() {
           />
           {tip && from !== 'schedule' && (
             <button onClick={() => navigate('/schedule')} className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4">
-              Saved. See it on the schedule
+              Added. See it on the schedule
             </button>
           )}
           {stage && (

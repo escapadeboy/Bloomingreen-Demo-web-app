@@ -83,6 +83,8 @@ export function Discover() {
   const [enter, setEnter] = useState<{ axis: 'x' | 'y'; dir: 1 | -1 }>({ axis: 'y', dir: 1 })
   const chipRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({})
   const [milestone, setMilestone] = useState(false)
+  // During the first-card nudge the next chip glows once, so sideways reads as categories.
+  const [chipHint, setChipHint] = useState(false)
   const [hinted, setHinted] = useState(() => !!sessionStorage.getItem(HINT_KEY))
   // Endless: positions wrap round, so there is always a next card.
   const index = deck.length ? (((positions[filter] ?? 0) % deck.length) + deck.length) % deck.length : 0
@@ -192,10 +194,10 @@ export function Discover() {
           <Link
             to="/schedule"
             className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-semibold text-gold"
-            aria-label={`${plan.length} saved. See my plan`}
+            aria-label={`${plan.length} ${plan.length === 1 ? 'pick' : 'picks'}. See my plan`}
           >
             <LeafIcon className="h-4 w-4" />
-            {plan.length} saved
+            {plan.length} {plan.length === 1 ? 'pick' : 'picks'}
           </Link>
         </div>
         <div role="tablist" aria-label="What to discover" className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -212,8 +214,12 @@ export function Discover() {
                 setEnter({ axis: 'x', dir: step })
                 setFilter(f.id)
               }}
-              className={`min-h-11 shrink-0 rounded-full px-3 text-[14px] font-medium ${
-                filter === f.id ? 'bg-text text-ink' : 'border border-text/25 bg-bg/40 text-text'
+              className={`min-h-11 shrink-0 rounded-full px-3 text-[14px] font-medium transition-[border-color,box-shadow] duration-500 ${
+                filter === f.id
+                  ? 'bg-text text-ink'
+                  : chipHint && f.id === FILTERS[(FILTERS.findIndex((x) => x.id === filter) + 1) % FILTERS.length].id
+                    ? 'border border-gold bg-bg/40 text-text shadow-[0_0_0_3px_rgba(212,176,106,0.25)]'
+                    : 'border border-text/25 bg-bg/40 text-text'
               }`}
             >
               {f.label}
@@ -235,20 +241,24 @@ export function Discover() {
                 onSwipe={go}
                 onCategory={switchCategory}
                 hint={!hinted}
+                onSideways={setChipHint}
                 onHinted={() => {
                   sessionStorage.setItem(HINT_KEY, '1')
                   setHinted(true)
                 }}
               />
-              <EdgeHints filter={filter} onCategory={switchCategory} />
             </div>
+            {/* A sliver of the next card peeks up from below: swipe up for it. */}
+            {deck.length > 1 && (
+              <div aria-hidden className="mx-auto h-2.5 w-[78%] rounded-t-2xl border border-b-0 border-line bg-surface/70" />
+            )}
             {/* A small chevron that drifts down and back: more cards below. */}
             <div aria-hidden className="flex justify-center text-text-muted">
               <ChevronDownIcon className="h-5 w-5 opacity-70 motion-safe:animate-[nudge_2.4s_ease-in-out_infinite]" />
             </div>
             {index === 0 && (
               <p className="text-center text-[13px] text-text-muted">
-                Swipe up for more · sideways for other categories
+                Swipe up for the next one
               </p>
             )}
             <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onToggle={toggleSave} />
@@ -311,6 +321,7 @@ function SwipeCard({
   onCategory,
   hint = false,
   onHinted,
+  onSideways,
 }: {
   item: ProgrammeItem
   stage?: Stage
@@ -319,6 +330,7 @@ function SwipeCard({
   onCategory: (step: 1 | -1) => boolean
   hint?: boolean
   onHinted?: () => void
+  onSideways?: (on: boolean) => void
 }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -342,11 +354,14 @@ function SwipeCard({
     const t = setTimeout(async () => {
       await nudge(y, -34)
       await new Promise((r) => setTimeout(r, 350))
+      onSideways?.(true)
       await nudge(x, -40)
+      onSideways?.(false)
       if (alive) onHinted?.()
     }, 1100)
     return () => {
       alive = false
+      onSideways?.(false)
       clearTimeout(t)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -402,31 +417,6 @@ function SwipeCard({
     >
       <CardBody item={item} stage={stage} />
     </motion.div>
-  )
-}
-
-/**
- * Quiet chevrons in the side margins: a hint that sideways leads to another category.
- * The chips at the top name the categories; these are also buttons for people who'd rather tap.
- */
-function EdgeHints({ filter, onCategory }: { filter: Category; onCategory: (step: 1 | -1) => boolean }) {
-  const i = FILTERS.findIndex((f) => f.id === filter)
-  const prev = FILTERS[(i - 1 + FILTERS.length) % FILTERS.length]
-  const next = FILTERS[(i + 1) % FILTERS.length]
-  const side = 'pointer-events-auto absolute top-1/2 flex h-16 w-11 -translate-y-1/2 items-center justify-center text-text-muted/80'
-  return (
-    <div className="pointer-events-none absolute inset-0 z-[5]">
-      {prev && (
-        <button onClick={() => onCategory(-1)} aria-label={`Previous: ${prev.label}`} className={`${side} -left-2.5`}>
-          <ChevronDownIcon className="h-5 w-5 rotate-90" />
-        </button>
-      )}
-      {next && (
-        <button onClick={() => onCategory(1)} aria-label={`Next: ${next.label}`} className={`${side} -right-2.5`}>
-          <ChevronDownIcon className="h-5 w-5 -rotate-90" />
-        </button>
-      )}
-    </div>
   )
 }
 

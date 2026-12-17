@@ -100,16 +100,44 @@ export function Schedule() {
     return () => ro.disconnect()
   }, [])
 
+  // More stages to the right? (timeline only)
+  const [more, setMore] = useState(false)
+  const checkMore = () => {
+    const el = scroller.current
+    setMore(!!el && layout === 'timeline' && el.scrollWidth - el.clientWidth - el.scrollLeft > 8)
+  }
+  useEffect(() => {
+    const el = scroller.current
+    const grid = el?.querySelector('[data-grid]')
+    if (!el || !grid) return
+    const ro = new ResizeObserver(() => {
+      setMore(layout === 'timeline' && el.scrollWidth - el.clientWidth - el.scrollLeft > 8)
+    })
+    ro.observe(grid)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [layout, day, width])
+
   // Rows that scroll away use the visible width and stay put while the grid scrolls sideways.
   const pin = { width, left: 0 } as const
 
   return (
     <div
       ref={scroller}
-      onScroll={(e) => (scrollMemory[`${layout}-${day}`] = { top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
+      onScroll={(e) => {
+        scrollMemory[`${layout}-${day}`] = { top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft }
+        checkMore()
+      }}
       className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--offline-h,0px))] overflow-auto overscroll-contain [scrollbar-width:none]"
     >
       <h1 className="sr-only">Schedule</h1>
+      {/* A soft edge on the right while more stages wait off-screen: the grid scrolls sideways. */}
+      <div aria-hidden className="pointer-events-none sticky top-0 z-[25] h-0" style={pin}>
+        <div
+          className="absolute right-0 top-0 w-10 bg-gradient-to-l from-bg to-transparent transition-opacity duration-500"
+          style={{ height: 'calc(100dvh - 3.5rem - env(safe-area-inset-bottom))', opacity: more ? 0.9 : 0 }}
+        />
+      </div>
       {/* Scrolls away: logo and All / My plan */}
       <div className="sticky z-30 flex min-h-11 items-center justify-between gap-2 bg-bg px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]" style={pin}>
         <Logo size="sm" />
@@ -268,7 +296,7 @@ function Timeline({
   }, [day, params.get('at'), isFinite(range.from)])
 
   return (
-      <div ref={grid} className="relative" style={{ width: GUTTER + colW * nCols, height: HEADER_H + PAD + height + 24 }}>
+      <div ref={grid} data-grid className="relative" style={{ width: GUTTER + colW * nCols, height: HEADER_H + PAD + height + 110 }}>
         {/* Stage names: pinned under the day bar while scrolling down */}
         <div className="sticky z-20 flex items-center bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: BAR_H }}>
           <div className="sticky left-0 z-10 h-full shrink-0 bg-bg" style={{ width: GUTTER }} />
@@ -589,7 +617,7 @@ function ListView({
     groups.set(h, [...(groups.get(h) ?? []), i])
   })
   return (
-    <div key={day} className="pb-6">
+    <div key={day} className="pb-28">
       {[...groups.entries()].map(([h, list]) => (
         <section key={h}>
           <h2 style={{ top: BAR_H }} className="sticky z-10 flex items-center gap-2 bg-bg/95 px-4 py-1.5 backdrop-blur-sm">
@@ -860,7 +888,7 @@ function UnscheduledPicks() {
         className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-left"
       >
         <span className="text-[15px] text-text">
-          <span className="font-semibold">{loose.length} saved</span> without a set time
+          <span className="font-semibold">{loose.length} {loose.length === 1 ? 'pick' : 'picks'}</span> without a set time
         </span>
         <span className="text-[14px] font-semibold text-gold">{expanded ? 'Hide' : 'Show'}</span>
       </button>

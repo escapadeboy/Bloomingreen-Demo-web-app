@@ -69,7 +69,8 @@ export function SharedPlan() {
               <h2 className="font-sans text-[13px] font-semibold uppercase tracking-wider text-text-muted">{DAY_LABEL[day]}</h2>
               <ul className="mt-2 space-y-1.5">
                 {list.map((i) => (
-                  <li key={i.id} className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2.5" style={{ borderLeft: `4px solid ${CAT_COLOR[i.category]}` }}>
+                  <li key={i.id} className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2.5">
+                    <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CAT_COLOR[i.category] }} />
                     <span className="w-16 shrink-0 text-[13px] text-text-soft">{timeIST(i.starts_at!)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-semibold">{i.title}</span>
