@@ -245,10 +245,12 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
             <StageMark id={stage?.id} color={color} className="h-4 w-4" />
             {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
           </p>
-          <h2 className="mt-1 text-[26px] leading-[1.1] text-text">{item.title}</h2>
-          <p className="mt-1 text-[15px] text-text-soft">
-            {whenWhere(item, undefined, true)}
-            {item.slot === 'timed' && <span className="text-text-muted"> · sample time</span>}
+          <h2 className="mt-2 text-[26px] leading-[1.15] text-text">{item.title}</h2>
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[15px] leading-snug text-text-soft">
+            <span>{whenWhere(item, undefined, true)}</span>
+            {item.slot === 'timed' && (
+              <span className="whitespace-nowrap rounded-full border border-line px-2 py-px text-[13px] text-text-muted">Sample time</span>
+            )}
           </p>
           {item.previous_starts_at && item.previous_starts_at !== item.starts_at && (
             <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-terracotta-fill px-2.5 py-0.5 text-[13px] font-semibold text-paper">
