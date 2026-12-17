@@ -30,12 +30,12 @@ export function TabBar() {
   const go = useNextWalk()
   const [tip, setTip] = useState(false)
 
-  // A save anywhere but Schedule: a leaf drifts down to the Schedule tab, which gives a little hop.
+  // A save anywhere (Schedule included): a leaf drifts down to the Schedule tab, which gives a little hop.
   // The very first time, a small tip says that's where picks live.
   useEffect(() => {
     const onSaved = (e: Event) => {
-      if (loc.pathname.startsWith('/schedule')) return
-      if (!localStorage.getItem(TIP_KEY)) {
+      const onSchedule = loc.pathname.startsWith('/schedule')
+      if (!onSchedule && !localStorage.getItem(TIP_KEY)) {
         localStorage.setItem(TIP_KEY, '1')
         setTimeout(() => setTip(true), 1500)
       }
