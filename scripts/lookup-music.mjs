@@ -4,7 +4,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const rows = readFileSync('supabase/programme.csv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(','))
-const music = rows.filter((r) => r[6] === 'music').map((r) => ({ id: r[0], title: r[5] }))
+const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+const lineup7 = JSON.parse(readFileSync('scripts/lineup-7.json', 'utf8'))
+const music = [
+  ...rows.filter((r) => r[6] === 'music').map((r) => ({ id: r[0], title: r[5] })),
+  ...lineup7.tba.map((t) => ({ id: `big7-${slug(t)}`, title: t })),
+]
 
 const searchName = (t) =>
   t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/ Sound Journey$/, '').replace(/ Downtempo$/, '').replace(/^Amrit x Uddhav.*/, 'Uddhav').trim()
@@ -16,8 +21,15 @@ for (const m of music) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&attribute=artistTerm&limit=25&country=IN`
   let results = []
   try {
-    const res = await fetch(url)
-    results = (await res.json()).results ?? []
+    for (let tries = 0; tries < 4; tries++) {
+      const res = await fetch(url)
+      const text = await res.text()
+      if (text.startsWith('{')) {
+        results = JSON.parse(text).results ?? []
+        break
+      }
+      await new Promise((r) => setTimeout(r, 4000 * (tries + 1))) // rate limited: wait and retry
+    }
   } catch (e) {
     console.log('ERR', term, e.message)
   }
@@ -39,6 +51,6 @@ for (const m of music) {
     others: [...new Set(results.slice(0, 6).map((r) => `${r.artistName} / ${r.primaryGenreName}`))],
   }
   console.log(`${m.id.padEnd(24)} ${term.padEnd(20)} -> ${pick ? `${pick.artistName} · ${pick.trackName} · ${pick.primaryGenreName}` : 'NONE  ' + out[m.id].others.slice(0, 3).join(' | ')}`)
-  await new Promise((r) => setTimeout(r, 350))
+  await new Promise((r) => setTimeout(r, 1200))
 }
 writeFileSync('scripts/music-candidates.json', JSON.stringify(out, null, 2))

@@ -1,15 +1,23 @@
 {
-  "d1-bush-pulse": {
-    "track": "The Lunarhythm",
-    "artist": "Pulse Modulator",
-    "genre": "Techno",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/a3/bc/18a3bc15-8e8a-98e5-9add-79aaf53e79b6/mzaf_341138383030994869.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f4/26/89/f426896c-74bc-847b-cfd3-608e1c101e8d/artwork.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/the-lunarhythm/1848600496",
-    "appleArtist": "https://music.apple.com/in/artist/pulse-modulator/1832572819"
+  "d1-bush-tetouze": {
+    "track": "Rajasthani Soul",
+    "artist": "Tetouze",
+    "genre": "Downtempo",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/7d/fe/b4/7dfeb415-7232-6ee6-fef0-b8d645bfdff5/mzaf_3240925750645324047.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b7/68/41/b7684193-facc-3029-7ceb-7f299a2355bd/artwork.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/rajasthani-soul/1698905433",
+    "appleArtist": "https://music.apple.com/in/artist/tetouze/1509343622"
   },
   "d1-bush-becher": null,
-  "d1-bush-akaj": null,
+  "d1-bush-dj-tool": {
+    "track": "To Another Galaxy",
+    "artist": "Dj Tool",
+    "genre": "Techno",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6f/07/8f/6f078fe0-08a1-662f-44f8-f58457f99c90/mzaf_7804964170670858507.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/11/3e/15/113e1513-3b48-be24-d7e4-4116477e2db3/5056467377198_cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/to-another-galaxy/1722115115",
+    "appleArtist": "https://music.apple.com/in/artist/dj-tool/262916683"
+  },
   "d1-bush-lorenzo": {
     "track": "Lhwar Jewra",
     "artist": "Lo.Renzo, Nicolò Melocchi & Asha Sapera",
@@ -19,60 +27,44 @@
     "apple": "https://music.apple.com/in/album/lhwar-jewra/1411152994",
     "appleArtist": "https://music.apple.com/in/artist/lo-renzo/1286841526"
   },
-  "d1-bush-nicky": null,
-  "d1-bush-kohra": {
-    "track": "Maaya",
-    "artist": "Kohra",
+  "d1-bush-br-do": null,
+  "d1-bush-aaguu": null,
+  "d1-bloom-hypogeo": {
+    "track": "Cold Nebula",
+    "artist": "Hypogeo & Electrypnose",
+    "genre": "Trance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/a1/6b/fe/a16bfee0-6d8a-a7bf-6f21-9b45eee0b2a7/mzaf_9015847897780832258.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/62/9c/11/629c1173-6668-463f-cec3-36cba68fd2d0/192641501739_Cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/cold-nebula/1514308940",
+    "appleArtist": "https://music.apple.com/in/artist/hypogeo/357052730"
+  },
+  "d1-bloom-grouch-in-dub": {
+    "track": "Focal 101 (feat. Dub Princess)",
+    "artist": "Grouch in Dub",
+    "genre": "Downtempo",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ca/50/3c/ca503c2e-f7cc-4dd5-94c8-ea9963cf85fe/mzaf_3907009557555786876.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/34/da/d9/34dad932-ff3c-c456-18e2-a0b7b3502095/192641172922_Cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/focal-101-feat-dub-princess/1434952419",
+    "appleArtist": "https://music.apple.com/in/artist/grouch-in-dub/1434952420"
+  },
+  "d1-bloom-captain-25": null,
+  "d1-bloom-desert-dwellers": {
+    "track": "Wandering Sadhu",
+    "artist": "Desert Dwellers",
+    "genre": "Downtempo",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/85/c4/f6/85c4f6bd-023c-4a6a-68cb-b712b80f110b/mzaf_1882280602521084795.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/b8/78/07b87884-fe62-83ce-7293-c6a2f09a6e32/717147026328_Cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/wandering-sadhu/1697972565",
+    "appleArtist": "https://music.apple.com/in/artist/desert-dwellers/6731624"
+  },
+  "d1-bloom-treavor-moontribe": {
+    "track": "Morning Sounds (Ruls Remix)",
+    "artist": "Treavor Moontribe",
     "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/43/f6/0043f6ad-846e-330b-7635-309a1841c39c/mzaf_17424171757959730800.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b4/e3/b0/b4e3b059-7813-c970-0c58-13b438372748/00_Cover_Art.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/maaya/1385299002",
-    "appleArtist": "https://music.apple.com/in/artist/kohra/262888348"
-  },
-  "d1-bloom-giddy": {
-    "track": "Why Should I Scare",
-    "artist": "Giddy Hoo",
-    "genre": "Rock",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/2c/64/4b2c649d-b746-dc7f-b15c-40e6e670b839/mzaf_9866131222828078988.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/34/88/7d/34887d60-2a1e-3268-ae25-fabfe775d656/artwork.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/why-should-i-scare/1514943936",
-    "appleArtist": "https://music.apple.com/in/artist/giddy-hoo/1514939023"
-  },
-  "d1-bloom-gowwli": {
-    "track": "Vidamuyarchi",
-    "artist": "Gowwli",
-    "genre": "Electronic",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/dc/db/14dcdb4a-0045-91b0-e47c-699db6cef854/mzaf_4724370483260848704.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a5/75/ab/a575ab36-3ed8-53a1-e155-9b7183bb10d6/859794170563_cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/vidamuyarchi/1769151474",
-    "appleArtist": "https://music.apple.com/in/artist/gowwli/1676730463"
-  },
-  "d1-bloom-bottlesmoker": {
-    "track": "Green Heart of Fire (feat. Tanayu)",
-    "artist": "Bottlesmoker",
-    "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/bd/22/11/bd2211e9-1874-d1b7-52e6-5b774977cb00/mzaf_7473226812248882195.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/64/b4/4c/64b44c34-dbd3-c68c-9b0d-fb0619e9e77a/cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/green-heart-of-fire-feat-tanayu/1708730701",
-    "appleArtist": "https://music.apple.com/in/artist/bottlesmoker/431862630"
-  },
-  "d1-bloom-hang": {
-    "track": "The Secret Kissing of the Sun and Moon",
-    "artist": "Hang Massive",
-    "genre": "Worldwide",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a5/4d/74a54d16-b219-9b84-cb98-164d5f46be68/mzaf_17954174090784220783.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/0b/ce/83/0bce835e-c5b5-c2b5-89b2-6a9e1ab97d89/859728357756.png/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/the-secret-kissing-of-the-sun-and-moon/1718097521",
-    "appleArtist": "https://music.apple.com/in/artist/hang-massive/552599606"
-  },
-  "d1-bloom-nasiri": {
-    "track": "Equinox",
-    "artist": "Nasiri",
-    "genre": "Electronic",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/72/43/4972438a-6b61-0094-df7c-1209442fd91f/mzaf_14610280761543143579.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/17/96/6e/17966eaf-d89e-628e-02a8-fdb2392f4b25/3596973884725_cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/equinox/1540222090",
-    "appleArtist": "https://music.apple.com/in/artist/nasiri/1371521600"
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/c5/2c/5d/c52c5d02-f463-5b27-7fc8-82a1737a09c9/mzaf_4165570230784520767.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3b/a5/14/3ba51459-d5b8-c54d-2a16-79b9bcea0376/00_Cover_Art.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/morning-sounds-ruls-remix/1396101169",
+    "appleArtist": "https://music.apple.com/in/artist/treavor-moontribe/508331528"
   },
   "d2-bush-lorenzo": {
     "track": "Lhwar Jewra",
@@ -83,77 +75,37 @@
     "apple": "https://music.apple.com/in/album/lhwar-jewra/1411152994",
     "appleArtist": "https://music.apple.com/in/artist/lo-renzo/1286841526"
   },
-  "d2-bush-amrit": {
-    "track": "Chemdog",
-    "artist": "Uddhav",
-    "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/40/ae/8d/40ae8dca-e8db-2867-4eb7-b8f3a38e03d2/mzaf_18410421328926266110.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/75/e8/81/75e8812b-28b7-3491-9e7f-26330118b1ca/00_Cover_Art.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/chemdog/1547152893",
-    "appleArtist": "https://music.apple.com/in/artist/uddhav/315006604"
+  "d2-bush-aditya-prerna": null,
+  "d2-bush-ashil": null,
+  "d2-bush-dropamine": {
+    "track": "Tharikida",
+    "artist": "Dropamine & Shaamz",
+    "genre": "Regional Indian",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/36/c5/1e36c541-afdd-5778-cece-7a8a6f60c3fc/mzaf_6766536005531492675.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bd/4b/82/bd4b82f9-fed7-233a-28bc-316618af3c5d/cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/tharikida/1832144280",
+    "appleArtist": "https://music.apple.com/in/artist/dropamine/975854206"
   },
-  "d2-bush-fernanda": {
-    "track": "1000 Versions",
-    "artist": "Fernanda Pistelli & Absolute Hypnotic",
-    "genre": "Trance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/8a/1f/528a1fe4-6848-20f8-b9f6-7adb088ddaee/mzaf_16888587450983357361.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/46/65/bc/4665bc49-df51-7c57-d271-821ec6612bec/5063857074872_cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/1000-versions/6797138890",
-    "appleArtist": "https://music.apple.com/in/artist/fernanda-pistelli/1556414993"
+  "d2-bush-envu": {
+    "track": "Chidambaram",
+    "artist": "Envu",
+    "genre": "Ambient",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c7/3f/8e/c73f8eba-7762-084a-7a26-84385540fe02/mzaf_10974643544909371307.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5a/dd/ed/5addede3-eab0-129a-c9be-bed968fcd0c4/cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/chidambaram/1849136659",
+    "appleArtist": "https://music.apple.com/in/artist/envu/1755900377"
   },
-  "d2-bush-sensient": {
-    "track": "Dublich",
-    "artist": "Sensient",
-    "genre": "Trance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/0b/13/18/0b1318ae-4825-2164-b0b9-bb55b5aa04f8/mzaf_4372930891525476147.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/f9/2d/0a/f92d0ae5-ea34-4371-4e43-3dd7d8813dd8/889326603368_Cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/dublich/1097256031",
-    "appleArtist": "https://music.apple.com/in/artist/sensient/206787281"
-  },
-  "d2-bush-merkaba": {
-    "track": "Deep Waters",
-    "artist": "Merkaba",
-    "genre": "Trance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/44/46/45/44464589-2f6f-c72b-1382-fd30e1947d29/mzaf_4795536791949025782.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/0f/38/b5/0f38b555-835f-1fc1-1372-28c73a6a9bc2/889326701224_Cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/deep-waters/1128614578",
-    "appleArtist": "https://music.apple.com/in/artist/merkaba/30837345"
-  },
-  "d2-bloom-hang-sunrise": {
-    "track": "The Secret Kissing of the Sun and Moon",
-    "artist": "Hang Massive",
-    "genre": "Worldwide",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a5/4d/74a54d16-b219-9b84-cb98-164d5f46be68/mzaf_17954174090784220783.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/0b/ce/83/0bce835e-c5b5-c2b5-89b2-6a9e1ab97d89/859728357756.png/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/the-secret-kissing-of-the-sun-and-moon/1718097521",
-    "appleArtist": "https://music.apple.com/in/artist/hang-massive/552599606"
-  },
-  "d2-bloom-daira": {
-    "track": "Mahaul",
-    "artist": "Daira",
-    "genre": "Rock",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/3a/3b/b5/3a3bb58e-8ab5-78ef-3095-f19f132b8312/mzaf_4498073709931393832.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/4f/d1/e1/4fd1e14a-3fef-e4c1-9f7d-d31b943f3261/cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/mahaul/1437288524",
-    "appleArtist": "https://music.apple.com/in/artist/daira/431317978"
-  },
-  "d2-bloom-izadora": {
-    "track": "La Despedida",
-    "artist": "IZADORÄ",
-    "genre": "Indian Pop",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/63/c9/fe63c90f-5fcc-907f-6f9f-07a0772215eb/mzaf_5459531755146941359.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/98/65/3b/98653bce-f8bc-345f-e7f9-7283e19b520d/711641478898.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/la-despedida/6842870649",
-    "appleArtist": "https://music.apple.com/in/artist/izador%C3%A4/1511097561"
-  },
-  "d2-bloom-catching": {
-    "track": "Satisfied (Ambient Reprise)",
-    "artist": "Catching Flies",
-    "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/54/45/8c/54458c75-3dfb-9268-b5d3-bda34339a559/mzaf_10316271245564310829.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5b/3c/3e/5b3c3ebd-4c35-a36d-48d4-e32be17c0aa0/5039060591598.png/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/satisfied-ambient-reprise/1540270288",
-    "appleArtist": "https://music.apple.com/in/artist/catching-flies/615428236"
+  "d2-bloom-qareebi": null,
+  "d2-bloom-adi-g": null,
+  "d2-bloom-all-yellow": null,
+  "d2-bloom-c4ge-music": {
+    "track": "Falling Stones",
+    "artist": "C4GE",
+    "genre": "Electronic",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/a0/31/d1/a031d1c1-57e9-63bb-0150-a5ca177614ec/mzaf_1366202834762231281.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/47/2a/0b/472a0b5a-18aa-c607-0083-d4a09dc0ab01/cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/falling-stones/1680631177",
+    "appleArtist": "https://music.apple.com/in/artist/c4ge/1402139088"
   },
   "d2-bloom-akira": {
     "track": "Multi Tipo Nativo Acid",
@@ -164,23 +116,23 @@
     "apple": "https://music.apple.com/in/album/multi-tipo-nativo-acid/1718258043",
     "appleArtist": "https://music.apple.com/in/artist/akira-arasawa/1324877749"
   },
-  "d2-bloom-calm": {
-    "track": "Bring It On",
-    "artist": "Calm Chor",
+  "d2-bloom-grouch": {
+    "track": "Soul Provider",
+    "artist": "Grouch",
     "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/97/a9/14/97a91475-b00e-867e-3850-6b785b64d2f5/mzaf_17429561918334963732.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/c0/71/26/c0712604-05bd-9f2b-924a-e1a33c9ff1d5/00_Cover_Art.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/bring-it-on/1485385330",
-    "appleArtist": "https://music.apple.com/in/artist/calm-chor/446321257"
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/67/f9/05/67f905e7-ec7d-4cf8-b1a5-14bbac2d2bd9/mzaf_2735321767363542106.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4d/ab/0d/4dab0d5d-baec-cbd0-2e12-5575c34f8480/811868320120_cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/soul-provider/696082674",
+    "appleArtist": "https://music.apple.com/in/artist/grouch/5894247"
   },
-  "d3-bush-halya": {
-    "track": "Whomp Shanti",
-    "artist": "Kalya Scintilla",
-    "genre": "Electronic",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d7/a9/29/d7a92981-78b4-f5b2-f177-b583f175acbe/mzaf_15810164032596568679.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2f/80/82/2f808294-9305-3e0c-74e0-358d173d80a5/887158137181_Cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/whomp-shanti/543256442",
-    "appleArtist": "https://music.apple.com/in/artist/kalya-scintilla/446997918"
+  "d3-bush-sacred-seeds": {
+    "track": "Luminous Life",
+    "artist": "Sacred Seeds",
+    "genre": "Ambient",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/8d/75/ee/8d75ee35-61dd-f0a7-7495-a935e65a9ea4/mzaf_3615288117120060126.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a4/14/f1/a414f1b8-ea2f-41c5-035b-2dd0dfe2651b/192650353732_cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/luminous-life/1401728276",
+    "appleArtist": "https://music.apple.com/in/artist/sacred-seeds/1307565352"
   },
   "d3-bush-vaeya": {
     "track": "Hearts of Steel",
@@ -191,54 +143,70 @@
     "apple": "https://music.apple.com/in/album/hearts-of-steel/1166783610",
     "appleArtist": "https://music.apple.com/in/artist/vaeya/357052717"
   },
-  "d3-bush-lunatic": null,
-  "d3-bush-brewed": null,
-  "d3-bush-nitin": null,
-  "d3-bush-braindrop": {
-    "track": "Flute in Fluid, Pt. 2",
-    "artist": "Braindrop",
-    "genre": "Trance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3d/0e/f3/3d0ef304-6a36-35d6-441c-cc787d9b5bba/mzaf_7388295216998025662.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/c3/d1/96/c3d19679-0cfa-b010-db29-ac35df3c3ad7/887158394874_Cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/flute-in-fluid-pt-2/627075240",
-    "appleArtist": "https://music.apple.com/in/artist/braindrop/377857740"
-  },
-  "d3-bush-hentai": {
-    "track": "Parvati Calling",
-    "artist": "Hentai Camera Man",
-    "genre": "Alternative",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/aa/73/5baa73a1-7839-f954-efcc-c5af9d24a212/mzaf_505271339917445673.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/55/66/d6/5566d6be-4ecf-b71b-8b88-be82e18a6685/5063778992903_cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/parvati-calling/1836765372",
-    "appleArtist": "https://music.apple.com/in/artist/hentai-camera-man/1170173250"
-  },
-  "d3-bloom-snax": null,
-  "d3-bloom-sahil": {
-    "track": "Carl Goes Funky",
-    "artist": "Sahil Madaan",
-    "genre": "Dance",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0d/13/34/0d133422-61a3-6143-8d71-6eec4d8e005a/mzaf_4434221595252388409.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8e/1a/e1/8e1ae1ca-4c1c-af47-b582-ae400ce6bf67/00_Cover_Art.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/carl-goes-funky/1785839159",
-    "appleArtist": "https://music.apple.com/in/artist/sahil-madaan/1167074351"
-  },
-  "d3-bloom-symbolico": {
-    "track": "Perceiving All",
-    "artist": "Symbolico",
-    "genre": "Electronica",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c4/4c/66/c44c6671-6b4d-b31c-c64c-24287d15de5b/mzaf_8010296918599922104.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/42/41/f7/4241f72e-8760-efd1-992e-84804889ea00/192641403156_Cover.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/perceiving-all/1488695437",
-    "appleArtist": "https://music.apple.com/in/artist/symbolico/606878699"
-  },
-  "d3-bloom-shtuby": {
-    "track": "Animals",
-    "artist": "Shtuby",
+  "d3-bush-gonno": {
+    "track": "Obscurant",
+    "artist": "GONNO",
     "genre": "Electronic",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/a8/2d/94a82d1e-cd82-f8eb-21b1-6f9a02df4fef/mzaf_12348752243970878908.plus.aac.p.m4a",
-    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a2/34/a3/a234a395-0de1-9ce0-216c-7d1d402f1e90/1306867.jpg/600x600bb.jpg",
-    "apple": "https://music.apple.com/in/album/animals/6803364675",
-    "appleArtist": "https://music.apple.com/in/artist/shtuby/1137101573"
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/d5/7b/65/d57b65fc-0e44-225e-3735-ce36089ac2c5/mzaf_10181304483380308691.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/41/e5/15/41e51548-5afc-ee30-68fe-a1168157db0e/5414165070023.png/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/obscurant/977665632",
+    "appleArtist": "https://music.apple.com/in/artist/gonno/151095188"
+  },
+  "d3-bush-notesic": {
+    "track": "This Thing That Thing",
+    "artist": "Notesic",
+    "genre": "Dance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a1/02/ae/a102aefa-f73f-525a-ac4b-bfcabdb060f0/mzaf_16349163118311658328.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/76/37/23/76372325-8c4d-f732-6fa2-37ef934b918e/859789712488_cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/this-thing-that-thing/1752057430",
+    "appleArtist": "https://music.apple.com/in/artist/notesic/1661924142"
+  },
+  "d3-bush-rafiki": {
+    "track": "New Shifts",
+    "artist": "Rafiki",
+    "genre": "Dance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/a7/7c/e9/a77ce99e-25ef-2b87-2847-dc99091b13c7/mzaf_289728587187342534.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c1/bb/83/c1bb8337-a5bd-bae3-84ee-223a71614c39/00_Cover_Art.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/new-shifts/1694232875",
+    "appleArtist": "https://music.apple.com/in/artist/rafiki/1531491195"
+  },
+  "d3-bush-rennagade": null,
+  "d3-bush-hentai": {
+    "track": "Kankaku",
+    "artist": "HENTAI GANG",
+    "genre": "House",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/49/7d/01/497d015e-dae5-52c6-3bb2-4d5a6913b087/mzaf_9414156688604450818.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/41/6d/b5/416db58f-5452-f182-e8d1-fb442122bbf6/3617221784410_cover.png/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/kankaku/1704840194",
+    "appleArtist": "https://music.apple.com/in/artist/hentai-gang/1704782933"
+  },
+  "d3-bloom-ez-riser": {
+    "track": "Trippy Feet",
+    "artist": "EZ Riser",
+    "genre": "Dance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b4/4a/93/b44a9309-dab6-e834-af88-d6daa3a4f145/mzaf_17067468328124884790.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/0e/9b/dd/0e9bdd83-a5eb-247f-4781-987308bfed9b/00_Cover_Art.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/trippy-feet/1536416516",
+    "appleArtist": "https://music.apple.com/in/artist/ez-riser/1528169806"
+  },
+  "d3-bloom-kiss-nuka": {
+    "track": "Mahamrityunjay Mantra",
+    "artist": "Kiss Nuka",
+    "genre": "Worldwide",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4a/ef/e5/4aefe5f3-d0fc-d300-eeb7-9a2725ec5c2d/mzaf_14836187057890638297.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fc/54/10/fc541083-9c7c-fc8a-33bb-1d7824774920/kn002.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/mahamrityunjay-mantra/1756676760",
+    "appleArtist": "https://music.apple.com/in/artist/kiss-nuka/1469188989"
+  },
+  "d3-bloom-playing-mandis": null,
+  "d3-bloom-freedom-fighters": {
+    "track": "Moonlight Purpose",
+    "artist": "Freedom Fighters & Merkaba",
+    "genre": "Trance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/de/5b/ac/de5bac23-c543-7806-268d-a1b5cd9f322d/mzaf_16346418591141987025.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/06/9c/c2/069cc26e-191c-aea5-c044-f868398b86f2/5057272340209_cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/moonlight-purpose/1729862610",
+    "appleArtist": "https://music.apple.com/in/artist/freedom-fighters/138223826"
   },
   "d3-bloom-shanka": {
     "track": "Travelling Gypsies (feat. 6091)",
@@ -248,5 +216,57 @@
     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/7b/e7/df/7be7df40-2a26-cc1d-b3fc-ecfc0c3fcf79/198003435841.jpg/600x600bb.jpg",
     "apple": "https://music.apple.com/in/album/travelling-gypsies-feat-6091/1619263588",
     "appleArtist": "https://music.apple.com/in/artist/shanka-tribe/1562102442"
-  }
+  },
+  "big7-salman-elahi": {
+    "track": "Pahadon Mein",
+    "artist": "Salman Elahi",
+    "genre": "Singer/Songwriter",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/48/ff/13/48ff13e4-9520-347d-05fd-6e019f05e03d/mzaf_12184063567366302942.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/cd/0e/19/cd0e190d-bb05-9e28-f0a9-d5a617d534bc/artwork.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/pahadon-mein/1496754750",
+    "appleArtist": "https://music.apple.com/in/artist/salman-elahi/1496130447"
+  },
+  "big7-shivhari": null,
+  "big7-soiri": null,
+  "big7-sub-t": null,
+  "big7-the-tapi-project": {
+    "track": "Paigam",
+    "artist": "The Tapi Project",
+    "genre": "Indian",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/d2/66/62/d26662c7-6357-0672-4f18-a3419ee21be7/mzaf_11638542796160768663.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/51/b2/21/51b22166-5cfe-1aa7-4e38-d2328bdaba9e/cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/paigam/1248219137",
+    "appleArtist": "https://music.apple.com/in/artist/the-tapi-project/1248219169"
+  },
+  "big7-treble-puns": {
+    "track": "No Teacher's Pet",
+    "artist": "Treble Puns",
+    "genre": "Rock",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview113/v4/10/0d/a6/100da658-1159-bbe9-de74-0841a89e56d0/mzaf_7606872272087929650.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/40/f0/0e/40f00e82-130f-97d5-82a7-975f2e2b7567/artwork.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/no-teachers-pet/1506360942",
+    "appleArtist": "https://music.apple.com/in/artist/treble-puns/1506356639"
+  },
+  "big7-vedik": {
+    "track": "Surge",
+    "artist": "Vedik",
+    "genre": "Electronic",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview113/v4/db/6f/64/db6f64a0-df39-abd7-a12d-b4d938784eab/mzaf_15420002441515085389.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/10/19/e5/1019e511-d305-343c-033a-de57d33b858c/8790001369191.png/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/surge/1636706274",
+    "appleArtist": "https://music.apple.com/in/artist/vedik/1507534977"
+  },
+  "big7-vishnu-sharma": null,
+  "big7-xlr8r": null,
+  "big7-yumvee": null,
+  "big7-boy-in-a-room": {
+    "track": "Sayali",
+    "artist": "Boy in a room",
+    "genre": "Electronic",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/28/e9/a8/28e9a881-965d-58c7-b3e5-786a1147722e/mzaf_8518619878813466403.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/cc/f8/18ccf8ce-e848-cbcf-270c-6474678e6441/3da09db3-cfbe-4d39-98ba-7cc6b6942290.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/sayali/1570232555",
+    "appleArtist": "https://music.apple.com/in/artist/boy-in-a-room/1348321423"
+  },
+  "big7-out-of-office": null
 }

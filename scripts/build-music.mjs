@@ -1,15 +1,23 @@
 // Turns reviewed iTunes matches into src/data/music.json (keyed by programme item id).
-// Reviewed by hand on 2026-12-15: only matches we're confident are the BiG act are kept.
+// Reviewed by hand on 2026-12-15, and again on 2026-12-17 for the BiG 7.0 lineup:
+// only matches we're confident are the BiG act are kept.
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const cand = JSON.parse(readFileSync('scripts/music-candidates.json', 'utf8'))
 
 // Wrong-artist matches, dropped (card shows "No preview yet" + Apple Music search link)
-const REJECT = new Set(['d1-bush-akaj', 'd3-bush-nitin', 'd3-bloom-snax'])
+const REJECT = new Set([
+  'big7-shivhari', // Shiv-Hari, the Bollywood duo
+  'd2-bush-aditya-prerna', // a different Aditya and Prerna (metal)
+  'd1-bush-br-do', // an esports collab, not the Italian act
+  'big7-sub-t', // Sub*T, a rock band
+  'big7-xlr8r', // X.L.R.8.R, a metal band
+  'big7-vishnu-sharma', // not clearly the BiG act
+])
 // Re-searched under a corrected name
-const OVERRIDE_TERMS = { 'd3-bush-halya': 'Kalya Scintilla', 'd2-bloom-izadora': 'IZADORÄ' }
+const OVERRIDE_TERMS = { 'big7-the-tapi-project': 'The Tapi Project' }
 // Same artist as another slot
-const SAME_AS = { 'd2-bloom-hang-sunrise': 'd1-bloom-hang' }
+const SAME_AS = {}
 
 async function lookup(term) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=10&country=IN`

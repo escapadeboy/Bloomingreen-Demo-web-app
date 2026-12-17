@@ -1,54 +1,54 @@
 {
-  "d1-bush-pulse": {
-    "title": "Pulse Modulator",
-    "term": "Pulse Modulator",
+  "d1-bush-tetouze": {
+    "title": "Tetouze",
+    "term": "Tetouze",
     "match": {
-      "artistName": "Pulse Modulator",
-      "trackName": "The Lunarhythm",
-      "collectionName": "The Lunarhythm - Single",
-      "genre": "Techno",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/a3/bc/18a3bc15-8e8a-98e5-9add-79aaf53e79b6/mzaf_341138383030994869.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f4/26/89/f426896c-74bc-847b-cfd3-608e1c101e8d/artwork.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/the-lunarhythm/1848600496",
-      "artistUrl": "https://music.apple.com/in/artist/pulse-modulator/1832572819"
+      "artistName": "Tetouze",
+      "trackName": "Rajasthani Soul",
+      "collectionName": "Rajasthani Soul - Single",
+      "genre": "Downtempo",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/7d/fe/b4/7dfeb415-7232-6ee6-fef0-b8d645bfdff5/mzaf_3240925750645324047.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b7/68/41/b7684193-facc-3029-7ceb-7f299a2355bd/artwork.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/rajasthani-soul/1698905433",
+      "artistUrl": "https://music.apple.com/in/artist/tetouze/1509343622"
     },
     "others": [
-      "Pulse Modulator / Techno",
-      "Pulse Modulator / Dance",
-      "Singularity Pulse / Electronic",
-      "Pulse Modulators / Folk-Rock"
+      "Tetouze / Downtempo",
+      "Tetouze & O'Tawa Records / Downtempo",
+      "Tetouze / Electronica",
+      "Imagination Project / Electronic"
     ]
   },
   "d1-bush-becher": {
-    "title": "A.Becher",
+    "title": "A.Becker",
     "term": "A.Becher",
     "match": null,
     "others": [
       "Danny Becher / New Age",
       "Jochen Schmeckenbecher, WDR Rundfunkchor Köln, Lawrence Foster, Elisabeth Kulman, NDR Radiophilharmonie, Laura Aikin, Nikolaï Schukoff & Adele / Opera",
-      "Pashanim / Hip-Hop/Rap",
-      "Juju / Hip-Hop/Rap"
+      "Pashanim / Hip-Hop/Rap"
     ]
   },
-  "d1-bush-akaj": {
-    "title": "Akaj",
-    "term": "Akaj",
+  "d1-bush-dj-tool": {
+    "title": "DJ Tool",
+    "term": "DJ Tool",
     "match": {
-      "artistName": "Aka J",
-      "trackName": "(I wish you were a) DANCER",
-      "collectionName": "Dancer - Single",
-      "genre": "Alternative",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/v4/bf/09/96/bf099698-8bfa-5a93-511b-52df21c3214a/mzaf_2636032597921516029.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music/e6/68/9d/mzi.ljfrnrmg.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/i-wish-you-were-a-dancer/398520655",
-      "artistUrl": "https://music.apple.com/in/artist/aka-j/1259784035"
+      "artistName": "Dj Tool",
+      "trackName": "To Another Galaxy",
+      "collectionName": "The Collective Capsule, Vol. 2",
+      "genre": "Techno",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6f/07/8f/6f078fe0-08a1-662f-44f8-f58457f99c90/mzaf_7804964170670858507.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/11/3e/15/113e1513-3b48-be24-d7e4-4116477e2db3/5056467377198_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/to-another-galaxy/1722115115",
+      "artistUrl": "https://music.apple.com/in/artist/dj-tool/262916683"
     },
     "others": [
-      "Bhai Surinder Singh Ji & Bhai Nachhatar Singh Ji Hazuri Ragi Sri Darbar Sahib / Devotional & Spiritual",
-      "sakaj & AKAJ / Hip-Hop/Rap",
-      "Aka J / Alternative",
-      "Pkzin mc / Alternative Rap",
-      "AKA J. / Singer/Songwriter"
+      "Dj Tool / Techno",
+      "DJ Tool / Electronic",
+      "Gualtiero / Breakbeat",
+      "Martijn ten Velden & Lucien Foort / Dance",
+      "Bangana Project / Dance",
+      "dj. herediax / Alternative"
     ]
   },
   "d1-bush-lorenzo": {
@@ -73,130 +73,116 @@
       "AC Slater & Chris Lorenzo / Dance"
     ]
   },
-  "d1-bush-nicky": {
-    "title": "Nicky Macha",
-    "term": "Nicky Macha",
+  "d1-bush-br-do": {
+    "title": "Brødo",
+    "term": "Brodo",
+    "match": {
+      "artistName": "Brodo",
+      "trackName": "Let It Go (with Eden Esports & Players Republik)",
+      "collectionName": "Uranium Enrichment (Champions Cup NA) [with Eden Esports & Players Republik] - EP",
+      "genre": "Electronic",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview123/v4/69/71/7c/69717c7c-b405-b83b-ae16-ce004c266fcb/mzaf_18099959669673377341.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/7c/9b/d2/7c9bd27b-a901-1fb0-c999-8f86d7fb5645/5054526930377_1.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/let-it-go-with-eden-esports-players-republik/1478805428",
+      "artistUrl": "https://music.apple.com/in/artist/brodo/1211663445"
+    },
+    "others": [
+      "Brodo / Electronic",
+      "Laila Al Habash / Pop"
+    ]
+  },
+  "d1-bush-aaguu": {
+    "title": "AAGUU",
+    "term": "AAGUU",
+    "match": null,
+    "others": []
+  },
+  "d1-bloom-hypogeo": {
+    "title": "Hypogeo",
+    "term": "Hypogeo",
+    "match": {
+      "artistName": "Hypogeo & Electrypnose",
+      "trackName": "Cold Nebula",
+      "collectionName": "Edges",
+      "genre": "Trance",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/a1/6b/fe/a16bfee0-6d8a-a7bf-6f21-9b45eee0b2a7/mzaf_9015847897780832258.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/62/9c/11/629c1173-6668-463f-cec3-36cba68fd2d0/192641501739_Cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/cold-nebula/1514308940",
+      "artistUrl": "https://music.apple.com/in/artist/hypogeo/357052730"
+    },
+    "others": [
+      "Hypogeo & Electrypnose / Trance",
+      "Hypogeo / Dance"
+    ]
+  },
+  "d1-bloom-grouch-in-dub": {
+    "title": "Grouch in Dub",
+    "term": "Grouch in Dub",
+    "match": {
+      "artistName": "Grouch in Dub",
+      "trackName": "Focal 101 (feat. Dub Princess)",
+      "collectionName": "Grouch in Dub",
+      "genre": "Downtempo",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ca/50/3c/ca503c2e-f7cc-4dd5-94c8-ea9963cf85fe/mzaf_3907009557555786876.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/34/da/d9/34dad932-ff3c-c456-18e2-a0b7b3502095/192641172922_Cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/focal-101-feat-dub-princess/1434952419",
+      "artistUrl": "https://music.apple.com/in/artist/grouch-in-dub/1434952420"
+    },
+    "others": [
+      "Grouch in Dub / Downtempo",
+      "Grouch in Dub & Seaside Sloths / Hip-Hop/Rap"
+    ]
+  },
+  "d1-bloom-captain-25": {
+    "title": "Captain 25",
+    "term": "Captain 25",
     "match": null,
     "others": [
-      "New Product / Pop",
-      "Alan Longo / Pop",
-      "PEDRO SAMPAIO, Anitta & Dadju / Brazilian",
-      "PEDRO SAMPAIO, Anitta & Dadju / Electronic"
+      "24kGoldn, Kane Brown & Fast & Furious: The Fast Saga / Hip-Hop/Rap",
+      "2 Chainz & Wiz Khalifa / Soundtrack",
+      "Michael Jackson / Pop",
+      "Maroon 5 & Megan Thee Stallion / Pop",
+      "Katrina and the Waves / Pop"
     ]
   },
-  "d1-bush-kohra": {
-    "title": "Kohra",
-    "term": "Kohra",
+  "d1-bloom-desert-dwellers": {
+    "title": "Desert Dwellers",
+    "term": "Desert Dwellers",
     "match": {
-      "artistName": "Kohra",
-      "trackName": "Maaya",
-      "collectionName": "Summer Sol III",
+      "artistName": "Desert Dwellers",
+      "trackName": "Wandering Sadhu",
+      "collectionName": "Anahata Yoga Dub",
+      "genre": "Downtempo",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/85/c4/f6/85c4f6bd-023c-4a6a-68cb-b712b80f110b/mzaf_1882280602521084795.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/b8/78/07b87884-fe62-83ce-7293-c6a2f09a6e32/717147026328_Cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/wandering-sadhu/1697972565",
+      "artistUrl": "https://music.apple.com/in/artist/desert-dwellers/6731624"
+    },
+    "others": [
+      "Desert Dwellers / Downtempo",
+      "Desert Dwellers / Electronic"
+    ]
+  },
+  "d1-bloom-treavor-moontribe": {
+    "title": "Treavor Moontribe",
+    "term": "Treavor Moontribe",
+    "match": {
+      "artistName": "Treavor Moontribe",
+      "trackName": "Morning Sounds (Ruls Remix)",
+      "collectionName": "Phonograph 3 (Compiled by Ruls)",
       "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/43/f6/0043f6ad-846e-330b-7635-309a1841c39c/mzaf_17424171757959730800.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b4/e3/b0/b4e3b059-7813-c970-0c58-13b438372748/00_Cover_Art.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/maaya/1385299002",
-      "artistUrl": "https://music.apple.com/in/artist/kohra/262888348"
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/c5/2c/5d/c52c5d02-f463-5b27-7fc8-82a1737a09c9/mzaf_4165570230784520767.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3b/a5/14/3ba51459-d5b8-c54d-2a16-79b9bcea0376/00_Cover_Art.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/morning-sounds-ruls-remix/1396101169",
+      "artistUrl": "https://music.apple.com/in/artist/treavor-moontribe/508331528"
     },
     "others": [
-      "Sarab / Hip-Hop/Rap",
-      "Kohra / Dance",
-      "Kohra & SHFT / House",
-      "Kohra & SHFT / Techno"
-    ]
-  },
-  "d1-bloom-giddy": {
-    "title": "Giddy Hoo",
-    "term": "Giddy Hoo",
-    "match": {
-      "artistName": "Giddy Hoo",
-      "trackName": "Why Should I Scare",
-      "collectionName": "Why Should I Scare - Single",
-      "genre": "Rock",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/2c/64/4b2c649d-b746-dc7f-b15c-40e6e670b839/mzaf_9866131222828078988.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/34/88/7d/34887d60-2a1e-3268-ae25-fabfe775d656/artwork.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/why-should-i-scare/1514943936",
-      "artistUrl": "https://music.apple.com/in/artist/giddy-hoo/1514939023"
-    },
-    "others": [
-      "Giddy Hoo / Rock"
-    ]
-  },
-  "d1-bloom-gowwli": {
-    "title": "Gowwli",
-    "term": "Gowwli",
-    "match": {
-      "artistName": "Gowwli",
-      "trackName": "Vidamuyarchi",
-      "collectionName": "Vidamuyarchi - Single",
-      "genre": "Electronic",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/dc/db/14dcdb4a-0045-91b0-e47c-699db6cef854/mzaf_4724370483260848704.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a5/75/ab/a575ab36-3ed8-53a1-e155-9b7183bb10d6/859794170563_cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/vidamuyarchi/1769151474",
-      "artistUrl": "https://music.apple.com/in/artist/gowwli/1676730463"
-    },
-    "others": [
-      "Gowwli / Electronic",
-      "Gowwli / Alternative",
-      "Gowwli / Rock"
-    ]
-  },
-  "d1-bloom-bottlesmoker": {
-    "title": "Bottlesmoker",
-    "term": "Bottlesmoker",
-    "match": {
-      "artistName": "Bottlesmoker",
-      "trackName": "Green Heart of Fire (feat. Tanayu)",
-      "collectionName": "Puraka",
-      "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/bd/22/11/bd2211e9-1874-d1b7-52e6-5b774977cb00/mzaf_7473226812248882195.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/64/b4/4c/64b44c34-dbd3-c68c-9b0d-fb0619e9e77a/cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/green-heart-of-fire-feat-tanayu/1708730701",
-      "artistUrl": "https://music.apple.com/in/artist/bottlesmoker/431862630"
-    },
-    "others": [
-      "ROOKIE / House",
-      "Bottlesmoker / Dance",
-      "Bottlesmoker / Electronic",
-      "Stars and Rabbit & Bottlesmoker / Pop",
-      "Bottlesmoker & Joongla / Original Score"
-    ]
-  },
-  "d1-bloom-hang": {
-    "title": "Hang Massive",
-    "term": "Hang Massive",
-    "match": {
-      "artistName": "Hang Massive",
-      "trackName": "The Secret Kissing of the Sun and Moon",
-      "collectionName": "Luminous Emptiness",
-      "genre": "Worldwide",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/a5/4d/74a54d16-b219-9b84-cb98-164d5f46be68/mzaf_17954174090784220783.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/0b/ce/83/0bce835e-c5b5-c2b5-89b2-6a9e1ab97d89/859728357756.png/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/the-secret-kissing-of-the-sun-and-moon/1718097521",
-      "artistUrl": "https://music.apple.com/in/artist/hang-massive/552599606"
-    },
-    "others": [
-      "Hang Massive / Worldwide",
-      "Hang Massive / Instrumental"
-    ]
-  },
-  "d1-bloom-nasiri": {
-    "title": "Nasiri",
-    "term": "Nasiri",
-    "match": {
-      "artistName": "Nasiri",
-      "trackName": "Equinox",
-      "collectionName": "Buddha Bar Elements",
-      "genre": "Electronic",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/72/43/4972438a-6b61-0094-df7c-1209442fd91f/mzaf_14610280761543143579.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/17/96/6e/17966eaf-d89e-628e-02a8-fdb2392f4b25/3596973884725_cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/equinox/1540222090",
-      "artistUrl": "https://music.apple.com/in/artist/nasiri/1371521600"
-    },
-    "others": [
-      "Nasiri / Electronic",
-      "Nasiri & Siaah / Downtempo",
-      "Nicola Cruz / Electronica",
-      "Victor Norman / Dance"
+      "Groove Addict & Treavor Moontribe / Trance",
+      "Treavor Moontribe / Dance",
+      "Phoenix Family / Trance",
+      "Griffin Paisley & Treavor Moontribe / Electronica",
+      "Ido & Treavor Moontribe / House",
+      "Treavor Moontribe / House"
     ]
   },
   "d2-bush-lorenzo": {
@@ -219,151 +205,131 @@
       "Iyakuh & Lo.Renzo / Dubstep"
     ]
   },
-  "d2-bush-amrit": {
-    "title": "Amrit x Uddhav (Hybrid Live)",
-    "term": "Uddhav",
+  "d2-bush-aditya-prerna": {
+    "title": "Aditya & Prerna",
+    "term": "Aditya & Prerna",
     "match": {
-      "artistName": "Uddhav",
-      "trackName": "Chemdog",
-      "collectionName": "Sub Continental, Vol. 05",
-      "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/40/ae/8d/40ae8dca-e8db-2867-4eb7-b8f3a38e03d2/mzaf_18410421328926266110.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/75/e8/81/75e8812b-28b7-3491-9e7f-26330118b1ca/00_Cover_Art.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/chemdog/1547152893",
-      "artistUrl": "https://music.apple.com/in/artist/uddhav/315006604"
+      "artistName": "Aditya & Prerna, Prerna V & Aditya Rajaram",
+      "trackName": "Metal Mohana",
+      "collectionName": "Metal Mohana - Single",
+      "genre": "Metal",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6f/ae/fa/6faefa4c-ff87-7cbd-1ace-2a116ba256d8/mzaf_2739646052655869661.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/60/2d/eb/602deb6c-70c4-de0a-b8bf-77337d1ee020/449865.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/metal-mohana/6775820972",
+      "artistUrl": "https://music.apple.com/in/artist/aditya-prerna/6775820973"
     },
     "others": [
-      "Uddhav / Dance",
-      "Reclaim & Uddhav / Dance"
+      "Aditya & Prerna, Prerna V & Aditya Rajaram / Metal",
+      "Aditya & Prerna, Aditya Rajaram & Prerna V / Rock"
     ]
   },
-  "d2-bush-fernanda": {
-    "title": "Fernanda Pistelli",
-    "term": "Fernanda Pistelli",
-    "match": {
-      "artistName": "Fernanda Pistelli & Absolute Hypnotic",
-      "trackName": "1000 Versions",
-      "collectionName": "1000 Versions - Single",
-      "genre": "Trance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/8a/1f/528a1fe4-6848-20f8-b9f6-7adb088ddaee/mzaf_16888587450983357361.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/46/65/bc/4665bc49-df51-7c57-d271-821ec6612bec/5063857074872_cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/1000-versions/6797138890",
-      "artistUrl": "https://music.apple.com/in/artist/fernanda-pistelli/1556414993"
-    },
-    "others": [
-      "Boundless, Fernanda Pistelli & Luis M / Electronic",
-      "Boundless, Luis M & Fernanda Pistelli / Electronic",
-      "Boundless, Luis M & Fernanda Pistelli / Techno",
-      "Fernanda Pistelli & Absolute Hypnotic / Trance"
-    ]
-  },
-  "d2-bush-sensient": {
-    "title": "Sensient",
-    "term": "Sensient",
-    "match": {
-      "artistName": "Sensient",
-      "trackName": "Dublich",
-      "collectionName": "The End of All Things",
-      "genre": "Trance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/0b/13/18/0b1318ae-4825-2164-b0b9-bb55b5aa04f8/mzaf_4372930891525476147.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/f9/2d/0a/f92d0ae5-ea34-4371-4e43-3dd7d8813dd8/889326603368_Cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/dublich/1097256031",
-      "artistUrl": "https://music.apple.com/in/artist/sensient/206787281"
-    },
-    "others": [
-      "Sensient / Trance",
-      "Sensient / Dance"
-    ]
-  },
-  "d2-bush-merkaba": {
-    "title": "Merkaba",
-    "term": "Merkaba",
-    "match": {
-      "artistName": "Merkaba",
-      "trackName": "Deep Waters",
-      "collectionName": "As Earth to Sky",
-      "genre": "Trance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/44/46/45/44464589-2f6f-c72b-1382-fd30e1947d29/mzaf_4795536791949025782.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/0f/38/b5/0f38b555-835f-1fc1-1372-28c73a6a9bc2/889326701224_Cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/deep-waters/1128614578",
-      "artistUrl": "https://music.apple.com/in/artist/merkaba/30837345"
-    },
-    "others": [
-      "Merkaba / Trance",
-      "Freedom Fighters & Merkaba / Trance",
-      "Merkaba & Eve de Voke / Trance",
-      "Merkaba / Dance"
-    ]
-  },
-  "d2-bloom-hang-sunrise": {
-    "title": "Hang Massive Sound Journey (Sunrise Ceremony)",
-    "term": "Hang Massive Sound Journey",
+  "d2-bush-ashil": {
+    "title": "Ashil",
+    "term": "Ashil",
     "match": null,
     "others": [
-      "Justin Timberlake / Pop",
-      "Black Moon / Hip-Hop/Rap",
-      "Marcia Griffiths / Reggae",
-      "Roy Harper / Singer/Songwriter",
-      "Black Moon / Dance"
+      "Akhil & Dhvani Bhanushali / Bollywood",
+      "Akhil Sachdeva & Mansheel Gujral / Bollywood",
+      "Akhil Sachdeva & Tulsi Kumar / Bollywood",
+      "Akhil Sachdeva & Kunaal Vermaa / Indian Pop",
+      "Akhil Sachdeva / Worldwide"
     ]
   },
-  "d2-bloom-daira": {
-    "title": "Daira",
-    "term": "Daira",
+  "d2-bush-dropamine": {
+    "title": "Dropamine",
+    "term": "Dropamine",
     "match": {
-      "artistName": "Daira",
-      "trackName": "Mahaul",
-      "collectionName": "Itni Jurrat?",
-      "genre": "Rock",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/3a/3b/b5/3a3bb58e-8ab5-78ef-3095-f19f132b8312/mzaf_4498073709931393832.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/4f/d1/e1/4fd1e14a-3fef-e4c1-9f7d-d31b943f3261/cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/mahaul/1437288524",
-      "artistUrl": "https://music.apple.com/in/artist/daira/431317978"
+      "artistName": "Dropamine & Shaamz",
+      "trackName": "Tharikida",
+      "collectionName": "Tharikida - Single",
+      "genre": "Regional Indian",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/36/c5/1e36c541-afdd-5778-cece-7a8a6f60c3fc/mzaf_6766536005531492675.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bd/4b/82/bd4b82f9-fed7-233a-28bc-316618af3c5d/cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/tharikida/1832144280",
+      "artistUrl": "https://music.apple.com/in/artist/dropamine/975854206"
     },
     "others": [
-      "Daira / Rock",
-      "Daira / Alternative",
-      "Daira / Indian Pop"
+      "Dropamine & Shaamz / Regional Indian",
+      "V3K & Dropamine / Dubstep",
+      "Dropamine / Dubstep",
+      "Dropamine / Dance",
+      "DROPAMINE / Electronic"
     ]
   },
-  "d2-bloom-izadora": {
-    "title": "Izadora",
-    "term": "Izadora",
+  "d2-bush-envu": {
+    "title": "Envu",
+    "term": "Envu",
     "match": {
-      "artistName": "IZADORÄ",
-      "trackName": "La Despedida",
-      "collectionName": "La Despedida - Single",
-      "genre": "Indian Pop",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/63/c9/fe63c90f-5fcc-907f-6f9f-07a0772215eb/mzaf_5459531755146941359.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/98/65/3b/98653bce-f8bc-345f-e7f9-7283e19b520d/711641478898.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/la-despedida/6842870649",
-      "artistUrl": "https://music.apple.com/in/artist/izador%C3%A4/1511097561"
+      "artistName": "Envu",
+      "trackName": "Chidambaram",
+      "collectionName": "Chidambaram - Single",
+      "genre": "Ambient",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c7/3f/8e/c73f8eba-7762-084a-7a26-84385540fe02/mzaf_10974643544909371307.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5a/dd/ed/5addede3-eab0-129a-c9be-bed968fcd0c4/cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/chidambaram/1849136659",
+      "artistUrl": "https://music.apple.com/in/artist/envu/1755900377"
     },
     "others": [
-      "IZADORÄ / Indian Pop",
-      "IZADORÄ & Dabzee / Indian Pop",
-      "Izadora / Country",
-      "IZADORÄ / Latin",
-      "IZADORÄ / Electronic"
+      "Envu / Ambient",
+      "Envu / Electronic",
+      "Nema & Envu / Hip-Hop/Rap",
+      "Salman Koroth & Envu / Regional Indian",
+      "Envu / Regional Indian"
     ]
   },
-  "d2-bloom-catching": {
-    "title": "Catching Flies",
-    "term": "Catching Flies",
+  "d2-bloom-qareebi": {
+    "title": "Qareebi",
+    "term": "Qareebi",
+    "match": null,
+    "others": [
+      "Kamakshi Khanna / Indian",
+      "Neha Lakshman / Singer/Songwriter",
+      "Ahmed Jehanzeb / Sufi & Ghazals",
+      "Jayant Joshi / Indie Pop",
+      "Adarsh Rao / Pop"
+    ]
+  },
+  "d2-bloom-adi-g": {
+    "title": "Adi G",
+    "term": "Adi G",
+    "match": null,
+    "others": [
+      "Sean Roldan, Dhee, Ekadesi & G.V. Prakash Kumar / Tamil",
+      "G.V. Prakash Kumar & Saindhavi / Tamil",
+      "Jim, Biby, Eldhose, Justin, M. G. Sreekumar & Dr. Madhu Vasudevan / Soundtrack",
+      "Anirudh Ravichander & Dhanush / Soundtrack",
+      "G.V. Prakash Kumar & Yogi B / Tamil"
+    ]
+  },
+  "d2-bloom-all-yellow": {
+    "title": "All Yellow",
+    "term": "All Yellow",
+    "match": null,
+    "others": [
+      "Henry Smith / Easy Listening",
+      "Cera Mae / Pop",
+      "Coldplay / Alternative"
+    ]
+  },
+  "d2-bloom-c4ge-music": {
+    "title": "C4ge Music",
+    "term": "C4GE",
     "match": {
-      "artistName": "Catching Flies",
-      "trackName": "Satisfied (Ambient Reprise)",
-      "collectionName": "Satisfied (The Remixes) - EP",
-      "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/54/45/8c/54458c75-3dfb-9268-b5d3-bda34339a559/mzaf_10316271245564310829.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5b/3c/3e/5b3c3ebd-4c35-a36d-48d4-e32be17c0aa0/5039060591598.png/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/satisfied-ambient-reprise/1540270288",
-      "artistUrl": "https://music.apple.com/in/artist/catching-flies/615428236"
+      "artistName": "C4GE",
+      "trackName": "Falling Stones",
+      "collectionName": "Falling Stones - Single",
+      "genre": "Electronic",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/a0/31/d1/a031d1c1-57e9-63bb-0150-a5ca177614ec/mzaf_1366202834762231281.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/47/2a/0b/472a0b5a-18aa-c607-0083-d4a09dc0ab01/cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/falling-stones/1680631177",
+      "artistUrl": "https://music.apple.com/in/artist/c4ge/1402139088"
     },
     "others": [
-      "Catching Flies / Dance",
-      "Catching Flies / Electronic",
-      "Catching Flies / Downtempo"
+      "Khabardar, MC Monk, C4GE, Em Flyz, MC Vrkush, MC Shamak & Vox / Hip-Hop/Rap",
+      "Khabardar, MC Shamak & C4GE / Hip-Hop/Rap",
+      "BPSYCH & C4GE / Hip-Hop/Rap",
+      "Krantinaari / Underground Rap",
+      "C4GE / Electronic"
     ]
   },
   "d2-bloom-akira": {
@@ -384,36 +350,45 @@
       "Akira Arasawa / Downtempo"
     ]
   },
-  "d2-bloom-calm": {
-    "title": "Calm Chor",
-    "term": "Calm Chor",
+  "d2-bloom-grouch": {
+    "title": "Grouch",
+    "term": "Grouch",
     "match": {
-      "artistName": "Calm Chor",
-      "trackName": "Bring It On",
-      "collectionName": "4Some, Vol. 1",
+      "artistName": "Grouch",
+      "trackName": "Soul Provider",
+      "collectionName": "Ometeotl",
       "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/97/a9/14/97a91475-b00e-867e-3850-6b785b64d2f5/mzaf_17429561918334963732.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/c0/71/26/c0712604-05bd-9f2b-924a-e1a33c9ff1d5/00_Cover_Art.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/bring-it-on/1485385330",
-      "artistUrl": "https://music.apple.com/in/artist/calm-chor/446321257"
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/67/f9/05/67f905e7-ec7d-4cf8-b1a5-14bbac2d2bd9/mzaf_2735321767363542106.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4d/ab/0d/4dab0d5d-baec-cbd0-2e12-5575c34f8480/811868320120_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/soul-provider/696082674",
+      "artistUrl": "https://music.apple.com/in/artist/grouch/5894247"
     },
     "others": [
-      "Calm Chor / Dance",
-      "Calm Chor / House",
-      "Ash Roy & Calm Chor / Dance",
-      "Breger & Calm Chor / Dance"
+      "Grouch / Dance",
+      "Grouch / Trance",
+      "Grouch & Hedflux / Trance"
     ]
   },
-  "d3-bush-halya": {
-    "title": "Halya Scintilla (Sunrise Ceremony)",
-    "term": "Halya Scintilla",
-    "match": null,
+  "d3-bush-sacred-seeds": {
+    "title": "Sacred Seeds",
+    "term": "Sacred Seeds",
+    "match": {
+      "artistName": "Sacred Seeds",
+      "trackName": "Luminous Life",
+      "collectionName": "Luminous life - EP",
+      "genre": "Ambient",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/8d/75/ee/8d75ee35-61dd-f0a7-7495-a935e65a9ea4/mzaf_3615288117120060126.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a4/14/f1/a414f1b8-ea2f-41c5-035b-2dd0dfe2651b/192650353732_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/luminous-life/1401728276",
+      "artistUrl": "https://music.apple.com/in/artist/sacred-seeds/1307565352"
+    },
     "others": [
-      "Kalya Scintilla / Electronic"
+      "Sacred Seeds / Ambient",
+      "Sacred Seeds / Electronic"
     ]
   },
   "d3-bush-vaeya": {
-    "title": "Vaeya Downtempo",
+    "title": "Vaeya",
     "term": "Vaeya",
     "match": {
       "artistName": "Vaeya",
@@ -433,167 +408,170 @@
       "Vaeya / Dance"
     ]
   },
-  "d3-bush-lunatic": {
-    "title": "Functioning Lunatic",
-    "term": "Functioning Lunatic",
-    "match": null,
-    "others": [
-      "homestretchart / Alternative"
-    ]
-  },
-  "d3-bush-brewed": {
-    "title": "Brewed Awakening",
-    "term": "Brewed Awakening",
-    "match": null,
-    "others": [
-      "Lofi Watermelon, Living Coffee & lofi.dealer / Downtempo",
-      "Misty / New Age",
-      "Coffee House Classics, Kaffeehaus Musik & Pure Coffeehouse / Downtempo",
-      "Kitty.Drums / Alternative",
-      "Coffeehouse Background Music / Hip-Hop/Rap",
-      "CHILL BOOK / R&B/Soul"
-    ]
-  },
-  "d3-bush-nitin": {
-    "title": "Nitin",
-    "term": "Nitin",
+  "d3-bush-gonno": {
+    "title": "Gonno",
+    "term": "Gonno",
     "match": {
-      "artistName": "Nitin Mukesh, Alka Yagnik & Shabbir Kumar",
-      "trackName": "So Gaya Yeh Jahan",
-      "collectionName": "Tezaab (Original Motion Picture Soundtrack)",
-      "genre": "Bollywood",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/9b/b4/f09bb45c-8acd-c9de-af9e-527eac422e28/mzaf_11637050713814862881.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c4/89/33/c48933e6-e852-a83f-20fa-6e165fdfe586/8903431536792_cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/so-gaya-yeh-jahan/1117379266",
-      "artistUrl": "https://music.apple.com/in/artist/nitin-mukesh/19104228"
+      "artistName": "GONNO",
+      "trackName": "Obscurant",
+      "collectionName": "Obscurant - Single",
+      "genre": "Electronic",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/d5/7b/65/d57b65fc-0e44-225e-3735-ce36089ac2c5/mzaf_10181304483380308691.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/41/e5/15/41e51548-5afc-ee30-68fe-a1168157db0e/5414165070023.png/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/obscurant/977665632",
+      "artistUrl": "https://music.apple.com/in/artist/gonno/151095188"
     },
     "others": [
-      "Anirudh Ravichander, Dhvani Bhanushali & Tanishk Bagchi / Telugu",
-      "Nitin Mukesh, Alka Yagnik & Shabbir Kumar / Bollywood",
-      "Badshah & Neeti Mohan / Telugu",
-      "Mithoon, KK & Sonal Chauhan / Bollywood",
-      "Alyssa Mendonsa, Ravi Mishra & Shankar Mahadevan / Bollywood",
-      "Shweta Mohan, Siddharth Mahadevan & Shankar Mahadevan / Telugu"
+      "GONNO / Electronic",
+      "Nick Höppner & GONNO / Electronic",
+      "GONNO & Nick Höppner / Electronic"
     ]
   },
-  "d3-bush-braindrop": {
-    "title": "Braindrop",
-    "term": "Braindrop",
+  "d3-bush-notesic": {
+    "title": "Notesic",
+    "term": "Notesic",
     "match": {
-      "artistName": "Braindrop",
-      "trackName": "Flute in Fluid, Pt. 2",
-      "collectionName": "Peakadelic",
-      "genre": "Trance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3d/0e/f3/3d0ef304-6a36-35d6-441c-cc787d9b5bba/mzaf_7388295216998025662.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/c3/d1/96/c3d19679-0cfa-b010-db29-ac35df3c3ad7/887158394874_Cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/flute-in-fluid-pt-2/627075240",
-      "artistUrl": "https://music.apple.com/in/artist/braindrop/377857740"
+      "artistName": "Notesic",
+      "trackName": "This Thing That Thing",
+      "collectionName": "This Thing That Thing - Single",
+      "genre": "Dance",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a1/02/ae/a102aefa-f73f-525a-ac4b-bfcabdb060f0/mzaf_16349163118311658328.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/76/37/23/76372325-8c4d-f732-6fa2-37ef934b918e/859789712488_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/this-thing-that-thing/1752057430",
+      "artistUrl": "https://music.apple.com/in/artist/notesic/1661924142"
     },
     "others": [
-      "Braindrop / Trance",
-      "Braindrop / Dance",
-      "Braindrop & LuneCell / Dance"
+      "Notesic / Dance",
+      "Notesic / Electronic"
+    ]
+  },
+  "d3-bush-rafiki": {
+    "title": "Rafiki",
+    "term": "Rafiki",
+    "match": {
+      "artistName": "Rafiki",
+      "trackName": "New Shifts",
+      "collectionName": "New Shifts - Single",
+      "genre": "Dance",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/a7/7c/e9/a77ce99e-25ef-2b87-2847-dc99091b13c7/mzaf_289728587187342534.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c1/bb/83/c1bb8337-a5bd-bae3-84ee-223a71614c39/00_Cover_Art.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/new-shifts/1694232875",
+      "artistUrl": "https://music.apple.com/in/artist/rafiki/1531491195"
+    },
+    "others": [
+      "Rafiki / Dance",
+      "Hans Zimmer / Soundtrack",
+      "Rafiki / Electronic",
+      "Rafiki / Electronica",
+      "Zap Mama / Worldwide"
+    ]
+  },
+  "d3-bush-rennagade": {
+    "title": "Rennagade",
+    "term": "Rennagade",
+    "match": null,
+    "others": [
+      "Aaryan Shah / R&B/Soul",
+      "Axwell Λ Ingrosso / Dance",
+      "TSHA / Electronic",
+      "3rd Prototype, Harley Bird & Valentina Franco / Dance",
+      "Styx / Rock"
     ]
   },
   "d3-bush-hentai": {
-    "title": "Hentaicameraman",
-    "term": "Hentaicameraman",
+    "title": "Hentai Gang",
+    "term": "Hentai Gang",
     "match": {
-      "artistName": "Hentai Camera Man",
-      "trackName": "Parvati Calling",
-      "collectionName": "Make Goa Hentai Again",
-      "genre": "Alternative",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/aa/73/5baa73a1-7839-f954-efcc-c5af9d24a212/mzaf_505271339917445673.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/55/66/d6/5566d6be-4ecf-b71b-8b88-be82e18a6685/5063778992903_cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/parvati-calling/1836765372",
-      "artistUrl": "https://music.apple.com/in/artist/hentai-camera-man/1170173250"
+      "artistName": "HENTAI GANG",
+      "trackName": "Kankaku",
+      "collectionName": "Kankaku - Single",
+      "genre": "House",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/49/7d/01/497d015e-dae5-52c6-3bb2-4d5a6913b087/mzaf_9414156688604450818.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/41/6d/b5/416db58f-5452-f182-e8d1-fb442122bbf6/3617221784410_cover.png/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/kankaku/1704840194",
+      "artistUrl": "https://music.apple.com/in/artist/hentai-gang/1704782933"
     },
     "others": [
-      "Hentai Camera Man / Alternative",
-      "Hentai Camera Man & Fumi / Dance",
-      "Hentai Camera Man & Overdream / Electronic",
-      "Hentai Camera Man / Dance"
+      "Yurufuwa Gang & Hentai Camera / Trance",
+      "HENTAI GANG / House",
+      "Yurufuwa Gang, Hentai Camera & YOU THE ROCK ★ / Trance",
+      "Nmozzie / Comedy",
+      "Cigarettes After Sex / Alternative"
     ]
   },
-  "d3-bloom-snax": {
-    "title": "Snax",
-    "term": "Snax",
+  "d3-bloom-ez-riser": {
+    "title": "EZ Riser",
+    "term": "EZ Riser",
     "match": {
-      "artistName": "SNAX!",
-      "trackName": "SOM DO SOLAR (SLOWED)",
-      "collectionName": "SOM DO SOLAR - EP",
-      "genre": "Electronic",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/de/94/38/de9438b1-8ce9-5c76-6fd8-4d9b5f5dcef7/mzaf_16523948250030195572.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/db/1c/09/db1c09fc-b857-8102-3689-01944bb9401c/199538878226.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/som-do-solar-slowed/1840251610",
-      "artistUrl": "https://music.apple.com/in/artist/snax/1740022202"
-    },
-    "others": [
-      "SNAX! / Electronic",
-      "LVGHTER & SNAX! / Baile Funk"
-    ]
-  },
-  "d3-bloom-sahil": {
-    "title": "Sahil Madaan",
-    "term": "Sahil Madaan",
-    "match": {
-      "artistName": "Sahil Madaan",
-      "trackName": "Carl Goes Funky",
-      "collectionName": "Carl Goes Funky - Single",
+      "artistName": "EZ Riser",
+      "trackName": "Trippy Feet",
+      "collectionName": "Ganga Jamuna - Flavours of the East",
       "genre": "Dance",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0d/13/34/0d133422-61a3-6143-8d71-6eec4d8e005a/mzaf_4434221595252388409.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8e/1a/e1/8e1ae1ca-4c1c-af47-b582-ae400ce6bf67/00_Cover_Art.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/carl-goes-funky/1785839159",
-      "artistUrl": "https://music.apple.com/in/artist/sahil-madaan/1167074351"
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b4/4a/93/b44a9309-dab6-e834-af88-d6daa3a4f145/mzaf_17067468328124884790.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/0e/9b/dd/0e9bdd83-a5eb-247f-4781-987308bfed9b/00_Cover_Art.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/trippy-feet/1536416516",
+      "artistUrl": "https://music.apple.com/in/artist/ez-riser/1528169806"
     },
     "others": [
-      "Fake Tattoos, Sahil Madaan & Patrao / House",
-      "Fake Tattoos, Sahil Madaan, Patrao & Bhargav / House",
-      "Sahil Madaan / Dance",
-      "Sahil Madaan / House",
-      "Ansick & Sahil Madaan / Dance"
+      "EZ Riser / Dance"
     ]
   },
-  "d3-bloom-symbolico": {
-    "title": "Symbolico",
-    "term": "Symbolico",
+  "d3-bloom-kiss-nuka": {
+    "title": "Kiss Nuka",
+    "term": "Kiss Nuka",
     "match": {
-      "artistName": "Symbolico",
-      "trackName": "Perceiving All",
-      "collectionName": "Perceiving All",
-      "genre": "Electronica",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c4/4c/66/c44c6671-6b4d-b31c-c64c-24287d15de5b/mzaf_8010296918599922104.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/42/41/f7/4241f72e-8760-efd1-992e-84804889ea00/192641403156_Cover.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/perceiving-all/1488695437",
-      "artistUrl": "https://music.apple.com/in/artist/symbolico/606878699"
+      "artistName": "Kiss Nuka",
+      "trackName": "Mahamrityunjay Mantra",
+      "collectionName": "Mahamrityunjaya Mantra",
+      "genre": "Worldwide",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4a/ef/e5/4aefe5f3-d0fc-d300-eeb7-9a2725ec5c2d/mzaf_14836187057890638297.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fc/54/10/fc541083-9c7c-fc8a-33bb-1d7824774920/kn002.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/mahamrityunjay-mantra/1756676760",
+      "artistUrl": "https://music.apple.com/in/artist/kiss-nuka/1469188989"
     },
     "others": [
-      "Symbolico / Electronica",
-      "Symbolico / Dubstep",
-      "Symbolico / Electronic"
+      "Spitfire, Rakhis & Kiss Nuka / Hip-Hop/Rap",
+      "Kiss Nuka / Worldwide",
+      "Kiss Nuka / Electronic",
+      "Kaam Bhaari, Rakhis & Kiss Nuka / Indian"
     ]
   },
-  "d3-bloom-shtuby": {
-    "title": "Shtuby",
-    "term": "Shtuby",
+  "d3-bloom-playing-mandis": {
+    "title": "Playing Mandis",
+    "term": "Playing Mandis",
+    "match": null,
+    "others": [
+      "Juice WRLD / Hip-Hop/Rap",
+      "Shawn Mendes / Pop",
+      "Michael Bublé / Pop",
+      "Pitbull / Pop",
+      "Family Force 5 / Christmas"
+    ]
+  },
+  "d3-bloom-freedom-fighters": {
+    "title": "Freedom Fighters",
+    "term": "Freedom Fighters",
     "match": {
-      "artistName": "Shtuby",
-      "trackName": "Animals",
-      "collectionName": "VIP PACK",
-      "genre": "Electronic",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/a8/2d/94a82d1e-cd82-f8eb-21b1-6f9a02df4fef/mzaf_12348752243970878908.plus.aac.p.m4a",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a2/34/a3/a234a395-0de1-9ce0-216c-7d1d402f1e90/1306867.jpg/600x600bb.jpg",
-      "appleUrl": "https://music.apple.com/in/album/animals/6803364675",
-      "artistUrl": "https://music.apple.com/in/artist/shtuby/1137101573"
+      "artistName": "Freedom Fighters & Merkaba",
+      "trackName": "Moonlight Purpose",
+      "collectionName": "Moonlight Purpose - Single",
+      "genre": "Trance",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/de/5b/ac/de5bac23-c543-7806-268d-a1b5cd9f322d/mzaf_16346418591141987025.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/06/9c/c2/069cc26e-191c-aea5-c044-f868398b86f2/5057272340209_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/moonlight-purpose/1729862610",
+      "artistUrl": "https://music.apple.com/in/artist/freedom-fighters/138223826"
     },
     "others": [
-      "Shtuby / Electronic",
-      "DEKEL & Shtuby / Electronic",
-      "DEKEL & Shtuby / Trance"
+      "Freedom Fighters & Merkaba / Trance",
+      "Freedom Fighters & DEKEL / Trance",
+      "Merkaba & Freedom Fighters / Trance",
+      "Thomas Bergersen & Two Steps From Hell / Soundtrack",
+      "Astrix & Freedom Fighters / Dance",
+      "Freedom Fighters & Modus / Trance"
     ]
   },
   "d3-bloom-shanka": {
-    "title": "Shanka Tribe (ft. surprise act)",
+    "title": "Shanka Tribe",
     "term": "Shanka Tribe",
     "match": {
       "artistName": "Shanka Tribe",
@@ -609,6 +587,199 @@
       "Shanka Tribe / Alternative Folk",
       "Shanka Tribe / Indian Pop",
       "Shanka Tribe / Worldwide"
+    ]
+  },
+  "big7-salman-elahi": {
+    "title": "Salman Elahi",
+    "term": "Salman Elahi",
+    "match": {
+      "artistName": "Salman Elahi",
+      "trackName": "Pahadon Mein",
+      "collectionName": "Shaan - Single",
+      "genre": "Singer/Songwriter",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/48/ff/13/48ff13e4-9520-347d-05fd-6e019f05e03d/mzaf_12184063567366302942.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/cd/0e/19/cd0e190d-bb05-9e28-f0a9-d5a617d534bc/artwork.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/pahadon-mein/1496754750",
+      "artistUrl": "https://music.apple.com/in/artist/salman-elahi/1496130447"
+    },
+    "others": [
+      "Salman Elahi / Singer/Songwriter",
+      "Salman Elahi / Pop"
+    ]
+  },
+  "big7-shivhari": {
+    "title": "Shivhari",
+    "term": "Shivhari",
+    "match": {
+      "artistName": "Shiv-Hari",
+      "trackName": "Mangti Hai Pyasi Dharti",
+      "collectionName": "Parampara (Original Motion Picture Soundtrack)",
+      "genre": "Bollywood",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/89/fe/92/89fe92cf-ce63-5725-01fd-1f8ae2e8f2be/mzaf_7706913241716215540.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/d2/25/3a/d2253ab5-ed6b-40f5-52c0-3428174e7e14/191773221140.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/mangti-hai-pyasi-dharti/1329117569",
+      "artistUrl": "https://music.apple.com/in/artist/shiv-hari/157181543"
+    },
+    "others": [
+      "Shiv-Hari / Bollywood",
+      "Udit Narayan, Shiv-Hari & Anand Bakshi / Bollywood"
+    ]
+  },
+  "big7-soiri": {
+    "title": "Soiri",
+    "term": "Soiri",
+    "match": null,
+    "others": [
+      "Siri Xander & Arra Aria Khayal / Indian Pop",
+      "Arivu, Siri, Hanumankind, NJ & Kartik Shah / Hip-Hop/Rap",
+      "Siri Xander & Arun Gautham / Indian Pop",
+      "Siri Xander / Indian Pop"
+    ]
+  },
+  "big7-sub-t": {
+    "title": "Sub-T",
+    "term": "Sub-T",
+    "match": {
+      "artistName": "Sub*T",
+      "trackName": "Noises Started",
+      "collectionName": "Spring Skin - EP",
+      "genre": "Rock",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b0/b8/c5/b0b8c551-3853-4cfb-a9b6-23bc602fb327/mzaf_10334643601860528289.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7e/f8/64/7ef86424-d1d0-2065-90bd-5ef6bad62a65/196922983979_cover.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/noises-started/1764973000",
+      "artistUrl": "https://music.apple.com/in/artist/sub-t/1566746754"
+    },
+    "others": [
+      "Sub*T / Rock",
+      "Sub*T / Alternative",
+      "Diljit Dosanjh / Punjabi Pop"
+    ]
+  },
+  "big7-the-tapi-project": {
+    "title": "The Tapi Project",
+    "term": "Tapi Project",
+    "match": null,
+    "others": [
+      "The Tapi Project / Indian",
+      "The Tapi Project / Contemporary Jazz"
+    ]
+  },
+  "big7-treble-puns": {
+    "title": "Treble Puns",
+    "term": "Treble Puns",
+    "match": {
+      "artistName": "Treble Puns",
+      "trackName": "No Teacher's Pet",
+      "collectionName": "Sounds Like Treble - EP",
+      "genre": "Rock",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview113/v4/10/0d/a6/100da658-1159-bbe9-de74-0841a89e56d0/mzaf_7606872272087929650.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/40/f0/0e/40f00e82-130f-97d5-82a7-975f2e2b7567/artwork.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/no-teachers-pet/1506360942",
+      "artistUrl": "https://music.apple.com/in/artist/treble-puns/1506356639"
+    },
+    "others": [
+      "Treble Puns / Rock",
+      "Treble Puns / New Age"
+    ]
+  },
+  "big7-vedik": {
+    "title": "Vedik",
+    "term": "Vedik",
+    "match": {
+      "artistName": "Vedik",
+      "trackName": "Surge",
+      "collectionName": "Point of View Vol. 3",
+      "genre": "Electronic",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview113/v4/db/6f/64/db6f64a0-df39-abd7-a12d-b4d938784eab/mzaf_15420002441515085389.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/10/19/e5/1019e511-d305-343c-033a-de57d33b858c/8790001369191.png/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/surge/1636706274",
+      "artistUrl": "https://music.apple.com/in/artist/vedik/1507534977"
+    },
+    "others": [
+      "Rashim Anand / Pop",
+      "MC Amrit & Vedik / Hip-Hop/Rap",
+      "Ashant Anu & Vedik / Hip-Hop/Rap",
+      "Ashant Anu & Vedik / Old School Rap",
+      "Vedik / Electronic"
+    ]
+  },
+  "big7-vishnu-sharma": {
+    "title": "Vishnu Sharma",
+    "term": "Vishnu Sharma",
+    "match": {
+      "artistName": "Vishnu Sharma",
+      "trackName": "Boldo Na Zara",
+      "collectionName": "Chun",
+      "genre": "Worldwide",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/92/4e/18/924e188d-7cfe-5d96-b6f6-46c7139afa3d/mzaf_16601970518395570705.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/90/74/15/907415c8-b429-06f4-b105-b20bbc091c61/192914356578.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/boldo-na-zara/1448262066",
+      "artistUrl": "https://books.apple.com/in/author/vishnu-sharma/id582061905"
+    },
+    "others": [
+      "Vishnu Sharma / Worldwide",
+      "Chaitanya Kanhai, UD, Vishnu Sharma & Vishal Goswami / Devotional & Spiritual",
+      "Rishi Kumar & Sam Chandel / Indie Pop"
+    ]
+  },
+  "big7-xlr8r": {
+    "title": "XLR8R",
+    "term": "XLR8R",
+    "match": {
+      "artistName": "X.L.R.8.R",
+      "trackName": "Promise",
+      "collectionName": "Inner Oceans",
+      "genre": "Metal",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/Music2/v4/09/2a/30/092a302b-716d-99df-5e79-7f0ec4172873/mzaf_7036196020281038024.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/6e/06/55/6e0655f3-d109-9af8-d52e-e4c3860bb480/190394098735.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/promise/1066043425",
+      "artistUrl": "https://music.apple.com/in/artist/x-l-r-8-r/308886765"
+    },
+    "others": [
+      "DJ San / Electronic",
+      "Nick Callaghan / Trance",
+      "Orbit / Rock",
+      "X.L.R.8.R / Metal"
+    ]
+  },
+  "big7-yumvee": {
+    "title": "Yumvee",
+    "term": "Yumvee",
+    "match": null,
+    "others": [
+      "DYSTR1CT / Hip-Hop/Rap",
+      "Harry Gregson-Williams / Soundtrack",
+      "Gregory Reveret / Soundtrack",
+      "Wim Mertens / Classical"
+    ]
+  },
+  "big7-boy-in-a-room": {
+    "title": "Boy in a Room",
+    "term": "Boy in a Room",
+    "match": {
+      "artistName": "Boy in a room",
+      "trackName": "Sayali",
+      "collectionName": "Lucida / Sayali - Single",
+      "genre": "Electronic",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/28/e9/a8/28e9a881-965d-58c7-b3e5-786a1147722e/mzaf_8518619878813466403.plus.aac.p.m4a",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/cc/f8/18ccf8ce-e848-cbcf-270c-6474678e6441/3da09db3-cfbe-4d39-98ba-7cc6b6942290.jpg/600x600bb.jpg",
+      "appleUrl": "https://music.apple.com/in/album/sayali/1570232555",
+      "artistUrl": "https://music.apple.com/in/artist/boy-in-a-room/1348321423"
+    },
+    "others": [
+      "Boy in a room / Electronic"
+    ]
+  },
+  "big7-out-of-office": {
+    "title": "Out of Office",
+    "term": "Out of Office",
+    "match": null,
+    "others": [
+      "Seoul Mood / R&B/Soul",
+      "home grown / Electronica",
+      "Olive / Dance",
+      "Soul Wav / Hip-Hop/Rap",
+      "TA.KATO / Worldwide"
     ]
   }
 }

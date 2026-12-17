@@ -43,6 +43,7 @@ const timed = csv.map((line) => {
   }
 })
 
+const lineup7 = JSON.parse(readFileSync('scripts/lineup-7.json', 'utf8'))
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
 const allDay = ['Mime', 'Inner Sanctuary', 'Tree Climbing', 'Augmented Reality Ritual', 'Slacklining', 'Shimb', 'Treenets Making', 'Massage Therapy', 'Pickleball and outdoor games']
@@ -51,6 +52,7 @@ const allDay = ['Mime', 'Inner Sanctuary', 'Tree Climbing', 'Augmented Reality R
 const tba = [
   ...['Aqua Sound Bath', 'Beatboxing and Body Percussion', 'Birdwatching, Herping and Nature Walk', 'Didgeridoo Making', 'Intro to DJing', 'Kalaripayattu', 'Livecoding', 'Permaculture', 'Zine Making and Poetry'].map((t) => [t, 'workshop']),
   ...['VR Experience', 'Farm to Table Food', 'Recovery Zone', 'Sound Meditation', 'NSDR', 'Kids Zone'].map((t) => [t, 'experience']),
+  ...lineup7.tba.map((t) => [t, 'music']),
   ...['AI and Technology', 'Entrepreneurship', 'Mental Health', 'Social Impact', 'Relationships', 'Gender and Sexuality', 'Sustainability'].map((t) => [t, 'conversation']),
 ].map(([title, category]) => ({ id: `big7-${slug(title)}`, stage_id: null, day: null, slot: 'tba', starts_at: null, ends_at: null, title, category, edition: '7.0', approx_time: false }))
 
@@ -79,5 +81,5 @@ const count = (pred) => items.filter(pred).length
 console.log(`stages: ${stages.length}`)
 console.log(`items: ${items.length} (timed ${timed.length}, all-day ${allDay.length}, BiG 7.0 TBA ${tba.length})`)
 console.log(`music: ${count((i) => i.category === 'music')}, workshops: ${count((i) => i.category === 'workshop')}, experiences: ${count((i) => i.category === 'experience')}, conversations: ${count((i) => i.category === 'conversation')}`)
-const badMusic = items.filter((i) => i.category === 'music' && !['bloom', 'bush'].includes(i.stage_id))
+const badMusic = items.filter((i) => i.category === 'music' && i.slot === 'timed' && !['bloom', 'bush'].includes(i.stage_id))
 if (badMusic.length) throw new Error(`Music outside Bloom/Bush: ${badMusic.map((i) => i.id).join(', ')}`)
