@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
-import { CloseIcon, LeafIcon } from '../components/icons'
+import { CloseIcon, LeafIcon, PauseIcon, PlayIcon } from '../components/icons'
+import { MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { AMENITIES, GATE, MAP_H, MAP_W, STAGE_POS, placeOf, type Amenity, type AmenityKind, type Point } from '../data/site'
@@ -10,8 +11,9 @@ import { walkMinutes } from '../data/walk'
 import { DAY_LABEL, timeIST } from '../lib/format'
 import { festivalDay, getNow } from '../lib/now'
 import { usePlan } from '../lib/plan'
-import { dayMinutes, endMin, startMin } from '../lib/schedule'
-import type { Stage } from '../lib/types'
+import { dayMinutes, endMin, minLabel, startMin } from '../lib/schedule'
+import { stopPreview, togglePreview, usePreviewState, useStopPreviewOnLeave } from '../lib/usePreview'
+import type { ProgrammeItem, Stage } from '../lib/types'
 import { useProgramme } from '../lib/useProgramme'
 
 /* ---------------------------------------------------------------------------------------------
@@ -21,6 +23,15 @@ import { useProgramme } from '../lib/useProgramme'
  * ------------------------------------------------------------------------------------------- */
 
 type View = { x: number; y: number; k: number }
+type Time = { day: 1 | 2 | 3; min: number }
+type Live = { item: ProgrammeItem; p: number }
+/** A walk between two picks in your plan, in order. */
+type Leg = { a: string; b: string; walk: number; gap: number; tight: boolean; past: boolean }
+
+const DAY_SHORT = { 1: 'Fri 5', 2: 'Sat 6', 3: 'Sun 7' } as const
+const SLIDER_FROM = 6 * 60 // 6 AM
+const SLIDER_TO = 27 * 60 // 3 AM the next morning
+const BOTTOM_BAR = 136 // time bar
 type Layer = 'all' | 'stages' | AmenityKind
 
 const LAYERS: { id: Layer; label: string }[] = [
@@ -44,6 +55,46 @@ export function MapScreen() {
   const amenityId = params.get('spot')
   const from = params.get('from')
   const [layer, setLayer] = useState<Layer>('all')
+  const { items } = useProgramme()
+  const plan = usePlan()
+  useStopPreviewOnLeave()
+
+  // The map's clock: now during the festival, else Friday evening. The slider moves it.
+  const realNow = getNow()
+  const today = festivalDay(realNow)
+  const nowMin = today ? dayMinutes(realNow.toISOString(), today) : null
+  const [time, setTime] = useState<Time>(() => (today && nowMin != null ? { day: today, min: nowMin } : { day: 1, min: 19 * 60 }))
+  const atNow = today === time.day && nowMin != null && Math.abs(time.min - nowMin) < 8
+
+  // What's on at each stage at that time, and how far through it is.
+  const live = useMemo(() => {
+    const out: Record<string, Live> = {}
+    for (const i of items) {
+      if (i.slot !== 'timed' || i.day !== time.day || !i.stage_id || i.cancelled) continue
+      const a = startMin(i)
+      const b = endMin(i)
+      if (a <= time.min && time.min < b) out[i.stage_id] = { item: i, p: (time.min - a) / (b - a) }
+    }
+    return out
+  }, [items, time])
+
+  // Tonight's trail: your picks that day, in order, as walks between stages.
+  const picks = useMemo(
+    () => items.filter((i) => i.slot === 'timed' && i.day === time.day && plan.includes(i.id) && i.stage_id).sort((a, b) => startMin(a) - startMin(b)),
+    [items, plan, time.day],
+  )
+  const legs = useMemo(() => {
+    const out: Leg[] = []
+    for (let n = 1; n < picks.length; n++) {
+      const prev = picks[n - 1]
+      const next = picks[n]
+      if (prev.stage_id === next.stage_id) continue
+      const walk = walkMinutes(prev.stage_id, next.stage_id)
+      const gap = startMin(next) - endMin(prev)
+      out.push({ a: prev.stage_id!, b: next.stage_id!, walk, gap, tight: gap < walk, past: startMin(next) <= time.min })
+    }
+    return out
+  }, [picks, time.min])
 
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 390, h: 700 })
@@ -52,12 +103,12 @@ export function MapScreen() {
   const fitted = useRef(false)
 
   const panelOpen = !!selected || !!amenityId
-  const bottomInset = panelOpen ? Math.round(size.h * 0.42) : 24
+  const bottomInset = selected ? Math.round(size.h * 0.42) : panelOpen ? 120 : BOTTOM_BAR
 
   const fitView = useCallback(
     (w = size.w, h = size.h): View => {
-      const k = Math.min((w - 24) / MAP_W, (h - TOP - 24) / MAP_H)
-      return { k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - 24 - MAP_H * k) / 2 }
+      const k = Math.min((w - 24) / MAP_W, (h - TOP - BOTTOM_BAR) / MAP_H)
+      return { k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - BOTTOM_BAR - MAP_H * k) / 2 }
     },
     [size],
   )
@@ -90,8 +141,8 @@ export function MapScreen() {
       setSize({ w, h })
       if (!fitted.current) {
         fitted.current = true
-        const k = Math.min((w - 24) / MAP_W, (h - TOP - 24) / MAP_H)
-        setView({ k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - 24 - MAP_H * k) / 2 })
+        const k = Math.min((w - 24) / MAP_W, (h - TOP - BOTTOM_BAR) / MAP_H)
+        setView({ k, x: (w - MAP_W * k) / 2, y: TOP + (h - TOP - BOTTOM_BAR - MAP_H * k) / 2 })
       }
     }
     measure()
@@ -120,6 +171,7 @@ export function MapScreen() {
     if (stageId) next.set('stage', stageId)
     if (spot) next.set('spot', spot)
     setParams(next, { replace: true })
+    if (!stageId) stopPreview()
   }
 
   /* ---------- gestures: drag, pinch, wheel ---------- */
@@ -239,6 +291,7 @@ export function MapScreen() {
   const routeEnd = selected ? placeOf(selected) : null
   const walk = from && selected ? walkMinutes(from, selected) : 0
   const fromName = from === 'gate' ? 'the entry gate' : stages.find((s) => s.id === from)?.name
+  const showTrail = !routeStart && !panelOpen && (layer === 'all' || layer === 'stages') && legs.length > 0
 
   return (
     <div
@@ -267,6 +320,8 @@ export function MapScreen() {
         onClick={() => panelOpen && select(null)}
       >
         <SiteArt />
+        {Object.entries(live).map(([id, l]) => STAGE_POS[id] && <LiveGlow key={id} at={STAGE_POS[id]} color={stages.find((s) => s.id === id)?.color ?? '#D4B06A'} big={id === 'bloom'} seed={l.item.id} />)}
+        {showTrail && <Trail legs={legs} k={view.k} />}
         {routeStart && routeEnd && <Route a={routeStart} b={routeEnd} k={view.k} />}
       </svg>
 
@@ -278,7 +333,7 @@ export function MapScreen() {
         {stages.map((s) => {
           const p = STAGE_POS[s.id]
           if (!p) return null
-          return <StagePin key={s.id} stage={s} pos={toScreen(p)} trans={trans} opacity={dim('stage')} active={selected === s.id} onTap={() => select(s.id)} />
+          return <StagePin key={s.id} stage={s} pos={toScreen(p)} trans={trans} opacity={dim('stage')} active={selected === s.id} live={live[s.id]} onTap={() => select(s.id)} />
         })}
         {routeStart && routeEnd && walk > 0 && (
           <div
@@ -288,6 +343,16 @@ export function MapScreen() {
             {walk} min walk
           </div>
         )}
+        {showTrail &&
+          trailLabels(legs).map((l) => (
+            <div
+              key={`${l.a}-${l.b}`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow-lg ${l.tight ? 'bg-terracotta text-ink' : 'bg-gold text-ink'}`}
+              style={{ ...toScreen(curveMid(STAGE_POS[l.a], STAGE_POS[l.b])), transition: trans, opacity: l.past ? 0.45 : 1 }}
+            >
+              {l.gap < 0 ? `Clash · ${l.walk} min walk` : l.tight ? `Tight · ${l.walk} min walk` : `${l.walk} min`}
+            </div>
+          ))}
       </div>
 
       {/* Top: logo, note, layer chips. */}
@@ -317,7 +382,7 @@ export function MapScreen() {
       <div
         data-overlay
         className="absolute right-3 z-10 flex flex-col gap-2 transition-[bottom] duration-300"
-        style={{ bottom: panelOpen ? (selected ? size.h * 0.42 + 12 : 96) : 16 }}
+        style={{ bottom: panelOpen ? (selected ? size.h * 0.42 + 12 : 96) : BOTTOM_BAR + 4 }}
       >
         <MapButton label="Zoom in" onClick={() => zoomBy(1.4)}>
           <path d="M12 5v14M5 12h14" />
@@ -337,9 +402,22 @@ export function MapScreen() {
       </div>
 
       {selected && (
-        <StagePanel stageId={selected} walk={walk} fromName={fromName} onClose={() => select(null)} />
+        <StagePanel stageId={selected} walk={walk} fromName={fromName} time={time} atNow={atNow} onClose={() => select(null)} />
       )}
-      {!selected && amenityId && <AmenityPanel a={AMENITIES.find((a) => a.id === amenityId)} onClose={() => select(null)} />}
+      {!selected && amenityId && (
+        <AmenityPanel a={AMENITIES.find((a) => a.id === amenityId)} onClose={() => select(null)} />
+      )}
+      {!panelOpen && (
+        <BottomBar
+          time={time}
+          setTime={setTime}
+          today={today}
+          nowMin={nowMin}
+          atNow={atNow}
+          liveCount={Object.keys(live).length}
+          stops={picks.length}
+        />
+      )}
     </div>
   )
 }
@@ -348,23 +426,25 @@ export function MapScreen() {
 /** Stages near the right edge show their name on the left, so it isn't cut off. */
 const LABEL_LEFT = new Set(['maya'])
 
-function StagePin({ stage, pos, trans, opacity, active, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; onTap: () => void }) {
+function StagePin({ stage, pos, trans, opacity, active, live, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; live?: Live; onTap: () => void }) {
   return (
     <button
       data-overlay
       onClick={onTap}
-      aria-label={`${stage.name}: see what's on`}
+      aria-label={live ? `${stage.name}: ${live.item.title} is on` : `${stage.name}: see what's on`}
       className={`pointer-events-auto absolute flex min-h-11 -translate-y-1/2 items-center gap-1.5 ${LABEL_LEFT.has(stage.id) ? '-translate-x-[calc(100%-22px)] flex-row-reverse' : '-translate-x-[22px]'}`}
       style={{ ...pos, transition: `${trans}${trans === 'none' ? '' : ', opacity 200ms'}`, opacity }}
     >
       <span
-        className={`flex h-11 w-11 items-center justify-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.55)] ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.55)] ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
         style={{ background: stage.color }}
       >
         <StageMark id={stage.id} color="#161D13" className="h-6 w-6" />
+        {live && <ProgressRing p={live.p} color={stage.color} />}
       </span>
-      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold shadow ${active ? 'bg-text text-ink' : 'bg-bg/85 text-text'}`}>
-        {shortName(stage)}
+      <span className={`flex max-w-[132px] flex-col rounded-2xl px-2 py-0.5 shadow ${LABEL_LEFT.has(stage.id) ? 'items-end' : ''} ${active ? 'bg-text text-ink' : 'bg-bg/85 text-text'}`}>
+        <span className="whitespace-nowrap text-[13px] font-bold leading-tight">{shortName(stage)}</span>
+        {live && <span className={`max-w-full truncate text-[13px] leading-tight ${active ? 'text-ink/80' : 'text-text-soft'}`}>{live.item.title}</span>}
       </span>
     </button>
   )
@@ -451,21 +531,24 @@ function MapButton({ label, onClick, children }: { label: string; onClick: () =>
 }
 
 /* ---------- panels ---------- */
-function StagePanel({ stageId, walk, fromName, onClose }: { stageId: string; walk: number; fromName?: string; onClose: () => void }) {
+function StagePanel({ stageId, walk, fromName, time, atNow, onClose }: { stageId: string; walk: number; fromName?: string; time: Time; atNow: boolean; onClose: () => void }) {
   const { items, stages } = useProgramme()
   const plan = usePlan()
   const openItem = useOpenItem()
   const stage = stages.find((s) => s.id === stageId)
-  const now = getNow()
-  const today = festivalDay(now)
-  const [day, setDay] = useState<1 | 2 | 3>(today ?? 1)
-  const nowM = today === day ? dayMinutes(now.toISOString(), day) : null
+  const today = festivalDay(getNow())
+  const [day, setDay] = useState<1 | 2 | 3>(time.day)
+  // "Now" follows the map's clock, so the time slider and this list agree.
+  const nowM = time.day === day ? time.min : null
 
   const list = useMemo(
     () => items.filter((i) => i.stage_id === stageId && i.day === day && i.slot === 'timed').sort((a, b) => startMin(a) - startMin(b)),
     [items, stageId, day],
   )
   const allDay = items.filter((i) => i.stage_id === stageId && i.day === day && i.slot !== 'timed')
+  const onNow = nowM == null ? undefined : list.find((i) => startMin(i) <= nowM && endMin(i) > nowM)
+  const upNext = nowM == null ? undefined : list.find((i) => startMin(i) > nowM)
+  const peek = stage?.is_music ? (onNow ?? upNext) : undefined
   const listRef = useRef<HTMLUListElement>(null)
 
   // Scroll to what's on now (or next) when the panel opens during the festival.
@@ -507,6 +590,7 @@ function StagePanel({ stageId, walk, fromName, onClose }: { stageId: string; wal
           <CloseIcon className="h-6 w-6" />
         </button>
       </header>
+      {peek && MUSIC[peek.id]?.preview && <SoundPeek item={peek} on={peek === onNow} atNow={atNow} />}
       <div className="flex gap-1.5 px-4 pb-2">
         {([1, 2, 3] as const).map((d) => (
           <button
@@ -541,7 +625,9 @@ function StagePanel({ stageId, walk, fromName, onClose }: { stageId: string; wal
               >
                 <span className={`w-[68px] shrink-0 font-serif text-[14px] font-semibold ${saved ? 'text-ink' : 'text-text-soft'}`}>{timeIST(i.starts_at!)}</span>
                 <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{i.title}</span>
-                {live && <span className="shrink-0 rounded-full bg-terracotta-fill px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-paper">Now</span>}
+                {live && (
+                  <span className="shrink-0 rounded-full bg-terracotta-fill px-2 py-0.5 text-[13px] font-bold text-paper">{atNow ? 'Now' : 'On'}</span>
+                )}
                 {saved && <LeafIcon className="h-4 w-4 shrink-0 text-ink/80" />}
               </button>
             </li>
@@ -739,5 +825,151 @@ function SiteArt() {
         </g>
       ))}
     </g>
+  )
+}
+
+/* ---------- living map: live glow, trail, sound peek, clock, quick actions ---------- */
+function ProgressRing({ p, color }: { p: number; color: string }) {
+  const r = 26
+  const c = 2 * Math.PI * r
+  return (
+    <svg viewBox="0 0 60 60" className="pointer-events-none absolute -inset-2 h-[60px] w-[60px] -rotate-90" aria-hidden>
+      <circle cx="30" cy="30" r={r} fill="none" stroke="#161D13" strokeOpacity="0.55" strokeWidth="3" />
+      <circle cx="30" cy="30" r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${c * Math.max(0.02, p)} ${c}`} />
+    </svg>
+  )
+}
+
+/** A soft pool of the stage's colour while a set is on. Breathes slowly; still under reduced motion. */
+function LiveGlow({ at, color, big, seed }: { at: Point; color: string; big: boolean; seed: string }) {
+  const id = `glow-${seed}`
+  const r = big ? 150 : 120
+  return (
+    <g>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0" stopColor={color} stopOpacity="0.55" />
+          <stop offset="0.45" stopColor={color} stopOpacity="0.2" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx={at.x} cy={at.y} r={r} fill={`url(#${id})`} className="live-glow" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+    </g>
+  )
+}
+
+/** One label per pair of stages (going back and forth would stack them): the next walk you'll make. */
+function trailLabels(legs: Leg[]): Leg[] {
+  const byPair = new Map<string, Leg>()
+  for (const l of legs) {
+    const key = [l.a, l.b].sort().join('|')
+    const had = byPair.get(key)
+    if (!had || (had.past && !l.past)) byPair.set(key, l)
+  }
+  return [...byPair.values()]
+}
+
+/** Your picks for the day as a dotted gold path, stage to stage. Walks already made fade back. */
+function Trail({ legs, k }: { legs: Leg[]; k: number }) {
+  const s = 1 / Math.max(k, 0.3)
+  return (
+    <g>
+      {legs.map((l, n) => {
+        const a = STAGE_POS[l.a]
+        const b = STAGE_POS[l.b]
+        const c = curveCtrl(a, b)
+        const d = `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
+        const color = l.tight ? '#E08462' : '#D4B06A'
+        return (
+          <g key={n} opacity={l.past ? 0.4 : 1}>
+            <path d={d} fill="none" stroke={color} strokeOpacity="0.22" strokeWidth={12 * s} strokeLinecap="round" />
+            <path d={d} fill="none" stroke={color} strokeWidth={5 * s} strokeLinecap="round" strokeDasharray={`${0.5 * s} ${11 * s}`} />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+/** Tap a music stage and hear who's on (or next): the nearest thing to walking past it. */
+function SoundPeek({ item, on, atNow }: { item: ProgrammeItem; on: boolean; atNow: boolean }) {
+  const m = MUSIC[item.id]!
+  const { playing, progress } = usePreviewState(item.id)
+  const lead = on ? (atNow ? 'On now' : 'On then') : `Next, ${timeIST(item.starts_at!)}`
+  return (
+    <button
+      onClick={() => togglePreview(item.id, m.preview, 'map')}
+      aria-label={playing ? `Pause ${item.title}` : `Hear ${item.title}`}
+      className="relative mx-4 mb-2 flex min-h-12 items-center gap-3 overflow-hidden rounded-2xl bg-bg/60 px-2 py-1.5 text-left"
+    >
+      <span className="absolute inset-y-0 left-0 bg-gold/15" style={{ width: `${progress * 100}%` }} aria-hidden />
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-ink">
+        {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="block text-[13px] text-text-soft">{lead}</span>
+        <span className="block truncate text-[15px] font-semibold text-text">
+          {item.title} <span className="font-normal text-text-soft">· “{m.track}”</span>
+        </span>
+      </span>
+    </button>
+  )
+}
+
+function BottomBar(props: {
+  time: Time
+  setTime: (t: Time) => void
+  today: 1 | 2 | 3 | null
+  nowMin: number | null
+  atNow: boolean
+  liveCount: number
+  stops: number
+}) {
+  const { time, setTime, today, nowMin, atNow, liveCount, stops } = props
+  const min = Math.min(SLIDER_TO, Math.max(SLIDER_FROM, time.min))
+  const status = liveCount ? `${liveCount} ${liveCount === 1 ? 'stage' : 'stages'} on` : 'Quiet hour'
+  return (
+    <div data-overlay className="absolute inset-x-0 bottom-0 z-10 px-3 pb-3">
+      <div className="rounded-2xl border border-line bg-surface/95 px-3 pb-1 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.4)] backdrop-blur">
+        <div className="flex items-center gap-2">
+          <div role="radiogroup" aria-label="Festival day" className="flex shrink-0 gap-0.5">
+            {([1, 2, 3] as const).map((d) => (
+              <button
+                key={d}
+                role="radio"
+                aria-checked={time.day === d}
+                onClick={() => setTime({ day: d, min })}
+                className={`min-h-11 whitespace-nowrap rounded-full px-2 text-[13px] font-medium ${time.day === d ? 'bg-text text-ink' : 'text-text-soft'}`}
+              >
+                {DAY_SHORT[d]}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto min-w-0 text-right">
+            <p className="font-serif text-[17px] font-semibold leading-tight text-text">{atNow ? 'Now' : minLabel(min)}</p>
+            <p className="truncate text-[13px] leading-tight text-text-soft">
+              {status}
+              {stops > 1 && <span className="text-gold"> · your trail</span>}
+            </p>
+          </div>
+          {today && nowMin != null && !atNow && (
+            <button onClick={() => setTime({ day: today, min: nowMin })} className="min-h-11 shrink-0 rounded-full bg-gold px-3 text-[13px] font-bold text-ink">
+              Now
+            </button>
+          )}
+        </div>
+        <input
+          type="range"
+          min={SLIDER_FROM}
+          max={SLIDER_TO}
+          step={15}
+          value={min}
+          onChange={(e) => setTime({ day: time.day, min: Number(e.target.value) })}
+          aria-label="Time of day"
+          aria-valuetext={`${DAY_LABEL[time.day]}, ${minLabel(min)}`}
+          className="time-slider h-11 w-full"
+        />
+      </div>
+    </div>
   )
 }

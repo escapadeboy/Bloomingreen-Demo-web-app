@@ -267,3 +267,46 @@ html.night body {
 @container (max-height: 470px) {
   .glyph-tile { display: none; }
 }
+
+/* Map: a live stage breathes slowly. Reduced motion keeps the glow, without the breathing. */
+@keyframes live-glow {
+  0%, 100% { opacity: 0.75; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.live-glow {
+  animation: live-glow 7s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+/* Map time slider: a slim track with a big, easy thumb. */
+.time-slider {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.time-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+.time-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+.time-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.time-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  border: 3px solid var(--color-bg);
+}
