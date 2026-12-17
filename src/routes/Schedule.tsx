@@ -262,7 +262,8 @@ export function Schedule() {
           <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         )}
       </motion.div>
-      <div aria-hidden className="h-20" />
+      {/* The 7.0 lineup is real, the times are not yet: say so where people read times. */}
+      <p className="px-6 pb-20 pt-6 text-center text-[13px] text-text-muted">Demo · sample times, not the official schedule. Official times will come from BiG.</p>
     </div>
   )
 }

@@ -31,7 +31,7 @@ type Leg = { a: string; b: string; walk: number; gap: number; tight: boolean; pa
 const DAY_SHORT = { 1: 'Fri 5', 2: 'Sat 6', 3: 'Sun 7' } as const
 const SLIDER_FROM = 6 * 60 // 6 AM
 const SLIDER_TO = 27 * 60 // 3 AM the next morning
-const BOTTOM_BAR = 136 // time bar
+const BOTTOM_BAR = 156 // time bar
 type Layer = 'all' | 'stages' | AmenityKind
 
 const LAYERS: { id: Layer; label: string }[] = [
@@ -994,6 +994,7 @@ function BottomBar(props: {
           aria-valuetext={`${DAY_LABEL[time.day]}, ${minLabel(min)}`}
           className="time-slider h-11 w-full"
         />
+        <p className="-mt-1 pb-1 text-center text-[13px] text-text-muted">Demo · sample times, not the official schedule</p>
       </div>
     </div>
   )

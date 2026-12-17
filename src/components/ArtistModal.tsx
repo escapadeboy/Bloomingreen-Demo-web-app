@@ -246,7 +246,10 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
             {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
           </p>
           <h2 className="mt-1 text-[26px] leading-[1.1] text-text">{item.title}</h2>
-          <p className="mt-1 text-[15px] text-text-soft">{whenWhere(item, undefined, true)}</p>
+          <p className="mt-1 text-[15px] text-text-soft">
+            {whenWhere(item, undefined, true)}
+            {item.slot === 'timed' && <span className="text-text-muted"> · sample time</span>}
+          </p>
           {item.previous_starts_at && item.previous_starts_at !== item.starts_at && (
             <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-terracotta-fill px-2.5 py-0.5 text-[13px] font-semibold text-paper">
               Moved · was {timeIST(item.previous_starts_at)}
