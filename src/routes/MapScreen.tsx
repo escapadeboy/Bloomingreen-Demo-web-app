@@ -358,7 +358,7 @@ export function MapScreen() {
         {stages.map((s) => {
           const p = STAGE_POS[s.id]
           if (!p) return null
-          return <StagePin key={s.id} stage={s} pos={toScreen(p)} trans={trans} opacity={dim('stage')} active={selected === s.id} live={live[s.id]} onTap={() => select(s.id)} />
+          return <StagePin key={s.id} stage={s} pos={toScreen(p)} trans={trans} opacity={dim('stage')} active={selected === s.id} live={live[s.id]} showAct={view.k >= 0.3} onTap={() => select(s.id)} />
         })}
         {routeStart && routeEnd && walk > 0 && (
           <div
@@ -451,7 +451,7 @@ export function MapScreen() {
 /** Stages near the right edge show their name on the left, so it isn't cut off. */
 const LABEL_LEFT = new Set(['maya'])
 
-function StagePin({ stage, pos, trans, opacity, active, live, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; live?: Live; onTap: () => void }) {
+function StagePin({ stage, pos, trans, opacity, active, live, showAct, onTap }: { stage: Stage; pos: { left: number; top: number }; trans: string; opacity: number; active: boolean; live?: Live; showAct: boolean; onTap: () => void }) {
   return (
     <button
       data-pin
@@ -469,7 +469,7 @@ function StagePin({ stage, pos, trans, opacity, active, live, onTap }: { stage: 
       </span>
       <span className={`flex max-w-[132px] flex-col rounded-2xl px-2 py-0.5 shadow ${LABEL_LEFT.has(stage.id) ? 'items-end' : ''} ${active ? 'bg-text text-ink' : 'bg-bg/85 text-text'}`}>
         <span className="whitespace-nowrap text-[13px] font-bold leading-tight">{shortName(stage)}</span>
-        {live && <span className={`max-w-full truncate text-[13px] leading-tight ${active ? 'text-ink/80' : 'text-text-soft'}`}>{live.item.title}</span>}
+        {live && showAct && <span className={`max-w-full truncate text-[13px] leading-tight ${active ? 'text-ink/80' : 'text-text-soft'}`}>{live.item.title}</span>}
       </span>
     </button>
   )

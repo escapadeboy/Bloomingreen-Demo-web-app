@@ -92,6 +92,10 @@ export function SharedPlan() {
           <button onClick={() => navigate('/schedule')} className="flex h-14 w-full items-center justify-center gap-2 rounded-full border border-gold text-[17px] font-semibold text-gold">
             <CheckIcon className="h-5 w-5" /> Added. See my plan
           </button>
+        ) : !picks.length ? (
+          <Link to="/discover" className="flex h-14 w-full items-center justify-center rounded-full bg-gold text-[17px] font-semibold text-ink">
+            Discover acts
+          </Link>
         ) : (
           <button
             disabled={!fresh.length}
