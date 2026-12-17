@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { CheckIcon } from './icons'
 import { LeafBurst, haptic } from './LeafBurst'
@@ -43,41 +43,33 @@ export function AddToggle({
         animate={{
           backgroundColor: saved ? (onInk ? '#161D13' : '#D4B06A') : 'rgba(22,29,19,0.55)',
           boxShadow: saved ? '0 0 0 2px rgba(212,176,106,0)' : 'inset 0 0 0 2px #D4B06A',
-          scale: saved ? [1, 1.22, 1] : 1,
-        }}
+                  }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
       >
-        <AnimatePresence initial={false} mode="popLayout">
-          {saved ? (
-            <motion.span
-              key="tick"
-              initial={{ rotate: -90, scale: 0.3, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={{ rotate: 90, scale: 0.3, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 600, damping: 26 }}
-              className={onInk ? 'text-gold' : 'text-ink'}
-            >
-              <CheckIcon className="h-[18px] w-[18px]" />
-            </motion.span>
-          ) : (
-            <motion.svg
-              key="plus"
-              viewBox="0 0 24 24"
-              className="h-[18px] w-[18px] text-gold"
-              initial={{ rotate: 45, scale: 0.3, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={{ rotate: 45, scale: 0.3, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 600, damping: 26 }}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.6}
-              strokeLinecap="round"
-              aria-hidden
-            >
-              <path d="M12 5v14M5 12h14" />
-            </motion.svg>
-          )}
-        </AnimatePresence>
+        {/* Both icons sit on the same centre; the plus fades out as the tick fades in. */}
+        <motion.svg
+          viewBox="0 0 24 24"
+          className="absolute h-[18px] w-[18px] text-gold"
+          initial={false}
+          animate={{ opacity: saved ? 0 : 1, scale: saved ? 0.6 : 1 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          aria-hidden
+        >
+          <path d="M12 5v14M5 12h14" />
+        </motion.svg>
+        <motion.span
+          className={`absolute flex items-center justify-center ${onInk ? 'text-gold' : 'text-ink'}`}
+          initial={false}
+          animate={{ opacity: saved ? 1 : 0, scale: saved ? 1 : 0.6 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          aria-hidden
+        >
+          <CheckIcon className="h-[18px] w-[18px]" />
+        </motion.span>
       </motion.span>
       <LeafBurst burst={burst} spread={0.45} />
     </button>
