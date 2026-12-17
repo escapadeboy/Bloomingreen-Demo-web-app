@@ -12,16 +12,17 @@ import { ProgrammeProvider } from './lib/useProgramme'
 import { startAlerts } from './lib/alerts'
 import { startNotice } from './lib/notice'
 import { logOpenOnce } from './lib/events'
-import { syncAllPicks } from './lib/plan'
+import { getPlan, syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
 import { Schedule } from './routes/Schedule'
-import { Welcome } from './routes/Welcome'
+import { WELCOME_SEEN_KEY, Welcome } from './routes/Welcome'
 
 function Home() {
   // `npm run dev:organiser` serves the dashboard on its own address (localhost:5181).
   if (import.meta.env.MODE === 'organiser') return <Navigate to={`/organiser${location.hash}`} replace />
-  // Everyone lands on the welcome screen; its button adapts for people with a plan.
+  // First visit: the welcome screen. After that, straight into the app (`/welcome` shows it again).
+  if (localStorage.getItem(WELCOME_SEEN_KEY)) return <Navigate to={getPlan().length ? '/schedule' : '/discover'} replace />
   return <Welcome />
 }
 
