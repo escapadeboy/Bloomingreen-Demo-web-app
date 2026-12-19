@@ -273,20 +273,17 @@ export function Discover() {
                   setHinted(true)
                 }}
               />
+              {/* Next: a small key on the right, where the thumb swipes. Its chevron drifts up (the swipe direction). */}
+              {deck.length > 1 && (
+                <button
+                  onClick={() => go(1)}
+                  aria-label="Next act"
+                  className="absolute bottom-2 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-text/20 bg-bg/60 text-text-soft backdrop-blur-sm"
+                >
+                  <ChevronDownIcon className="h-5 w-5 rotate-180 motion-safe:animate-[nudge-up_2.4s_ease-in-out_infinite]" />
+                </button>
+              )}
             </div>
-            {/* A sliver of the next card peeks up from below: swipe up for it. */}
-            {deck.length > 1 && (
-              <div aria-hidden className="mx-auto h-2.5 w-[78%] rounded-t-2xl border border-b-0 border-line bg-surface/70" />
-            )}
-            {/* A small chevron that drifts down and back: more cards below. */}
-            <div aria-hidden className="flex justify-center text-text-muted">
-              <ChevronDownIcon className="h-5 w-5 opacity-70 motion-safe:animate-[nudge_2.4s_ease-in-out_infinite]" />
-            </div>
-            {index === 0 && (
-              <p className="text-center text-[13px] text-text-muted">
-                Swipe up for the next one
-              </p>
-            )}
             <ActionBar key={current.id} item={current} color={stageById[current.stage_id ?? '']?.color ?? CAT_COLOR[current.category]} onToggle={toggleSave} />
           </>
         ) : (

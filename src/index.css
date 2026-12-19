@@ -310,3 +310,9 @@ html.night body {
   background: var(--color-gold);
   border: 3px solid var(--color-bg);
 }
+
+/* Discover: the Next key's chevron drifts up, the way you swipe. */
+@keyframes nudge-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}

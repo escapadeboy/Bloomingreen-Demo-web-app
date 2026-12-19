@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Logo } from '../components/Logo'
 import { Fireflies, usePeriod } from '../components/Forest'
@@ -28,6 +28,13 @@ export function Welcome() {
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const [skipped, setSkipped] = useState(() => still() || (!next && !!localStorage.getItem(WELCOME_SEEN_KEY)))
+
+  // The button stays truly hidden until its moment, so nothing of it can show early.
+  const [ctaOn, setCtaOn] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setCtaOn(true), 4700)
+    return () => clearTimeout(t)
+  }, [])
 
   function enter() {
     localStorage.setItem(WELCOME_SEEN_KEY, '1')
@@ -98,7 +105,7 @@ export function Welcome() {
         </div>
       </section>
 
-      <motion.div {...at(4.7, 0.7)} className="relative px-6 pb-[calc(1.1rem+env(safe-area-inset-bottom))] pt-2">
+      <motion.div {...at(4.7, 0.7)} style={{ visibility: skipped || ctaOn ? 'visible' : 'hidden' }} className="relative px-6 pb-[calc(1.1rem+env(safe-area-inset-bottom))] pt-2">
         <button
           onClick={enter}
           className="h-14 w-full rounded-full bg-gold text-[17px] font-semibold text-ink shadow-[0_6px_0_-2px_#8F7440,0_0_28px_-6px_rgba(212,176,106,0.55)] active:translate-y-0.5"
