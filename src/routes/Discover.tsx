@@ -280,7 +280,7 @@ export function Discover() {
                   aria-label="Next act"
                   className="absolute bottom-2 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-text/20 bg-bg/60 text-text-soft backdrop-blur-sm"
                 >
-                  <ChevronDownIcon className="h-5 w-5 rotate-180 motion-safe:animate-[nudge-up_2.4s_ease-in-out_3]" />
+                  <ChevronDownIcon className="h-5 w-5 rotate-180 motion-safe:animate-[nudge-up_2.4s_ease-in-out_1s_1]" />
                 </button>
               )}
             </div>
