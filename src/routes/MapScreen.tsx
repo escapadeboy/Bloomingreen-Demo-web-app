@@ -15,6 +15,7 @@ import { dayMinutes, endMin, minLabel, startMin } from '../lib/schedule'
 import { stopPreview, togglePreview, usePreviewState, useStopPreviewOnLeave } from '../lib/usePreview'
 import type { ProgrammeItem, Stage } from '../lib/types'
 import { useProgramme } from '../lib/useProgramme'
+import { discUrl, reactToSvgUrl, svgDataUrl } from '../lib/svgArt'
 
 /* ---------------------------------------------------------------------------------------------
  * Map: an illustrated site plan drawn in code (no official artwork). Drag to move, pinch or
@@ -48,8 +49,19 @@ const MAX_K = 2.6
 
 const shortName = (s: Stage) => (s.id === 'aix' ? 'AIX Lounge' : s.id === 'after' ? 'After' : s.name.replace(' Stage', ''))
 
+let siteCache: string | null = null
+
 export function MapScreen() {
   const { stages } = useProgramme()
+  const [siteUrl, setSiteUrl] = useState(siteCache)
+  useEffect(() => {
+    if (siteCache) return
+    // Drawn once, outside React's render, then kept for later visits to the map.
+    queueMicrotask(() => {
+      siteCache = reactToSvgUrl(<SiteArt />, MAP_W, MAP_H)
+      setSiteUrl(siteCache)
+    })
+  }, [])
   const [params, setParams] = useSearchParams()
   const selected = params.get('stage')
   const amenityId = params.get('spot')
@@ -334,7 +346,28 @@ export function MapScreen() {
         }
       }}
     >
+      {/* Forest beyond the fence: two tiled pictures (see lib/svgArt for why they are pictures). */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `url("${OUTER_TILES[0].url}"), url("${OUTER_TILES[1].url}")`,
+          backgroundSize: `${OUTER_TILES[0].size * view.k}px, ${OUTER_TILES[1].size * view.k}px`,
+          backgroundPosition: `${view.x}px ${view.y}px, ${view.x}px ${view.y}px`,
+          transition: animate ? 'background-size 380ms cubic-bezier(.2,.8,.2,1), background-position 380ms cubic-bezier(.2,.8,.2,1)' : 'none',
+        }}
+      />
       {/* The drawn site: scales with zoom. */}
+      {siteUrl && <img
+        alt=""
+        aria-hidden
+        draggable={false}
+        src={siteUrl}
+        width={MAP_W}
+        height={MAP_H}
+        className="pointer-events-none absolute left-0 top-0 max-w-none origin-top-left"
+        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transition: trans }}
+      />}
       <svg
         width={MAP_W}
         height={MAP_H}
@@ -344,7 +377,6 @@ export function MapScreen() {
         aria-hidden
         onClick={() => panelOpen && select(null)}
       >
-        <SiteArt />
         {Object.entries(live).map(([id, l]) => STAGE_POS[id] && <LiveGlow key={id} at={STAGE_POS[id]} color={stages.find((s) => s.id === id)?.color ?? '#D4B06A'} big={id === 'bloom'} seed={l.item.id} />)}
         {showTrail && <Trail legs={legs} k={view.k} />}
         {routeStart && routeEnd && <Route a={routeStart} b={routeEnd} k={view.k} />}
@@ -462,7 +494,7 @@ function StagePin({ stage, pos, trans, opacity, active, live, showAct, onTap }: 
     >
       <span
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.55)] ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
-        style={{ background: stage.color }}
+        style={{ backgroundImage: discUrl(stage.color), backgroundSize: '100% 100%' }}
       >
         <StageMark id={stage.id} color="#161D13" className="h-6 w-6" />
         {live && <ProgressRing p={live.p} color={stage.color} />}
@@ -509,7 +541,7 @@ function AmenityPin({ a, pos, trans, opacity, active, onTap }: { a: Amenity; pos
     >
       <span
         className={`flex items-center justify-center rounded-full shadow-[0_3px_10px_rgba(0,0,0,0.5)] ${big ? 'h-9 w-9' : 'h-7 w-7'} ${active ? 'ring-4 ring-text' : 'ring-2 ring-bg'}`}
-        style={{ background: st.bg, color: st.fg }}
+        style={{ backgroundImage: st.bg === 'transparent' ? undefined : discUrl(st.bg), backgroundSize: '100% 100%', color: st.fg }}
       >
         <AmenityGlyph kind={a.kind} />
       </span>
@@ -803,58 +835,36 @@ const TREES = (() => {
 
 const TREE_FILL = ['#1E2B17', '#25351C', '#2B3C20', '#213019']
 
-/** Forest beyond the festival fence: two tree tiles of different sizes laid over each other, so
- * the repeat is hard to spot. Drawn far past the edges so zooming out never shows bare ground. */
-const OUTER = (() => {
-  const tile = (seed: number, size: number, n: number) => {
+/** Forest beyond the festival fence: two tree tiles of different sizes laid over each other, so the
+ * repeat is hard to spot. Trees that cross a tile edge are drawn on the far side too, so tiles join. */
+const OUTER_TILES = (() => {
+  const fill = ['#18230F', '#1C2814', '#213019', '#1A2513']
+  const tile = (seed: number, size: number, n: number, base: string) => {
     const r = rng(seed)
-    return { size, trees: Array.from({ length: n }, () => ({ x: r() * size, y: r() * size, r: 13 + r() * 16, c: Math.floor(r() * 4) })) }
+    let body = base ? `<rect width="${size}" height="${size}" fill="${base}"/>` : ''
+    for (let t = 0; t < n; t++) {
+      const x = r() * size
+      const y = r() * size
+      const rad = 13 + r() * 16
+      const c = fill[Math.floor(r() * 4)]
+      for (const dx of [0, -size, size])
+        for (const dy of [0, -size, size])
+          body += `<circle cx="${(x + dx).toFixed(1)}" cy="${(y + dy).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}"/><circle cx="${(x + dx - rad * 0.3).toFixed(1)}" cy="${(y + dy - rad * 0.3).toFixed(1)}" r="${(rad * 0.45).toFixed(1)}" fill="#2C3D22" fill-opacity=".5"/>`
+    }
+    return { size, url: svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`) }
   }
-  return [tile(11, 230, 15), tile(23, 370, 22)]
+  return [tile(11, 230, 15, ''), tile(23, 370, 22, '#141C10')]
 })()
-const OUTER_FILL = ['#18230F', '#1C2814', '#213019', '#1A2513']
-const BEYOND = 2600 // map units drawn past each edge
 
-function OuterForest() {
-  return (
-    <g>
-      <defs>
-        {OUTER.map((t, i) => (
-          <pattern key={i} id={`outer-${i}`} width={t.size} height={t.size} patternUnits="userSpaceOnUse">
-            {t.trees.flatMap((tr, j) =>
-              // Repeat trees that cross the tile edge on the far side, so the tiles join without seams.
-              [0, -t.size, t.size].flatMap((dx) =>
-                [0, -t.size, t.size].map((dy) => (
-                  <g key={`${j}-${dx}-${dy}`}>
-                    <circle cx={tr.x + dx} cy={tr.y + dy} r={tr.r} fill={OUTER_FILL[tr.c]} />
-                    <circle cx={tr.x + dx - tr.r * 0.3} cy={tr.y + dy - tr.r * 0.3} r={tr.r * 0.45} fill="#2C3D22" opacity="0.5" />
-                  </g>
-                )),
-              ),
-            )}
-          </pattern>
-        ))}
-      </defs>
-      <rect x={-BEYOND} y={-BEYOND} width={MAP_W + 2 * BEYOND} height={MAP_H + 2 * BEYOND} fill="#141C10" />
-      {OUTER.map((_, i) => (
-        <rect key={i} x={-BEYOND} y={-BEYOND} width={MAP_W + 2 * BEYOND} height={MAP_H + 2 * BEYOND} fill={`url(#outer-${i})`} />
-      ))}
-    </g>
-  )
-}
+const SITE_EDGE = 'M70 120 C220 30 640 20 900 110 C980 300 990 700 950 1000 C930 1200 860 1370 600 1385 C380 1395 130 1390 60 1280 C20 1000 30 400 70 120 Z'
 
 const SiteArt = memo(function SiteArt() {
   return (
     <g>
-      <OuterForest />
-      {/* Site ground with a soft boundary. */}
-      <path
-        d="M70 120 C220 30 640 20 900 110 C980 300 990 700 950 1000 C930 1200 860 1370 600 1385 C380 1395 130 1390 60 1280 C20 1000 30 400 70 120 Z"
-        fill="#1A2315"
-        stroke="#3A4730"
-        strokeWidth="3"
-        strokeDasharray="14 10"
-      />
+      {/* Site ground, with a clear gold fence line so the festival grounds stand out from the forest. */}
+      <path d={SITE_EDGE} fill="#1D2818" />
+      <path d={SITE_EDGE} fill="none" stroke="#D4B06A" strokeOpacity="0.16" strokeWidth="34" strokeLinejoin="round" />
+      <path d={SITE_EDGE} fill="none" stroke="#D4B06A" strokeOpacity="0.9" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="22 14" />
       {/* Stream from the lake. */}
       <path d="M250 420 C300 560 140 640 170 780 C200 920 90 1000 120 1160" fill="none" stroke="#1F3A45" strokeWidth="14" strokeLinecap="round" />
       {/* Lake with The Isle. */}
