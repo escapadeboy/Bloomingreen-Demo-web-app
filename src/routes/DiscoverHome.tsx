@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { CAT_COLOR, CategoryGlyph, MUSIC } from '../components/ActCard'
+import { CAT_COLOR, MUSIC } from '../components/ActCard'
 import { LeafIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { NoticeBar } from '../components/NoticeBar'
@@ -86,12 +86,19 @@ export function DiscoverHome() {
 
       {rows.map((row) => (
         <section key={row.id} aria-label={row.title} className="mt-6">
-          <div className="flex items-baseline justify-between px-5">
-            <h2 className="font-serif text-[22px] font-semibold leading-tight text-text">
-              {row.title}
-              {row.note && <span className="ml-2 font-sans text-[13px] font-normal text-text-soft">{row.note}</span>}
-            </h2>
-          </div>
+          <h2 className="px-5">
+            <button
+              onClick={() => (row.id === 'picks' ? navigate('/schedule') : open(row.cat))}
+              className="-my-1.5 flex min-h-11 w-full items-center gap-1 text-left"
+              aria-label={row.id === 'picks' ? 'Your picks. Open my plan' : `${row.title}. See all and swipe through`}
+            >
+              <span className="font-serif text-[22px] font-semibold leading-tight text-text">{row.title}</span>
+              {row.note && <span className="ml-1 text-[13px] font-normal text-text-soft">{row.note}</span>}
+              <svg viewBox="0 0 24 24" className="ml-auto h-6 w-6 shrink-0 text-text-soft" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </h2>
           <ul className="mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [touch-action:pan-x_pan-y]">
             {row.items.slice(0, MAX_PER_ROW).map((i) => (
               <li key={i.id} className="w-[144px] shrink-0 snap-start">
@@ -132,9 +139,7 @@ function ActTile({ item, stage, saved, onOpen }: { item: ProgrammeItem; stage?: 
         {music ? (
           <img src={music.art} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center" style={{ background: `linear-gradient(150deg, ${color}44, #222B1C 75%) #161D13` }}>
-            <CategoryGlyph category={item.category} color={color} />
-          </span>
+          <TileArt item={item} color={color} />
         )}
         {saved && (
           <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-gold text-ink">
@@ -145,5 +150,73 @@ function ActTile({ item, stage, saved, onOpen }: { item: ProgrammeItem; stage?: 
       <span className="mt-2 block line-clamp-2 text-[15px] font-semibold leading-snug text-text">{item.title}</span>
       <span className="block truncate text-[13px] text-text-soft">{when}</span>
     </button>
+  )
+}
+
+/** Cover for acts with no album art: drawn in code, a different motif per category, offset per act. */
+function TileArt({ item, color }: { item: ProgrammeItem; color: string }) {
+  let h = 0
+  for (const ch of item.id + item.title) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const a = h % 100
+  const b = (h >> 7) % 100
+  const n = 4 + ((h >> 13) % 4)
+  const ink = '#161D13'
+  let art
+  if (item.category === 'music') {
+    // Sound rings, off-centre.
+    const cx = 60 + a * 0.8
+    const cy = 60 + b * 0.6
+    art = (
+      <>
+        {Array.from({ length: n + 1 }, (_, i) => (
+          <circle key={i} cx={cx} cy={cy} r={16 + i * 20} fill="none" stroke={ink} strokeOpacity={0.5 - i * 0.05} strokeWidth={i % 2 ? 1.2 : 3} />
+        ))}
+        <circle cx={cx} cy={cy} r={8} fill="#EFE6D2" fillOpacity={0.9} />
+      </>
+    )
+  } else if (item.category === 'workshop') {
+    // Petals fanning from a point: hands making something.
+    const cx = 70 + a * 0.6
+    const cy = 150 + (b % 30)
+    art = (
+      <>
+        {Array.from({ length: n + 3 }, (_, i) => {
+          const ang = -160 + (i * 140) / (n + 2)
+          return <ellipse key={i} cx={cx} cy={cy - 52} rx={11} ry={52} fill={ink} fillOpacity={0.22 + (i % 2) * 0.12} transform={`rotate(${ang + 90} ${cx} ${cy})`} />
+        })}
+        <circle cx={cx} cy={cy} r={7} fill="#EFE6D2" fillOpacity={0.9} />
+      </>
+    )
+  } else if (item.category === 'experience') {
+    // A crescent and a scatter of lights.
+    const cx = 60 + a
+    const cy = 60 + b * 0.5
+    art = (
+      <>
+        <circle cx={cx} cy={cy} r={34} fill="#EFE6D2" fillOpacity={0.88} />
+        <circle cx={cx + 14} cy={cy - 6} r={32} fill={color} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <circle key={i} cx={(h >> i) % 190 + 5} cy={((h >> (i + 3)) * 7) % 190 + 5} r={1.6 + (i % 3)} fill="#EFE6D2" fillOpacity={0.55} />
+        ))}
+      </>
+    )
+  } else {
+    // Talks: layered waves, like voices.
+    art = (
+      <>
+        {Array.from({ length: n }, (_, i) => {
+          const y = 60 + i * 30 + (a % 14)
+          return <path key={i} d={`M-10 ${y} q 30 ${-18 - (b % 12)} 60 0 t 60 0 t 60 0 t 60 0`} fill="none" stroke={ink} strokeOpacity={0.5 - i * 0.07} strokeWidth={i % 2 ? 1.4 : 3.2} />
+        })}
+        <circle cx={150 - (a % 40)} cy={50 + (b % 30)} r={9} fill="#EFE6D2" fillOpacity={0.9} />
+      </>
+    )
+  }
+  return (
+    <span aria-hidden className="relative block h-full w-full" style={{ background: `linear-gradient(155deg, ${color}, #2A2418 88%)` }}>
+      <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
+        {art}
+      </svg>
+    </span>
   )
 }
