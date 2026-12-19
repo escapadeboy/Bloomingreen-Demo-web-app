@@ -241,7 +241,7 @@ export function Schedule() {
             <p className="mt-1 text-[15px] text-text">Nothing picked yet. The forest is wide open.</p>
             <p className="text-[13px] text-text-soft">
               Tap any card to add it, or{' '}
-              <Link to="/discover" className="font-semibold text-gold underline underline-offset-4">
+              <Link to="/discover/swipe" className="font-semibold text-gold underline underline-offset-4">
                 discover by listening
               </Link>
               .

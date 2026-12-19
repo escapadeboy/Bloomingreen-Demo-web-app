@@ -1,6 +1,6 @@
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { BLURBS } from '../data/blurbs'
 import { NoticeBar } from '../components/NoticeBar'
 import { Logo } from '../components/Logo'
@@ -76,7 +76,11 @@ export function Discover() {
   const plan = usePlan()
   const { stages } = useProgramme()
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
-  const [filter, setFilter] = useState<Category>('music')
+  // Arriving from the Discover home: ?cat= picks the stack, ?at= the act to start on.
+  const [params, setParams] = useSearchParams()
+  const startCat = params.get('cat')
+  const startAt = params.get('at')
+  const [filter, setFilter] = useState<Category>(() => (FILTERS.some((f) => f.id === startCat) ? (startCat as Category) : 'music'))
   const deck = useDeck(filter)
   // Where you are in each filter's stack, kept for this visit.
   const [positions, setPositions] = useState(readPositions)
@@ -91,6 +95,21 @@ export function Discover() {
   const current = deck[index]
 
   useEffect(() => sessionStorage.setItem(POS_KEY, JSON.stringify(positions)), [positions])
+
+  // Start on the act that was tapped, then drop ?at= so swiping and refreshing behave normally.
+  useEffect(() => {
+    if (!startAt || !deck.length) return
+    const at = deck.findIndex((i) => i.id === startAt)
+    if (at >= 0) {
+      // Moving to the tapped card is the point of this effect.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setPositions((p) => ({ ...p, [filter]: at }))
+    }
+    const next = new URLSearchParams(params)
+    next.delete('at')
+    setParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startAt, deck])
 
   // Once someone has pressed play, each new music card starts its preview on its own.
   useEffect(() => {
@@ -190,7 +209,14 @@ export function Discover() {
         <h1 className="sr-only">Discover</h1>
         <NoticeBar className="mb-2" />
         <div className="flex min-h-11 items-center justify-between">
-          <Logo size="sm" />
+          <div className="flex items-center gap-1">
+            <Link to="/discover" aria-label="Back to Discover overview" className="-ml-3 flex h-11 w-11 items-center justify-center rounded-full text-text-soft">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </Link>
+            <Logo size="sm" />
+          </div>
           <Link
             to="/schedule"
             className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-semibold text-gold"

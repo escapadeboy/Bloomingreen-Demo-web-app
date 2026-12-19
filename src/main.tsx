@@ -15,6 +15,7 @@ import { logOpenOnce } from './lib/events'
 import { getPlan, syncAllPicks } from './lib/plan'
 import { Alerts } from './routes/Alerts'
 import { Discover } from './routes/Discover'
+import { DiscoverHome } from './routes/DiscoverHome'
 import { Schedule } from './routes/Schedule'
 import { WELCOME_SEEN_KEY, Welcome } from './routes/Welcome'
 import { gateWelcomeOnBoot, watchReturns } from './lib/welcomeGate'
@@ -87,7 +88,8 @@ const router = createBrowserRouter([
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { path: '/discover', element: <Discover /> },
+      { path: '/discover', element: <DiscoverHome /> },
+      { path: '/discover/swipe', element: <Discover /> },
       { path: '/schedule', element: <Schedule /> },
       { path: '/map', lazy: async () => ({ Component: (await load(() => import('./routes/MapScreen'))).MapScreen }) },
       { path: '/alerts', element: <Alerts /> },
