@@ -75,7 +75,7 @@ export function DiscoverHome() {
 
       <button
         onClick={() => open('music')}
-        className="mx-5 mt-3 flex min-h-14 w-[calc(100%-2.5rem)] items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-left"
+        className="mx-5 mt-3 flex min-h-14 w-[calc(100%-2.5rem)] items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-[#262719] px-4 py-2.5 text-left"
       >
         <span>
           <span className="block font-serif text-[18px] font-semibold text-text">Swipe through the lineup</span>
@@ -102,7 +102,7 @@ export function DiscoverHome() {
               <li className="w-[144px] shrink-0 snap-start">
                 <button
                   onClick={() => open(row.cat)}
-                  className="flex h-[144px] w-full flex-col items-center justify-center rounded-[var(--radius-card)] border border-line bg-surface text-[15px] font-semibold text-text"
+                  className="flex h-[144px] w-full flex-col items-center justify-center rounded-[var(--radius-card)] border border-line bg-[#222B1C] text-[15px] font-semibold text-text"
                 >
                   See all {row.items.length}
                   <span className="mt-1 text-[13px] font-normal text-text-soft">swipe through</span>
@@ -132,7 +132,7 @@ function ActTile({ item, stage, saved, onOpen }: { item: ProgrammeItem; stage?: 
         {music ? (
           <img src={music.art} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center" style={{ background: `linear-gradient(150deg, ${color}44, #222B1C 75%)` }}>
+          <span className="flex h-full w-full items-center justify-center" style={{ background: `linear-gradient(150deg, ${color}44, #222B1C 75%) #161D13` }}>
             <CategoryGlyph category={item.category} color={color} />
           </span>
         )}
