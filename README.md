@@ -11,7 +11,7 @@ A mobile-first demo of what an attendee app for **Bloom in Green 7.0** (5–7 Fe
 | Screen | What it does |
 | --- | --- |
 | Welcome | Landing page: dates, countdown, a short swipeable intro. "View my plan" once you have picks. |
-| Discover | Swipe through acts, workshops, experiences and talks. Play 30-second previews, add to your plan. |
+| Discover | Browse by day, with card size following the festival posters. Swipe through acts, workshops, experiences and talks. Play 30-second previews, add to your plan. |
 | Schedule | Timeline or list per day, stage colours, + to add, clash warnings, "My plan" filter, share link. |
 | Map | Illustrated site map with stages and amenities. Works offline. |
 | Alerts | Messages from the organisers, live. |
