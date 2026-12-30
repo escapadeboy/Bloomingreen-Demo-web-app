@@ -82,3 +82,12 @@ console.log(`items: ${items.length} (timed ${timed.length}, day TBA ${tba.length
 console.log(`music: ${count((i) => i.category === 'music')}, workshops: ${count((i) => i.category === 'workshop')}, experiences: ${count((i) => i.category === 'experience')}, conversations: ${count((i) => i.category === 'conversation')}`)
 const badMusic = items.filter((i) => i.category === 'music' && i.slot === 'timed' && !['bloom', 'bush', 'ambient'].includes(i.stage_id))
 if (badMusic.length) throw new Error(`Music outside Bloom/Bush/Ambient: ${badMusic.map((i) => i.id).join(', ')}`)
+
+// Neighbouring columns on the schedule never start together or stop together, so the grid reads staggered.
+for (const day of [1, 2, 3]) {
+  const cols = stages.map((s) => timed.filter((i) => i.day === day && i.stage_id === s.id)).filter((c) => c.length)
+  for (let c = 1; c < cols.length; c++)
+    for (const a of cols[c - 1])
+      for (const b of cols[c])
+        if (a.starts_at === b.starts_at || a.ends_at === b.ends_at) throw new Error(`Day ${day}: ${a.title} and ${b.title} start or stop together on neighbouring stages`)
+}

@@ -18,6 +18,7 @@ Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
 - Dark "forest at night" theme by default; all text at least 4.5:1 contrast. The BiG text logo replaces page titles; Welcome says it is a demo.
 - **Bloom Stage**, **Bush Stage** and the **Ambient Listening Room** are music. Every other stage is workshops, talks or experiences.
 - Days are official (festival's day-wise posts, 30 Dec 2026). Times and stages are samples: show times with "~" (`approx_time`) and say so near them. Items with no day yet say "Coming at BiG 7.0 · time TBA".
+- Sample times are staggered: events on neighbouring schedule columns never share a start or an end time (`npm run seed:build` checks this).
 - Never invent speakers or details for real 7.0 sessions.
 - No official poster art, logo or artist photos until the organisers agree. Draw motifs in code/SVG.
 
