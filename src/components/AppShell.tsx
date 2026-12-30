@@ -3,6 +3,7 @@ import { AlertBanner } from './AlertBanner'
 import { ArtistModal } from './ArtistModal'
 import { Forest } from './Forest'
 import { Swarm } from './Swarm'
+import { NudgeBanner } from './Nudge'
 import { Milestones, NightMode } from './Night'
 import { OfflineBanner } from './OfflineBanner'
 import { TabBar } from './TabBar'
@@ -19,6 +20,7 @@ export function AppShell() {
       <ArtistModal />
       <UndoToast />
       <AlertBanner />
+      <NudgeBanner />
       <NightMode />
       <Milestones />
       <Swarm />

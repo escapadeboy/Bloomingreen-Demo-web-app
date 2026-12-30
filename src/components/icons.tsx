@@ -83,3 +83,15 @@ export const ShareIcon = ({ className }: P) => (
     <path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" />
   </svg>
 )
+export const NudgeIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <path d="M4 10v4h3l6 4V6L7 10H4z" />
+    <path d="M17 9.5a4 4 0 0 1 0 5M19.5 7a8 8 0 0 1 0 10" />
+  </svg>
+)
+export const CopyIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden>
+    <rect x="9" y="9" width="11" height="11" rx="2.5" />
+    <path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+  </svg>
+)

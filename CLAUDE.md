@@ -27,6 +27,7 @@ Plan (source of truth): https://claude.ai/artifact/SKm12eQQsc6mQDwfREKoqX
 - Demo: the organiser dashboard is open (no key) with database rate limits. Restore the key before real use.
 - Never put the service-role key in client code. `.env.local` holds only the publishable key.
 - Every table has RLS. Organiser writes go through `private.is_organiser()`.
+- Plan with friends (`src/lib/friends.ts`, `plan_groups` migration): friends' picks are only read through `my_group()` / `peek_group()`; never expose user ids. Each person has a badge colour; cards keep their stage colour. Friend notifications use a tint of the sender's colour, never white.
 - Times past midnight belong to the festival day before (the CSV writes them as 24:00–27:00).
 
 ## Workflow

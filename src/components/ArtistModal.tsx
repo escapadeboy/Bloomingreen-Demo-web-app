@@ -9,6 +9,8 @@ import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { ProgrammeItem, Stage } from '../lib/types'
 import { CAT_COLOR, CategoryGlyph, MUSIC, SessionFacts } from './ActCard'
+import { BadgeStack } from './PersonBadge'
+import { nameList, useFriends } from '../lib/friends'
 import { PlanActions } from './PlanActions'
 import { StageMark } from './StageMark'
 import { BLURBS } from '../data/blurbs'
@@ -52,6 +54,7 @@ export function ArtistModal() {
   const plan = usePlan()
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
   const item = items.find((i) => i.id === id)
+  const { others } = useFriends()
   const [tip, setTip] = useState(false)
   const sheetY = useMotionValue(0)
   const dragged = useRef(false)
@@ -108,6 +111,7 @@ export function ArtistModal() {
   }
 
   const saved = plan.includes(item.id)
+  const going = others.filter((f) => f.picks.includes(item.id))
   const stage = item.stage_id ? stageById[item.stage_id] : undefined
   const pickedItems = items.filter((i) => plan.includes(i.id) && i.slot === 'timed')
   const clashes = item.slot === 'timed' ? pickedItems.filter((p) => p.id !== item.id && p.day === item.day && overlaps(p, item)) : []
@@ -116,7 +120,7 @@ export function ArtistModal() {
   function toggle() {
     if (!item) return
     if (isSaved(item.id)) return removePick(item.id, 'modal')
-    savePick(item.id, 'modal')
+    savePick(item.id, going.length ? 'friends' : 'modal')
     if (!localStorage.getItem(FIRST_SAVE_KEY)) {
       localStorage.setItem(FIRST_SAVE_KEY, '1')
       setTip(true)
@@ -180,6 +184,14 @@ export function ArtistModal() {
         </SwipeableCard>
 
         <div className="relative z-10 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+          {going.length > 0 && (
+            <div className="mb-3 flex items-center gap-3 rounded-2xl bg-bg/60 px-4 py-3">
+              <BadgeStack people={going} size={26} />
+              <p className="min-w-0 flex-1 text-[15px] text-text">
+                <span className="font-semibold">{nameList(going)}</span> {going.length > 1 ? 'are' : 'is'} going{saved ? ', and so are you' : ''}
+              </p>
+            </div>
+          )}
           {clash && (
             <div className="mb-3 rounded-2xl border border-terracotta/50 bg-bg/60 p-3">
               <p className="text-[15px] text-text">
@@ -208,6 +220,7 @@ export function ArtistModal() {
             afterLabel={from === 'schedule' ? 'Back to schedule' : 'View in plan'}
             onAfter={() => (from === 'schedule' ? close() : (close(), navigate(planLink(item))))}
             color={stage?.color}
+            addLabel={going.length === 1 && going[0].name.length <= 12 ? `Join ${going[0].name}` : going.length ? 'Join them' : undefined}
           />
           {tip && from !== 'schedule' && (
             <button onClick={() => navigate('/schedule')} className="mt-2 min-h-11 w-full text-[15px] font-medium text-gold underline underline-offset-4">

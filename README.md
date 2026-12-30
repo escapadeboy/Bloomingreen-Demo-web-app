@@ -12,9 +12,9 @@ A mobile-first demo of what an attendee app for **Bloom in Green 7.0** (5–7 Fe
 | --- | --- |
 | Welcome | Landing page: dates, countdown, a short swipeable intro. "View my plan" once you have picks. |
 | Discover | Browse by day, with card size following the festival posters. Swipe through acts, workshops, experiences and talks. Play 30-second previews, add to your plan. |
-| Schedule | Timeline or list per day, stage colours, + to add, clash warnings, "My plan" filter, share link. |
+| Schedule | Timeline or list per day, stage colours, + to add, clash warnings, "My plan" filter. **Plan with friends:** Share makes a link, QR code and code for a group of up to six; the Friends tab shows everyone's picks with a badge each, live, and members can nudge each other. |
 | Map | Illustrated site map with stages and amenities. Works offline. |
-| Alerts | Messages from the organisers, live. |
+| Alerts | Messages from the organisers, live, and nudges from friends. |
 
 Ambient touches: fireflies that wander behind the content (brighter at night), light that follows the time of day, fireflies that gather around a cover while it plays.
 
@@ -62,6 +62,7 @@ Import the repo, keep the Vite defaults, and add `VITE_SUPABASE_URL` and `VITE_S
 
 - Only the publishable key reaches the browser. `.env.local` is git-ignored.
 - Every table has row-level security. Attendees can read the programme, alerts and notice, and only their own picks.
+- Plan with friends: names, colours and nudges are only reachable through database functions, and live updates run on a private channel per group. Anyone with an invite link can see that group's names and picks. Nudges are kept for a day.
 - Organiser changes go through database functions, not direct table writes.
 - **Demo mode: the dashboard needs no key.** Anyone who has the address can use it. To keep that safe the database rate-limits changes (6 alerts a minute, 10 notice changes, 30 programme edits, one reset every 5 minutes), keeps only the latest 50 alerts, and caps usage logging at 200 events per phone per hour. See `supabase/migrations/20261216000006_demo_guardrails.sql`.
 - **Before real use, bring the key back:** restore `private.org_ok()` from `20261215000003_alerts_dashboard.sql` and set `DEMO_OPEN = false` in `src/routes/Organiser.tsx`.

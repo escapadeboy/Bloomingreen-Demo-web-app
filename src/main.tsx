@@ -10,6 +10,7 @@ import { AppShell } from './components/AppShell'
 import { Splash } from './components/Splash'
 import { ProgrammeProvider } from './lib/useProgramme'
 import { startAlerts } from './lib/alerts'
+import { startFriends } from './lib/friends'
 import { startNotice } from './lib/notice'
 import { logOpenOnce } from './lib/events'
 import { getPlan, syncAllPicks } from './lib/plan'
@@ -85,6 +86,14 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
   },
   {
+    path: '/g/:code',
+    lazy: async () => {
+      const { JoinGroup } = await load(() => import('./routes/JoinGroup'))
+      return { Component: () => <div className="mx-auto min-h-dvh max-w-md"><JoinGroup /></div> }
+    },
+    errorElement: <RouteError />,
+  },
+  {
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
@@ -104,6 +113,7 @@ const router = createBrowserRouter([
 if (!location.pathname.startsWith('/organiser')) logOpenOnce()
 startAlerts()
 startNotice()
+if (!location.pathname.startsWith('/organiser')) startFriends()
 prefetchArt()
 // Vercel Web Analytics: page views only, no cookies. Query strings (?now=, ?at=) are dropped,
 // and share codes are collapsed so no one's link is recorded.
@@ -111,7 +121,7 @@ inject({
   beforeSend: (e) => {
     const u = new URL(e.url)
     u.search = ''
-    u.pathname = u.pathname.replace(/^\/p\/[^/]+/, '/p/[code]')
+    u.pathname = u.pathname.replace(/^\/([pg])\/[^/]+/, '/$1/[code]')
     return { ...e, url: u.toString() }
   },
 })

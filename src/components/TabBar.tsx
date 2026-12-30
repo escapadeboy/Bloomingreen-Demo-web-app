@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router'
+import { unreadNudges, useGroupState } from '../lib/friends'
 import { unreadCount, useAlerts } from '../lib/alerts'
 import { AlertsIcon, DiscoverIcon, MapIcon, ScheduleIcon } from './icons'
 
@@ -20,7 +21,7 @@ const TABS = [
 type Flight = { n: number; x: number; y: number; tx: number; ty: number }
 
 export function TabBar() {
-  const unread = unreadCount(useAlerts())
+  const unread = unreadCount(useAlerts()) + unreadNudges(useGroupState())
   const loc = useLocation()
   const scheduleTab = useRef<HTMLAnchorElement>(null)
   const [flights, setFlights] = useState<Flight[]>([])

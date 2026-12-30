@@ -3,20 +3,22 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useOpenItem } from '../components/ArtistModal'
+import { FriendsSheet, type FriendsStep } from '../components/FriendsSheet'
+import { NudgeSheet } from '../components/Nudge'
+import { BadgeStack, PersonBadge } from '../components/PersonBadge'
 import { AddToggle } from '../components/AddToggle'
 import { NoticeBar } from '../components/NoticeBar'
 import { MUSIC } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { Vine } from '../components/Vine'
-import { CheckIcon, LeafIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
+import { CheckIcon, ListIcon, MapIcon, NudgeIcon, ShareIcon, TimelineIcon } from '../components/icons'
 import { walkMinutes } from '../data/walk'
 import { duration, startLabel, timeIST } from '../lib/format'
-import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
 import { annotateUndo, isKeptBoth, removePick, savePick, usePlan } from '../lib/plan'
 import { dayMinutes, endMin, overlaps, routeFrom, startMin } from '../lib/schedule'
-import { encodePlan, myShareCode } from '../lib/share'
+import { colorOf, nameList, useFriends, useGroupState, type Friend } from '../lib/friends'
 import { useProgramme } from '../lib/useProgramme'
 import type { Category, ProgrammeItem, Stage } from '../lib/types'
 
@@ -30,7 +32,8 @@ const PX = 1.2
 const GUTTER = 46
 const MIN_COL = 92
 const HEADER_H = 44
-const BAR_H = 60 // pinned day bar
+const BAR_H = 60 // pinned bar: which plan, nudge, list or timeline
+const KEY_H = 54 // under it with friends: who is who
 const PAD = 12 // room above the first hour label
 
 const DAYS = [
@@ -42,6 +45,10 @@ const scrollMemory: Record<string, { top: number; left: number }> = {}
 const VIEW_KEY = 'bloom.schedule.view'
 const TOGGLE_TIP_KEY = 'bloom.tip.planToggle'
 
+/** My plan, everyone's in my group, or the whole lineup. */
+type View = 'mine' | 'friends' | 'all'
+const asView = (v: string | null): View | null => (v === 'mine' || v === 'friends' || v === 'all' ? v : null)
+
 export function Schedule() {
   const [params, setParams] = useSearchParams()
   const { items, stages } = useProgramme()
@@ -50,23 +57,38 @@ export function Schedule() {
   const day = (Number(params.get('day')) || today || 1) as 1 | 2 | 3
   const [layout, setLayout] = useState<'timeline' | 'list'>('timeline')
   const filter: Category | null = null
-  // My plan or Full schedule: a link can ask for one; otherwise the last choice this visit,
-  // else My plan when there are picks.
-  const [mine, setMineState] = useState(() => {
-    const v = params.get('view') ?? sessionStorage.getItem(VIEW_KEY)
-    return v ? v === 'mine' : plan.length > 0
-  })
-  const setMine = (on: boolean) => {
-    sessionStorage.setItem(VIEW_KEY, on ? 'mine' : 'all')
-    setMineState(on)
+  // A link can ask for a view; otherwise the last choice this visit, else My plan when there are picks.
+  const [view, setViewState] = useState<View>(() => asView(params.get('view') ?? sessionStorage.getItem(VIEW_KEY)) ?? (plan.length ? 'mine' : 'all'))
+  const setView = (v: View) => {
+    sessionStorage.setItem(VIEW_KEY, v)
+    setViewState(v)
     setTip(false)
   }
   const wanted = params.get('view')
   const [lastWanted, setLastWanted] = useState(wanted)
   if (wanted !== lastWanted) {
     setLastWanted(wanted)
-    if (wanted) setMineState(wanted === 'mine')
+    const v = asView(wanted)
+    if (v) setViewState(v)
   }
+  const mine = view === 'mine'
+  // Plan with friends: whose picks to show, and who is going to each act.
+  const { inGroup, people, others } = useFriends()
+  const [step, setStep] = useState<FriendsStep | null>(null)
+  const [nudging, setNudging] = useState(false)
+  const [soloId, setSoloId] = useState<string | null>(null)
+  const solo = people.find((p) => p.id === soloId)
+  const withFriends = view === 'friends' && inGroup
+  const barH = BAR_H + (withFriends ? KEY_H : 0)
+  const crowd: Crowd = useMemo(() => {
+    const going = (list: Friend[], id: string) => list.filter((p) => p.picks.includes(id))
+    return {
+      badges: (id) => going(withFriends ? people : others, id),
+      filled: (id) => (withFriends ? going(people, id).length > 0 : plan.includes(id)),
+      shown: (id) => (withFriends ? going(solo ? [solo] : people, id).length > 0 : view !== 'mine' || plan.includes(id)),
+      river: !withFriends || !solo || solo === people[0],
+    }
+  }, [withFriends, people, others, plan, solo, view])
   // The card "View in plan" pointed at: scrolled to and lit up once.
   const focus = params.get('focus')
   const [glow, setGlow] = useState<{ id: string; n: number } | null>(null)
@@ -102,9 +124,10 @@ export function Schedule() {
   // Picks per day, so a day with picks is findable from the day bar.
   const perDay = useMemo(() => {
     const c: Record<number, number> = {}
-    for (const i of items) if (i.slot === 'timed' && i.day && plan.includes(i.id)) c[i.day] = (c[i.day] ?? 0) + 1
+    for (const i of items) if (i.slot === 'timed' && i.day && crowd.filled(i.id)) c[i.day] = (c[i.day] ?? 0) + 1
     return c
-  }, [items, plan])
+  }, [items, crowd])
+  const sharedToday = dayItems.filter((i) => people.filter((p) => p.picks.includes(i.id)).length > 1).length
   const status = useMemo(() => planStatus(dayItems.filter((i) => plan.includes(i.id))), [dayItems, plan])
   const open = useOpenItem()
   const [shake, setShake] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
@@ -112,7 +135,7 @@ export function Schedule() {
   /** The + on a card: add or remove in place. A new clash shakes both cards and offers Review. */
   function togglePick(item: ProgrammeItem) {
     if (plan.includes(item.id)) return removePick(item.id, 'schedule')
-    savePick(item.id, 'schedule')
+    savePick(item.id, withFriends && crowd.filled(item.id) ? 'friends' : 'schedule')
     const others = dayItems.filter((o) => o.id !== item.id && plan.includes(o.id) && overlaps(o, item) && !isKeptBoth(o.id, item.id))
     if (others.length) {
       annotateUndo(`Clashes with ${others[0].title}`, { label: 'Review', run: () => open(item.id, 'schedule') })
@@ -156,7 +179,7 @@ export function Schedule() {
     ro.observe(grid)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [layout, day, width])
+  }, [layout, day, width, view])
 
   // Rows that scroll away use the visible width and stay put while the grid scrolls sideways.
   const pin = { width, left: 0 } as const
@@ -182,15 +205,22 @@ export function Schedule() {
       <div className="sticky z-30 flex min-h-11 items-center justify-between gap-2 bg-bg px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]" style={pin}>
         <Logo size="sm" />
         <div className="flex items-center gap-2">
-          <PlanStatus {...status} />
-          <ShareButton plan={plan} />
+          {withFriends && others.length ? (
+            <span className="text-[13px] font-semibold text-text-soft"><span className="text-text">{sharedToday}</span> shared on {DAY_NAME[day]}</span>
+          ) : (
+            <PlanStatus {...status} />
+          )}
+          <button onClick={() => setStep('invite')} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[14px] font-semibold text-text">
+            <ShareIcon className="h-4 w-4" /> Share
+          </button>
         </div>
       </div>
 
       {/* Pinned once you scroll: My plan and the list toggle */}
-      <div className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-bg px-4 py-2" style={{ ...pin, height: BAR_H }}>
+      <div className="sticky top-0 z-40 bg-bg" style={{ ...pin, height: barH }}>
+      <div className="flex items-center gap-2 px-4 py-2" style={{ height: BAR_H }}>
         <div className="relative">
-          <PlanSwitch mine={mine} count={plan.length} onChange={setMine} />
+          <PlanSwitch view={view} count={plan.length} onChange={setView} />
           <AnimatePresence>
             {tip && (
               <motion.button
@@ -201,12 +231,18 @@ export function Schedule() {
                 transition={{ duration: 0.35, ease: 'easeOut' }}
                 className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl bg-text px-4 py-3 text-left text-[14px] leading-snug text-ink shadow-[0_12px_30px_-8px_rgba(0,0,0,0.8)]"
               >
-                <span aria-hidden className="absolute -top-1.5 right-10 h-3 w-3 rotate-45 bg-text" />
-                <span className="font-semibold">This is your plan.</span> Tap <span className="font-semibold">Full schedule</span> to see everything that’s on.
+                <span aria-hidden className="absolute -top-1.5 right-6 h-3 w-3 rotate-45 bg-text" />
+                <span className="font-semibold">This is your plan.</span> Tap <span className="font-semibold">All</span> to see everything that’s on.
               </motion.button>
             )}
           </AnimatePresence>
         </div>
+        <span className="flex-1" />
+        {others.length > 0 && (
+          <button onClick={() => setNudging(true)} aria-label="Nudge your friends" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text">
+            <NudgeIcon className="h-5 w-5" />
+          </button>
+        )}
         <button
           onClick={() => setLayout(layout === 'timeline' ? 'list' : 'timeline')}
           aria-label={layout === 'timeline' ? 'Show as list' : 'Show as timeline'}
@@ -214,6 +250,8 @@ export function Schedule() {
         >
           {layout === 'timeline' ? <ListIcon className="h-5 w-5" /> : <TimelineIcon className="h-5 w-5" />}
         </button>
+      </div>
+      {withFriends && <PeopleKey people={people} items={items} solo={solo?.id ?? null} onSolo={setSoloId} onAdd={() => setStep('invite')} />}
       </div>
 
       {/* Days: a floating bar just above the tabs, always in reach of a thumb */}
@@ -234,8 +272,8 @@ export function Schedule() {
         <NoticeBar className="mx-4 mb-2" />
         <NextUp day={day} />
         <InstallNudge className="mx-4 mb-2" />
-        <UnscheduledPicks />
-        {plan.length === 0 && (
+        {view !== 'friends' && <UnscheduledPicks />}
+        {view !== 'friends' && plan.length === 0 && (
           <div className="mx-4 mb-2 rounded-2xl border border-dashed border-line px-4 py-3 text-center">
             <Vine className="mx-auto w-40" />
             <p className="mt-1 text-[15px] text-text">Nothing picked yet. The forest is wide open.</p>
@@ -250,6 +288,9 @@ export function Schedule() {
         )}
       </div>
 
+      {view === 'friends' && !inGroup ? (
+        <NoGroupYet onInvite={() => setStep('invite')} onCode={() => setStep('code')} />
+      ) : (
       <motion.div
         key={`${layout}-${day}`}
         initial={dayDir ? { x: dayDir * 48, opacity: 0 } : { opacity: 0 }}
@@ -257,40 +298,96 @@ export function Schedule() {
         transition={{ duration: 0.24, ease: 'easeOut' }}
       >
         {layout === 'timeline' ? (
-          <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} mine={mine} scroller={scroller} width={width} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
+          <Timeline day={day} items={dayItems} stages={stages} plan={plan} filter={filter} crowd={crowd} barH={barH} scroller={scroller} width={width} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         ) : (
-          <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
+          <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} crowd={crowd} barH={barH} scroller={scroller} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         )}
       </motion.div>
+      )}
+      <FriendsSheet step={step} onStep={setStep} onClose={() => setStep(null)} />
+      <NudgeSheet open={nudging} day={day} onClose={() => setNudging(false)} />
       {/* The 7.0 lineup and days are real, the times and stages are not yet: say so where people read times. */}
       <p className="px-6 pb-20 pt-6 text-center text-[13px] text-text-muted">Demo · days are official. Times and stages are samples until BiG shares them.</p>
     </div>
   )
 }
 
-/** My plan | Full schedule. The gold side slides to the one you're on. */
-function PlanSwitch({ mine, count, onChange }: { mine: boolean; count: number; onChange: (mine: boolean) => void }) {
-  const opts = [
-    { on: true, label: count ? `My plan · ${count}` : 'My plan' },
-    { on: false, label: 'Full schedule' },
+/** Who is going to each act, and which cards the current view fills in and shows. */
+type Crowd = {
+  badges: (id: string) => Friend[]
+  filled: (id: string) => boolean
+  shown: (id: string) => boolean
+  /** Draw my route between picks? Not while looking at one friend. */
+  river: boolean
+}
+const DAY_NAME = { 1: 'Friday', 2: 'Saturday', 3: 'Sunday' } as const
+
+/** Who is who: colour, name and number of picks. Tap a name to see only their picks; + invites. */
+function PeopleKey({ people, items, solo, onSolo, onAdd }: { people: Friend[]; items: ProgrammeItem[]; solo: string | null; onSolo: (id: string | null) => void; onAdd: () => void }) {
+  const count = (p: Friend) => items.filter((i) => p.picks.includes(i.id)).length
+  return (
+    <div role="group" aria-label="People in your group" className="flex items-center gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none]" style={{ height: KEY_H }}>
+      {people.map((p, k) => (
+        <button
+          key={p.id}
+          aria-pressed={solo === p.id}
+          aria-label={`${k ? p.name : 'You'}, ${count(p)} picks. ${solo === p.id ? 'Show everyone' : 'Show only these'}`}
+          onClick={() => onSolo(solo === p.id ? null : p.id)}
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full border bg-surface pl-2 pr-3 text-[14px] font-semibold text-text transition-opacity duration-300"
+          style={{ borderColor: solo === p.id ? colorOf(p) : 'transparent', opacity: solo && solo !== p.id ? 0.55 : 1 }}
+        >
+          <PersonBadge person={p} size={24} />
+          <span className="max-w-[6.5rem] truncate">{k ? p.name : 'You'}</span>
+          <span className="text-text-soft">{count(p)}</span>
+        </button>
+      ))}
+      <button onClick={onAdd} aria-label="Invite friends" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dashed border-text-muted text-text">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      {people.length === 1 && <span className="shrink-0 pl-1 text-[13px] text-text-soft">Friends will show up here</span>}
+    </div>
+  )
+}
+
+/** The Friends tab before there is a group. */
+function NoGroupYet({ onInvite, onCode }: { onInvite: () => void; onCode: () => void }) {
+  const { removed } = useGroupState()
+  return (
+    <div className="sticky left-0 flex flex-col items-center px-8 pb-24 pt-12 text-center">
+      <Vine className="w-40 text-olive" />
+      <h2 className="mt-4 text-[24px] leading-tight text-text">Plan BiG with your friends</h2>
+      <p className="mt-2 max-w-[32ch] text-[15px] text-text-soft">
+        {removed ? 'You’re no longer in that group. Your own plan is safe.' : 'See who’s going to what, join each other’s picks and send a nudge when it’s time to move.'}
+      </p>
+      <button onClick={onInvite} className="mt-6 h-14 w-full max-w-xs rounded-full bg-gold text-[17px] font-semibold text-ink">Invite friends</button>
+      <button onClick={onCode} className="mt-1 min-h-12 text-[15px] font-semibold text-gold">I have a friend’s code</button>
+    </div>
+  )
+}
+
+/** My plan | Friends | All. The gold side slides to the one you're on. */
+function PlanSwitch({ view, count, onChange }: { view: View; count: number; onChange: (v: View) => void }) {
+  const opts: { on: View; label: string }[] = [
+    { on: 'mine', label: count ? `My plan · ${count}` : 'My plan' },
+    { on: 'friends', label: 'Friends' },
+    { on: 'all', label: 'All' },
   ]
   return (
     <div role="radiogroup" aria-label="Show" className="flex rounded-full border border-gold/50 bg-surface p-0.5">
       {opts.map((o) => {
-        const active = o.on === mine
+        const active = o.on === view
         return (
           <button
-            key={o.label}
+            key={o.on}
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.on)}
-            className={`relative flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors duration-300 ${active ? 'text-ink' : 'text-gold'}`}
+            className={`relative flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold transition-colors duration-300 ${active ? 'text-ink' : 'text-gold'}`}
           >
             {active && (
               <motion.span layoutId="plan-switch" className="absolute inset-0 rounded-full bg-gold" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
             )}
             <span className="relative flex items-center gap-1.5">
-              {o.on && <LeafIcon className="h-4 w-4" />}
               {o.label}
             </span>
           </button>
@@ -320,7 +417,8 @@ function Timeline({
   stages,
   plan,
   filter,
-  mine,
+  crowd,
+  barH,
   scroller,
   width,
   onToggle,
@@ -337,7 +435,8 @@ function Timeline({
   stages: Stage[]
   plan: string[]
   filter: Category | null
-  mine: boolean
+  crowd: Crowd
+  barH: number
   scroller: React.RefObject<HTMLDivElement | null>
   width: number
   onToggle: (item: ProgrammeItem) => void
@@ -374,7 +473,7 @@ function Timeline({
     if (!el || !isFinite(range.from)) return
     const at = Number(params.get('at'))
     const key = `timeline-${day}`
-    const gridTop = (grid.current?.offsetTop ?? 0) - BAR_H
+    const gridTop = (grid.current?.offsetTop ?? 0) - barH
     const target = focus ? items.find((i) => i.id === focus) : undefined
     if (target && colIndex[target.stage_id!] !== undefined) {
       // Put the card in the middle of the screen: its time down, its stage across.
@@ -382,7 +481,7 @@ function Timeline({
       const cardH = (endMin(target) - startMin(target)) * PX
       const cardLeft = GUTTER + colIndex[target.stage_id!] * colW
       el.scrollTo({
-        top: Math.max(0, cardTop - (el.clientHeight - cardH) / 2 + BAR_H / 2),
+        top: Math.max(0, cardTop - (el.clientHeight - cardH) / 2 + barH / 2),
         left: Math.max(0, cardLeft - (el.clientWidth - colW) / 2),
         behavior: 'instant',
       })
@@ -397,7 +496,7 @@ function Timeline({
   return (
       <div ref={grid} data-grid className="relative" style={{ width: GUTTER + colW * nCols, height: HEADER_H + PAD + height + 110 }}>
         {/* Stage names: pinned under the day bar while scrolling down */}
-        <div className="sticky z-20 flex items-center bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: BAR_H }}>
+        <div className="sticky z-20 flex items-center bg-bg/95 backdrop-blur-sm" style={{ height: HEADER_H, top: barH }}>
           <div className="sticky left-0 z-10 h-full shrink-0 bg-bg" style={{ width: GUTTER }} />
           {cols.map((s) => (
             <div key={s.id} className="shrink-0 px-[3px]" style={{ width: colW }}>
@@ -494,21 +593,23 @@ function Timeline({
                   onOpen={() => open(i.id, 'schedule')}
                   onToggle={() => onToggle(i)}
                   shakeKey={shake.ids.includes(i.id) ? shake.n : 0}
-                  hidden={mine && !plan.includes(i.id)}
+                  hidden={!crowd.shown(i.id)}
+                  filled={crowd.filled(i.id)}
+                  people={crowd.badges(i.id)}
                   glowKey={glow?.id === i.id ? glow.n : 0}
                 />
               )
             }),
         )}
 
-        <RiverLines
+        {crowd.river && <RiverLines
           picks={pickedToday.filter((i) => colIndex[i.stage_id!] !== undefined)}
           colIndex={colIndex}
           colW={colW}
           top={HEADER_H + PAD}
           from={range.from}
           colorOf={(id) => cols.find((c) => c.id === id)?.color ?? '#93B4CF'}
-        />
+        />}
 
         {/* Now line */}
         {nowMin !== null && nowMin >= range.from && nowMin <= range.to && (
@@ -533,7 +634,12 @@ function TimelineCard({
   shakeKey,
   hidden = false,
   glowKey = 0,
+  filled,
+  people,
 }: {
+  /** In stage colour: in my plan, or on the Friends tab in anyone's. */
+  filled: boolean
+  people: Friend[]
   glowKey?: number
   color: string
   item: ProgrammeItem
@@ -555,21 +661,24 @@ function TimelineCard({
   const withAdd = h >= 50 && !off
   // Tall cards keep the + at the bottom so long names get the full width.
   const addLow = h >= 66
-  const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16 - (clash && h >= 80 ? 22 : 0)) / 17)))
+  // Badges sit in the bottom left, level with a low +; shorter cards have them bottom right.
+  const badgeRow = people.length > 0 && addLow
+  const clashLabel = clash && h >= (badgeRow ? 100 : 80)
+  const nameLines = tiny ? 1 : Math.max(1, Math.min(4, Math.floor((h - 8 - 16 - (clashLabel ? 22 : 0) - (badgeRow ? 20 : 0)) / 17)))
   const changed = !!item.previous_starts_at
   return (
     <div
       key={shakeKey}
       data-card
       aria-hidden={hidden || undefined}
-      className={`absolute z-[2] overflow-hidden rounded-[12px] ${hidden ? 'pointer-events-none' : ''} ${saved ? 'text-ink' : 'text-text'} ${playing ? 'now-playing' : ''} ${shakeKey ? 'shake' : ''}`}
+      className={`absolute z-[2] overflow-hidden rounded-[12px] ${hidden ? 'pointer-events-none' : ''} ${filled ? 'text-ink' : 'text-text'} ${playing ? 'now-playing' : ''} ${shakeKey ? 'shake' : ''}`}
       style={{
         top: top + 1,
         left: left + 3,
         width: width - 6,
         height: h,
-        background: saved ? color : `linear-gradient(180deg, ${color}3D, ${color}24)`,
-        boxShadow: saved ? `0 0 0 1px ${color}, 0 8px 22px -8px ${color}` : undefined,
+        background: filled ? color : `linear-gradient(180deg, ${color}3D, ${color}24)`,
+        boxShadow: filled ? `0 0 0 1px ${color}, 0 8px 22px -8px ${color}` : undefined,
         transition: 'background 250ms ease-out, box-shadow 250ms ease-out, opacity 300ms ease-out, transform 300ms ease-out',
         opacity: hidden ? 0.08 : 1,
         transform: hidden ? 'scale(0.92)' : undefined,
@@ -579,29 +688,34 @@ function TimelineCard({
     >
       <button
         onClick={onOpen}
-        aria-label={`${item.title}, ${startLabel(item)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}. Open details`}
+        aria-label={`${item.title}, ${startLabel(item)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}${people.length ? `, going: ${nameList(people)}` : ''}. Open details`}
         className="absolute inset-0"
       />
       {glowKey > 0 && <span key={glowKey} aria-hidden className="focus-glow pointer-events-none absolute inset-0 z-10 rounded-[12px]" />}
       <span className={`pointer-events-none relative block px-2 ${tiny ? 'py-0.5' : 'pt-1'}`}>
         <span
-          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd && !addLow ? 'pr-[30px]' : !withAdd && saved ? 'pr-5' : ''}`}
+          className={`block font-semibold ${tiny ? 'truncate text-[13px] leading-4' : 'text-[14px] leading-[17px]'} ${withAdd && !addLow ? 'pr-[30px]' : !withAdd && (saved || people.length) ? 'pr-5' : ''}`}
           style={tiny ? undefined : { display: '-webkit-box', WebkitLineClamp: nameLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
         >
           <span className={off ? 'line-through decoration-2' : ''}>{item.title}</span>
         </span>
         {!tiny && off && <span className="mt-0.5 inline-block rounded-full bg-ink px-2 text-[13px] font-bold leading-5 text-terracotta">Cancelled</span>}
         {!tiny && !off && (
-          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'var(--color-ink)' : lift(color) }}>
+          <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: filled ? 'var(--color-ink)' : lift(color) }}>
             {item.approx_time ? '~' : ''}
             {timeIST(item.starts_at!).replace(':00', '').replace(' ', '\u2009')}
-            {changed && <span className={`font-bold ${saved ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
+            {changed && <span className={`font-bold ${filled ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
           </span>
         )}
       </span>
+      {people.length > 0 && !tiny && (
+        <span className={`pointer-events-none absolute z-[1] bottom-1.5 ${addLow ? 'left-1.5' : 'right-1.5'}`}>
+          <BadgeStack people={people} />
+        </span>
+      )}
       {withAdd ? (
         <span className={`absolute -right-1.5 ${addLow ? '-bottom-1.5' : '-top-1.5'}`}>
-          <AddToggle saved={saved} onToggle={onToggle} label={item.title} size={26} onInk />
+          <AddToggle saved={saved} onToggle={onToggle} label={item.title} size={26} onInk dark={filled} />
         </span>
       ) : (
         saved && (
@@ -611,10 +725,10 @@ function TimelineCard({
         )
       )}
       {clash &&
-        (h >= 80 ? (
-          <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-ink px-2 text-[13px] font-bold leading-5 text-terracotta">Clash</span>
+        (clashLabel ? (
+          <span className={`pointer-events-none absolute left-1.5 rounded-full bg-ink px-2 text-[13px] font-bold leading-5 text-terracotta ${badgeRow ? 'bottom-[27px]' : 'bottom-1.5'}`}>Clash</span>
         ) : (
-          <span aria-hidden className="pointer-events-none absolute bottom-1 right-1 h-3 w-3 rounded-full border-2 border-ink bg-terracotta" />
+          <span aria-hidden className={`pointer-events-none absolute right-1 h-3 w-3 rounded-full border-2 border-ink bg-terracotta ${people.length && !addLow ? 'top-1/2 -translate-y-1/2' : 'bottom-1'}`} />
         ))}
       {changed && !clash && !saved && !withAdd && <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-dusty" />}
     </div>
@@ -689,7 +803,8 @@ function ListView({
   stageById,
   plan,
   filter,
-  mine,
+  crowd,
+  barH,
   scroller,
   onToggle,
   shake,
@@ -705,7 +820,8 @@ function ListView({
   stageById: Record<string, Stage>
   plan: string[]
   filter: Category | null
-  mine: boolean
+  crowd: Crowd
+  barH: number
   scroller: React.RefObject<HTMLDivElement | null>
   onToggle: (item: ProgrammeItem) => void
   shake: { ids: string[]; n: number }
@@ -721,7 +837,7 @@ function ListView({
   }, [day, focus])
   const open = useOpenItem()
   const shown = (filter ? items.filter((i) => i.category === filter) : items)
-    .filter((i) => !mine || plan.includes(i.id))
+    .filter((i) => crowd.shown(i.id))
     .sort((a, b) => startMin(a) - startMin(b))
   const picks = items.filter((i) => plan.includes(i.id))
   const groups = new Map<number, ProgrammeItem[]>()
@@ -733,7 +849,7 @@ function ListView({
     <div key={day} className="pb-28">
       {[...groups.entries()].map(([h, list]) => (
         <section key={h}>
-          <h2 style={{ top: BAR_H }} className="sticky z-10 flex items-center gap-2 bg-bg/95 px-4 py-1.5 backdrop-blur-sm">
+          <h2 style={{ top: barH }} className="sticky z-10 flex items-center gap-2 bg-bg/95 px-4 py-1.5 backdrop-blur-sm">
             <span className="h-2 w-2 rounded-full" style={{ background: skyAt(h) }} />
             <span className="font-serif text-[15px] text-text-soft">
               {hourNum(h)}
@@ -744,6 +860,7 @@ function ListView({
           <ul className="space-y-1.5 px-3 pb-2">
             {list.map((i) => {
               const saved = plan.includes(i.id)
+              const filled = crowd.filled(i.id)
               const s = stageById[i.stage_id!]
               const color = s?.color ?? '#93B4CF'
               const clash = saved && picks.some((o) => o.id !== i.id && overlaps(o, i) && !isKeptBoth(o.id, i.id))
@@ -756,7 +873,7 @@ function ListView({
                   key={`${i.id}-${shakeKey}`}
                   className={`relative flex items-center overflow-hidden rounded-2xl ${shakeKey ? 'shake' : ''}`}
                   style={{
-                    background: saved ? `linear-gradient(90deg, ${color}55, ${color}26)` : `linear-gradient(90deg, ${color}2A, ${color}10)`,
+                    background: filled ? `linear-gradient(90deg, ${color}55, ${color}26)` : `linear-gradient(90deg, ${color}2A, ${color}10)`,
                     boxShadow: saved ? `inset 0 0 0 1.5px #D4B06A, 0 8px 20px -12px ${color}` : undefined,
                     transition: 'background 250ms ease-out, box-shadow 250ms ease-out',
                   }}
@@ -788,6 +905,7 @@ function ListView({
                       </span>
                     </span>
                   </button>
+                  <span className="pointer-events-none"><BadgeStack people={crowd.badges(i.id)} size={20} /></span>
                   <span className={`pr-1.5 ${i.cancelled ? 'invisible' : ''}`}>
                     <AddToggle saved={saved} onToggle={() => onToggle(i)} label={i.title} />
                   </span>
@@ -907,49 +1025,6 @@ function EndOfDay({ day, picks, tomorrow }: { day: number; picks: ProgrammeItem[
         )}
       </p>
     </div>
-  )
-}
-
-/* ---------- Share my plan: one link; it opens with "Copy to my plan" ---------- */
-function ShareButton({ plan }: { plan: string[] }) {
-  const [copied, setCopied] = useState(false)
-  // Ask for the live code ahead of the tap, so the share sheet opens straight away
-  // (phones only allow it right after a tap).
-  const [code, setCode] = useState<string | null>(null)
-  const hasPlan = plan.length > 0
-  useEffect(() => {
-    if (!hasPlan || code) return
-    let live = true
-    void myShareCode().then((c) => live && setCode(c))
-    return () => {
-      live = false
-    }
-  }, [hasPlan, code])
-  async function share() {
-    if (!plan.length) return
-    // Live link when we have one; offline, a snapshot link still works.
-    const url = `${location.origin}/p/${code ?? encodePlan(plan)}`
-    void logEvent('share')
-    try {
-      if (navigator.share) await navigator.share({ title: 'My Bloom in Green plan', url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      }
-    } catch {
-      /* cancelled */
-    }
-  }
-  return (
-    <button
-      onClick={share}
-      disabled={!plan.length}
-      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[14px] font-semibold text-text disabled:opacity-50"
-    >
-      <ShareIcon className="h-4 w-4" />
-      {copied ? 'Copied' : 'Share'}
-    </button>
   )
 }
 

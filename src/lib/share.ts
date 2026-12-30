@@ -1,18 +1,10 @@
 import planIds from '../data/plan-ids.json'
-import { ensureAnonymousUser, supabase } from './supabase'
-import { syncAllPicks } from './plan'
+import { supabase } from './supabase'
+
+/* Links sent before "Plan with friends" (/p/…). New ones are /g/… (see friends.ts); these keep opening. */
 
 /** Short, stable plan codes: each saved id becomes its position in an append-only id list, in base 36. */
 const IDS = planIds as string[]
-
-export function encodePlan(ids: string[]) {
-  return ids
-    .map((id) => IDS.indexOf(id))
-    .filter((n) => n >= 0)
-    .sort((a, b) => a - b)
-    .map((n) => n.toString(36))
-    .join('-')
-}
 
 export function decodePlan(code: string): string[] {
   return code
@@ -27,15 +19,6 @@ export function decodePlan(code: string): string[] {
  */
 
 export const isLiveCode = (code: string) => /^[a-z2-9]{8}$/.test(code)
-
-/** My share code, created once on the server. Null when offline. */
-export async function myShareCode(): Promise<string | null> {
-  if (!supabase) return null
-  if (!(await ensureAnonymousUser())) return null
-  await syncAllPicks()
-  const { data, error } = await supabase.rpc('share_my_plan')
-  return error ? null : (data as string)
-}
 
 /** The ids in someone's live plan, or null if the code is unknown or we're offline. */
 export async function fetchSharedPlan(code: string): Promise<string[] | null> {
