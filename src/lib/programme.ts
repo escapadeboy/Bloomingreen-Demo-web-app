@@ -3,7 +3,7 @@ import snapshot from '../data/programme.snapshot.json'
 import { supabase } from './supabase'
 import type { Programme, ProgrammeItem, Stage } from './types'
 
-const CACHE_KEY = 'programme-v2'
+const CACHE_KEY = 'programme-v3'
 const ITEM_COLUMNS =
   'id, stage_id, day, slot, starts_at, ends_at, title, category, edition, approx_time, tags, blurb, spotify_id, previous_starts_at, hidden, cancelled, org_note'
 
@@ -30,7 +30,7 @@ export async function fetchLiveProgramme(): Promise<Programme | null> {
   if (!supabase) return null
   const [stagesRes, itemsRes] = await Promise.all([
     supabase.from('stages').select('id, name, color, is_music, sort, map_x, map_y').order('sort'),
-    supabase.from('programme_items').select(ITEM_COLUMNS),
+    supabase.from('programme_items').select(ITEM_COLUMNS).eq('retired', false),
   ])
   if (stagesRes.error || itemsRes.error || !itemsRes.data?.length) {
     console.warn('[bloom] live programme unavailable', stagesRes.error ?? itemsRes.error)

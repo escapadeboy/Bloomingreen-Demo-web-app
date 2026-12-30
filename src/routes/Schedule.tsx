@@ -11,7 +11,7 @@ import { StageMark } from '../components/StageMark'
 import { Vine } from '../components/Vine'
 import { CheckIcon, LeafIcon, ListIcon, MapIcon, ShareIcon, TimelineIcon } from '../components/icons'
 import { walkMinutes } from '../data/walk'
-import { duration, timeIST } from '../lib/format'
+import { duration, startLabel, timeIST } from '../lib/format'
 import { logEvent } from '../lib/events'
 import { festivalDay, getNow } from '../lib/now'
 import { annotateUndo, isKeptBoth, removePick, savePick, usePlan } from '../lib/plan'
@@ -262,8 +262,8 @@ export function Schedule() {
           <ListView day={day} items={dayItems} stageById={stageById} plan={plan} filter={filter} mine={mine} scroller={scroller} onToggle={togglePick} shake={shake} focus={focus} onFocused={onFocused} glow={glow} />
         )}
       </motion.div>
-      {/* The 7.0 lineup is real, the times are not yet: say so where people read times. */}
-      <p className="px-6 pb-20 pt-6 text-center text-[13px] text-text-muted">Demo · sample times, not the official schedule. Official times will come from BiG.</p>
+      {/* The 7.0 lineup and days are real, the times and stages are not yet: say so where people read times. */}
+      <p className="px-6 pb-20 pt-6 text-center text-[13px] text-text-muted">Demo · days are official. Times and stages are samples until BiG shares them.</p>
     </div>
   )
 }
@@ -402,11 +402,11 @@ function Timeline({
           {cols.map((s) => (
             <div key={s.id} className="shrink-0 px-[3px]" style={{ width: colW }}>
               <div
-                className="flex h-8 items-center justify-center gap-1 rounded-full px-2 text-ink shadow-[0_4px_14px_-6px_rgba(0,0,0,0.7)]"
+                className="flex h-8 items-center justify-center gap-1 rounded-full px-1 text-ink shadow-[0_4px_14px_-6px_rgba(0,0,0,0.7)]"
                 style={{ background: s.color }}
               >
                 <StageMark id={s.id} color="#161D13" className="h-4 w-4" />
-                <span className="truncate text-[13px] font-bold">{s.name.replace(' Stage', '').replace('After Experiences', 'After').replace(' Lounge', '')}</span>
+                <span className="truncate text-[13px] font-bold">{s.name.replace(' Stage', '').replace(' Listening Room', '').replace(' Lounge', '')}</span>
               </div>
             </div>
           ))}
@@ -579,7 +579,7 @@ function TimelineCard({
     >
       <button
         onClick={onOpen}
-        aria-label={`${item.title}, ${timeIST(item.starts_at!)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}. Open details`}
+        aria-label={`${item.title}, ${startLabel(item)}${saved ? ', in your plan' : ''}${clash ? ', clashes' : ''}. Open details`}
         className="absolute inset-0"
       />
       {glowKey > 0 && <span key={glowKey} aria-hidden className="focus-glow pointer-events-none absolute inset-0 z-10 rounded-[12px]" />}
@@ -594,7 +594,7 @@ function TimelineCard({
         {!tiny && !off && (
           <span className="mt-0.5 flex items-center gap-1 text-[13px] font-semibold leading-4" style={{ color: saved ? 'var(--color-ink)' : lift(color) }}>
             {item.approx_time ? '~' : ''}
-            {timeIST(item.starts_at!).replace(' ', '\u2009')}
+            {timeIST(item.starts_at!).replace(':00', '').replace(' ', '\u2009')}
             {changed && <span className={`font-bold ${saved ? 'text-ink' : 'text-terracotta'}`}>· moved</span>}
           </span>
         )}
@@ -774,7 +774,7 @@ function ListView({
                       <span className="mt-1 flex items-center gap-1.5">
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 text-[13px] font-bold leading-5 text-ink" style={{ background: color }}>
                           <StageMark id={s?.id} color="#161D13" className="h-3 w-3" />
-                          {s?.name.replace(' Stage', '').replace(' Lounge', '').replace('After Experiences', 'After')}
+                          {s?.name.replace(' Stage', '').replace(' Lounge', '').replace(' Listening Room', '')}
                         </span>
                         {i.cancelled ? (
                           <span className="truncate text-[13px] font-bold text-terracotta">Cancelled</span>
@@ -865,7 +865,7 @@ function NextUp({ day }: { day: number }) {
           <span className="font-semibold">{next.title}</span>
         </p>
         <p className="truncate text-[13px] text-text-soft">
-          {timeIST(next.starts_at!)} · {stage?.name} · <span className="font-semibold text-text">{leaveIn <= 0 ? 'leave now' : `leave in ${duration(leaveIn)}`}</span>
+          {startLabel(next)} · {stage?.name} · <span className="font-semibold text-text">{leaveIn <= 0 ? 'leave now' : `leave in ${duration(leaveIn)}`}</span>
         </p>
       </div>
       <Link
@@ -898,7 +898,7 @@ function EndOfDay({ day, picks, tomorrow }: { day: number; picks: ProgrammeItem[
         {walked > 0 ? `About ${walked} min walking between them. ` : ''}
         {tomorrow ? (
           <>
-            Tomorrow starts with <span className="font-semibold text-text">{tomorrow.title}</span> at {timeIST(tomorrow.starts_at!)}.
+            Tomorrow starts with <span className="font-semibold text-text">{tomorrow.title}</span> at {startLabel(tomorrow)}.
           </>
         ) : day < 3 ? (
           'Nothing picked for tomorrow yet.'
@@ -1014,7 +1014,7 @@ function UnscheduledPicks() {
               <button data-card onClick={() => open(i.id, 'schedule')} className="min-h-11 min-w-0 flex-1 rounded-xl px-2 py-1 text-left">
                 <span className="block truncate text-[15px] font-semibold text-text">{i.title}</span>
                 <span className="block truncate text-[13px] text-text-soft">
-                  {i.edition === '7.0' ? 'Coming at BiG 7.0 · time TBA' : i.slot === 'all_day' ? `All day${stageName(i.stage_id) ? ` · ${stageName(i.stage_id)}` : ''}` : stageName(i.stage_id) ?? ''}
+                  {i.slot === 'tba' ? 'Coming at BiG 7.0 · time TBA' : i.slot === 'all_day' ? `All day${stageName(i.stage_id) ? ` · ${stageName(i.stage_id)}` : ''}` : stageName(i.stage_id) ?? ''}
                 </span>
               </button>
               <button onClick={() => removePick(i.id, 'schedule')} aria-label={`Remove ${i.title} from my plan`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[18px] text-text-soft">

@@ -17,7 +17,7 @@ export const STAGE_POS: Record<string, Point> = {
   maya: { x: 820, y: 470 },
   leela: { x: 690, y: 760 },
   aix: { x: 560, y: 1010 },
-  after: { x: 260, y: 640 },
+  ambient: { x: 260, y: 640 },
 }
 
 export const GATE: Point = { x: 500, y: 1300 }

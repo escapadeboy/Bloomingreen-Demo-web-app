@@ -16,7 +16,11 @@ const REJECT = new Set([
 // Re-searched under a corrected name
 const OVERRIDE_TERMS = { 'big7-the-tapi-project': 'The Tapi Project' }
 // Same artist as another slot
-const SAME_AS = {}
+const SAME_AS = {
+  'd3-bloom-desert-dwellers': 'd1-bloom-desert-dwellers',
+  'd1-ambient-akira': 'd2-bloom-akira',
+  'd2-ambient-shivhari': 'big7-shivhari',
+}
 
 async function lookup(term) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=10&country=IN`
@@ -32,11 +36,11 @@ const out = {}
 for (const [id, c] of Object.entries(cand)) {
   let m = REJECT.has(id) ? null : c.match
   if (OVERRIDE_TERMS[id]) m = await lookup(OVERRIDE_TERMS[id])
-  if (SAME_AS[id]) m = cand[SAME_AS[id]].match
   out[id] = m
     ? { track: m.trackName, artist: m.artistName, genre: m.genre, preview: m.previewUrl, art: m.artwork, apple: m.appleUrl, appleArtist: m.artistUrl ?? null }
     : null
 }
+for (const [id, from] of Object.entries(SAME_AS)) out[id] = out[from]
 writeFileSync('src/data/music.json', JSON.stringify(out, null, 2) + '\n')
 console.log(`with preview: ${Object.values(out).filter(Boolean).length} / ${Object.keys(out).length}`)
 console.log('without:', Object.entries(out).filter(([, v]) => !v).map(([k]) => k).join(', '))

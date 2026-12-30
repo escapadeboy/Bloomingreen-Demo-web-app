@@ -2,7 +2,7 @@
 
 A mobile-first demo of what an attendee app for **Bloom in Green 7.0** (5–7 Feb 2027, Terrea by Wonderla, Bengaluru) could feel like, plus a small organiser dashboard. Built to show the organisers, Karloom Entertainment.
 
-> **This is not the official BiG app.** It runs on the BiG 6.0 schedule shifted onto the 7.0 dates. Music previews and album art are loaded from Apple Music and belong to their owners.
+> **This is not the official BiG app.** The BiG 7.0 lineup and its days come from the festival's own posts (30 Dec 2026). Set times and stages are samples, shown with a "~". Music previews and album art are loaded from Apple Music and belong to their owners.
 
 ## What's inside
 

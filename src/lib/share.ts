@@ -1,9 +1,9 @@
-import snapshot from '../data/programme.snapshot.json'
+import planIds from '../data/plan-ids.json'
 import { ensureAnonymousUser, supabase } from './supabase'
 import { syncAllPicks } from './plan'
 
-/** Short, stable plan codes: each saved id becomes its position in the sorted id list, in base 36. */
-const IDS = (snapshot.items as { id: string }[]).map((i) => i.id).sort()
+/** Short, stable plan codes: each saved id becomes its position in an append-only id list, in base 36. */
+const IDS = planIds as string[]
 
 export function encodePlan(ids: string[]) {
   return ids

@@ -103,7 +103,6 @@
     "apple": "https://music.apple.com/in/album/chidambaram/1849136659",
     "appleArtist": "https://music.apple.com/in/artist/envu/1755900377"
   },
-  "d2-bloom-qareebi": null,
   "d2-bloom-adi-g": null,
   "d2-bloom-all-yellow": null,
   "d2-bloom-c4ge-music": {
@@ -276,5 +275,25 @@
     "apple": "https://music.apple.com/in/album/sayali/1570232555",
     "appleArtist": "https://music.apple.com/in/artist/boy-in-a-room/1348321423"
   },
-  "big7-out-of-office": null
+  "big7-out-of-office": null,
+  "d3-bloom-desert-dwellers": {
+    "track": "Wandering Sadhu",
+    "artist": "Desert Dwellers",
+    "genre": "Downtempo",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/85/c4/f6/85c4f6bd-023c-4a6a-68cb-b712b80f110b/mzaf_1882280602521084795.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/b8/78/07b87884-fe62-83ce-7293-c6a2f09a6e32/717147026328_Cover.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/wandering-sadhu/1697972565",
+    "appleArtist": "https://music.apple.com/in/artist/desert-dwellers/6731624"
+  },
+  "d1-ambient-akira": {
+    "track": "Multi Tipo Nativo Acid",
+    "artist": "Akira Arasawa",
+    "genre": "Dance",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/be/ec/4fbeec2d-c080-27e9-a6ab-76bedebde0af/mzaf_1565663997588709421.plus.aac.p.m4a",
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4e/9b/9c/4e9b9c4e-d2a5-927e-8e85-7607fce45c80/00_Cover_Art.jpg/600x600bb.jpg",
+    "apple": "https://music.apple.com/in/album/multi-tipo-nativo-acid/1718258043",
+    "appleArtist": "https://music.apple.com/in/artist/akira-arasawa/1324877749"
+  },
+  "d2-ambient-shivhari": null,
+  "d1-ambient-arundhati": null
 }

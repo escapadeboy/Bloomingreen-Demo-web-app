@@ -1,5 +1,5 @@
 // Builds supabase/seed.sql and src/data/programme.snapshot.json
-// from supabase/programme.csv plus the untimed lineup below.
+// from supabase/programme.csv (official 7.0 days, SAMPLE times and stages) plus the untimed items below.
 // Run: npm run seed:build
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -9,11 +9,11 @@ const TZ = '+05:30'
 export const stages = [
   { id: 'bloom', name: 'Bloom Stage', color: '#E08462', is_music: true, sort: 1 },
   { id: 'bush', name: 'Bush Stage', color: '#C595BA', is_music: true, sort: 2 },
-  { id: 'prana', name: 'Prana', color: '#D9A84E', is_music: false, sort: 3 },
-  { id: 'maya', name: 'Maya', color: '#A9B96C', is_music: false, sort: 4 },
-  { id: 'leela', name: 'Leela', color: '#E39A84', is_music: false, sort: 5 },
-  { id: 'aix', name: 'AIX Lounge', color: '#9CC09A', is_music: false, sort: 6 },
-  { id: 'after', name: 'After Experiences', color: '#B3AED0', is_music: false, sort: 7 },
+  { id: 'ambient', name: 'Ambient Listening Room', color: '#93B4CF', is_music: true, sort: 3 },
+  { id: 'prana', name: 'Prana', color: '#D9A84E', is_music: false, sort: 4 },
+  { id: 'maya', name: 'Maya', color: '#A9B96C', is_music: false, sort: 5 },
+  { id: 'leela', name: 'Leela', color: '#E39A84', is_music: false, sort: 6 },
+  { id: 'aix', name: 'AIX Lounge', color: '#9CC09A', is_music: false, sort: 7 },
 ]
 const stageByName = Object.fromEntries(stages.map((s) => [s.name, s.id]))
 
@@ -39,24 +39,17 @@ const timed = csv.map((line) => {
   const ends_at = toTimestamp(fd.date, r.end)
   return {
     id: r.id, stage_id, day: fd.day, slot: 'timed', starts_at, ends_at,
-    title: r.title, category: r.category, edition: '6.0', approx_time: r.note === '~',
+    title: r.title, category: r.category, edition: '7.0', approx_time: r.note === '~',
   }
 })
 
-const lineup7 = JSON.parse(readFileSync('scripts/lineup-7.json', 'utf8'))
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
-const allDay = ['Mime', 'Inner Sanctuary', 'Tree Climbing', 'Augmented Reality Ritual', 'Slacklining', 'Shimb', 'Treenets Making', 'Massage Therapy', 'Pickleball and outdoor games']
-  .map((title) => ({ id: `allday-${slug(title)}`, stage_id: null, day: null, slot: 'all_day', starts_at: null, ends_at: null, title, category: 'experience', edition: '6.0', approx_time: false }))
+// Announced for BiG 7.0 but not on the day-by-day posters (30 Dec 2026): no day yet.
+const tba = ['VR Experience', 'Farm to Table Food', 'Recovery Zone', 'Sound Meditation', 'NSDR', 'Kids Zone']
+  .map((title) => ({ id: `big7-${slug(title)}`, stage_id: null, day: null, slot: 'tba', starts_at: null, ends_at: null, title, category: 'experience', edition: '7.0', approx_time: false }))
 
-const tba = [
-  ...['Aqua Sound Bath', 'Beatboxing and Body Percussion', 'Birdwatching, Herping and Nature Walk', 'Didgeridoo Making', 'Intro to DJing', 'Kalaripayattu', 'Livecoding', 'Permaculture', 'Zine Making and Poetry'].map((t) => [t, 'workshop']),
-  ...['VR Experience', 'Farm to Table Food', 'Recovery Zone', 'Sound Meditation', 'NSDR', 'Kids Zone'].map((t) => [t, 'experience']),
-  ...lineup7.tba.map((t) => [t, 'music']),
-  ...['AI and Technology', 'Entrepreneurship', 'Mental Health', 'Social Impact', 'Relationships', 'Gender and Sexuality', 'Sustainability'].map((t) => [t, 'conversation']),
-].map(([title, category]) => ({ id: `big7-${slug(title)}`, stage_id: null, day: null, slot: 'tba', starts_at: null, ends_at: null, title, category, edition: '7.0', approx_time: false }))
-
-const items = [...timed, ...allDay, ...tba]
+const items = [...timed, ...tba]
 
 // --- seed.sql ---
 const q = (v) => (v === null || v === undefined ? 'null' : typeof v === 'boolean' || typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
@@ -77,9 +70,15 @@ const snapshot = {
 }
 writeFileSync('src/data/programme.snapshot.json', JSON.stringify(snapshot, null, 2) + '\n')
 
+// --- share-link ids ---
+// Old share links hold positions in this list, so it only ever grows at the end.
+const idsFile = 'src/data/plan-ids.json'
+const known = JSON.parse(readFileSync(idsFile, 'utf8'))
+writeFileSync(idsFile, JSON.stringify([...known, ...items.map((i) => i.id).filter((id) => !known.includes(id))], null, 2) + '\n')
+
 const count = (pred) => items.filter(pred).length
 console.log(`stages: ${stages.length}`)
-console.log(`items: ${items.length} (timed ${timed.length}, all-day ${allDay.length}, BiG 7.0 TBA ${tba.length})`)
+console.log(`items: ${items.length} (timed ${timed.length}, day TBA ${tba.length})`)
 console.log(`music: ${count((i) => i.category === 'music')}, workshops: ${count((i) => i.category === 'workshop')}, experiences: ${count((i) => i.category === 'experience')}, conversations: ${count((i) => i.category === 'conversation')}`)
-const badMusic = items.filter((i) => i.category === 'music' && i.slot === 'timed' && !['bloom', 'bush'].includes(i.stage_id))
-if (badMusic.length) throw new Error(`Music outside Bloom/Bush: ${badMusic.map((i) => i.id).join(', ')}`)
+const badMusic = items.filter((i) => i.category === 'music' && i.slot === 'timed' && !['bloom', 'bush', 'ambient'].includes(i.stage_id))
+if (badMusic.length) throw new Error(`Music outside Bloom/Bush/Ambient: ${badMusic.map((i) => i.id).join(', ')}`)

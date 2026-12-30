@@ -4,7 +4,7 @@ import { CAT_COLOR, MUSIC } from '../components/ActCard'
 import { LeafIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { NoticeBar } from '../components/NoticeBar'
-import { DAY_LABEL, timeIST } from '../lib/format'
+import { DAY_LABEL, startLabel } from '../lib/format'
 import { festivalDay, getNow } from '../lib/now'
 import { usePlan } from '../lib/plan'
 import { dayMinutes, endMin, startMin } from '../lib/schedule'
@@ -15,7 +15,8 @@ import { useProgramme } from '../lib/useProgramme'
  * Discover, first screen: what's happening, in rows you scroll sideways. Tap any card to open
  * the swipe screen at that act. One button at the top starts swiping from the beginning.
  */
-const MAX_PER_ROW = 14
+const MAX_PER_ROW = 24
+const DAY_NAME = { 1: 'Friday', 2: 'Saturday', 3: 'Sunday' } as const
 
 type Row = { id: string; title: string; note?: string; cat: Category; items: ProgrammeItem[] }
 
@@ -40,9 +41,10 @@ export function DiscoverHome() {
       const live = open.filter((i) => i.slot === 'timed' && i.day === today && startMin(i) <= m && m < endMin(i))
       if (live.length) out.push({ id: 'live', title: 'On now', cat: 'music', items: live })
     }
-    for (const stageId of ['bloom', 'bush']) {
-      const list = open.filter((i) => i.category === 'music' && i.stage_id === stageId && i.slot === 'timed').sort(byTime)
-      if (list.length) out.push({ id: stageId, title: stageById[stageId]?.name ?? stageId, note: 'Music', cat: 'music', items: list })
+    // By day, not by stage: the days are official, the stages are still samples.
+    for (const day of [1, 2, 3] as const) {
+      const list = open.filter((i) => i.category === 'music' && i.day === day && i.slot === 'timed').sort(byTime)
+      if (list.length) out.push({ id: `day-${day}`, title: DAY_NAME[day], note: `${DAY_LABEL[day].slice(4)} · Music`, cat: 'music', items: list })
     }
     const soon = open.filter((i) => i.category === 'music' && i.slot === 'tba')
     if (soon.length) out.push({ id: 'soon', title: 'Coming at BiG 7.0', note: 'Time TBA', cat: 'music', items: soon })
@@ -51,7 +53,7 @@ export function DiscoverHome() {
       if (list.length) out.push({ id: cat, title, cat, items: list.sort(byTime) })
     }
     return out
-  }, [items, plan, stageById])
+  }, [items, plan])
 
   const open = (cat: Category, id?: string) => navigate(`/discover/swipe?cat=${cat}${id ? `&at=${encodeURIComponent(id)}` : ''}`)
 
@@ -132,7 +134,7 @@ function ActTile({ item, stage, saved, onOpen }: { item: ProgrammeItem; stage?: 
       ? 'Time TBA'
       : item.slot === 'all_day'
         ? 'All day'
-        : [item.day ? DAY_LABEL[item.day].slice(0, 5) : '', item.starts_at ? timeIST(item.starts_at) : ''].filter(Boolean).join(' · ')
+        : [item.day ? DAY_LABEL[item.day].slice(0, 5) : '', item.starts_at ? startLabel(item) : ''].filter(Boolean).join(' · ')
   return (
     <button onClick={onOpen} className="block w-full text-left" aria-label={`${item.title}. ${when}${saved ? '. In your plan' : ''}`}>
       <span className="relative block h-[144px] w-[144px] overflow-hidden rounded-[var(--radius-card)] border border-line">

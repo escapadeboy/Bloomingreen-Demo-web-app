@@ -1,7 +1,7 @@
 /**
  * A small drawn mark per stage, so each stage has a personality.
  * Bloom: a flower. Bush: a leafy bush. Prana: breath / flame. Maya: a wave of illusion.
- * Leela: a kite (play). AIX: a spark of ideas. After: a crescent moon.
+ * Leela: a kite (play). AIX: a spark of ideas. Ambient: a crescent moon.
  */
 export function StageMark({ id, color, className = 'h-4 w-4' }: { id: string | null | undefined; color: string; className?: string }) {
   const p = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -35,8 +35,8 @@ export function StageMark({ id, color, className = 'h-4 w-4' }: { id: string | n
         </g>
       )}
       {id === 'aix' && <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill={color} />}
-      {id === 'after' && <path d="M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3z" fill={color} />}
-      {!['bloom', 'bush', 'prana', 'maya', 'leela', 'aix', 'after'].includes(id ?? '') && <circle cx="12" cy="12" r="5" fill={color} />}
+      {id === 'ambient' && <path d="M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3z" fill={color} />}
+      {!['bloom', 'bush', 'prana', 'maya', 'leela', 'aix', 'ambient'].includes(id ?? '') && <circle cx="12" cy="12" r="5" fill={color} />}
     </svg>
   )
 }

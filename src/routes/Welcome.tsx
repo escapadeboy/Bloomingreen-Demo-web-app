@@ -117,7 +117,7 @@ export function Welcome() {
             {plan.length} {plan.length === 1 ? 'pick' : 'picks'} in your plan · discover more
           </button>
         ) : (
-          <p className="mt-3 text-center text-[13px] text-text-muted">A demo with the BiG 7.0 lineup and sample times, not the official app.</p>
+          <p className="mt-3 text-center text-[13px] text-text-muted">A demo with the BiG 7.0 lineup by day and sample times, not the official app.</p>
         )}
       </motion.div>
     </main>
