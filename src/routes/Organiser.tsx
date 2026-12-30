@@ -60,9 +60,22 @@ function useOrgKey() {
 export function Organiser() {
   const [key, setKey] = useOrgKey()
   const [stats, setStats] = useState<Stats | null>(null)
+  const [groups, setGroups] = useState<{ groups: number; people: number } | null>(null)
   const [denied, setDenied] = useState(false)
   const [updated, setUpdated] = useState<number | null>(null)
   const [clock, setClock] = useState(() => Date.now())
+
+  // Plan with friends: how many groups and people. Totals only.
+  useEffect(() => {
+    if (!key || !supabase) return
+    const load = async () => {
+      const { data } = await supabase!.rpc('org_group_stats', { p_key: key })
+      if (data) setGroups(data as { groups: number; people: number })
+    }
+    void load()
+    const t = setInterval(load, 15_000)
+    return () => clearInterval(t)
+  }, [key])
 
   // Live numbers: refresh every 2 seconds.
   useEffect(() => {
@@ -118,7 +131,7 @@ export function Organiser() {
         <Tile label="Phones" value={stats?.devices} hint="devices that opened the app" />
         <Tile label="Previews played" value={stats?.previews} hint="30-second listens" />
         <Tile label="Saved to plans" value={stats?.saves} hint="adds minus removes" accent />
-        <Tile label="Plans shared" value={stats?.shares} hint="share links sent" />
+        <Tile label="Plans shared" value={stats?.shares} hint={groups ? `share links sent · ${groups.people} people in ${groups.groups} ${groups.groups === 1 ? 'group' : 'groups'}` : 'share links sent'} />
       </section>
 
       {/* Phone: the actions come first. Laptop: numbers left, actions right. */}
@@ -230,7 +243,7 @@ function MostSaved({ stats }: { stats: Stats | null }) {
   )
 }
 
-const PATH_LABEL: Record<string, string> = { schedule: 'Schedule', map: 'Map', alert: 'Alerts', share: 'Shared plans', next_up: 'Next up', discover: 'Discover' }
+const PATH_LABEL: Record<string, string> = { schedule: 'Schedule', map: 'Map', alert: 'Alerts', share: 'Shared plans', next_up: 'Next up', discover: 'Discover', nudge: 'Nudges' }
 
 function Paths({ stats }: { stats: Stats | null }) {
   const entries = Object.entries(stats?.paths ?? {}).sort((a, b) => b[1] - a[1])

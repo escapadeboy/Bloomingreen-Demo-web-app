@@ -29,5 +29,9 @@ export function ensureAnonymousUser(): Promise<string | null> {
       return null
     }
   })()
+  // Offline or refused: let the next call try again.
+  void signInPromise.then((id) => {
+    if (!id) signInPromise = null
+  })
   return signInPromise
 }

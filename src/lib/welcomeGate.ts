@@ -18,7 +18,7 @@ export function safeNext(next: string | null): string | null {
 }
 
 function replayable(path: string) {
-  return !(path === '/welcome' || path.startsWith('/p/') || path.startsWith('/organiser'))
+  return !(path === '/welcome' || path.startsWith('/p/') || path.startsWith('/g/') || path.startsWith('/organiser'))
 }
 
 function toWelcome(from: string) {

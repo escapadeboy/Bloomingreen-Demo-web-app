@@ -13,6 +13,7 @@ export function AddToggle({
   label,
   size = 32,
   onInk = false,
+  dark = false,
 }: {
   saved: boolean
   onToggle: () => void
@@ -20,6 +21,8 @@ export function AddToggle({
   size?: number
   /** On a saved (stage-coloured) card the filled state is ink, so it shows up. */
   onInk?: boolean
+  /** On a card filled by a friend's pick, the + needs a solid dark disc to show up. */
+  dark?: boolean
 }) {
   const [burst, setBurst] = useState(0)
   return (
@@ -41,7 +44,7 @@ export function AddToggle({
         style={{ width: size, height: size }}
         initial={false}
         animate={{
-          backgroundColor: saved ? (onInk ? '#161D13' : '#D4B06A') : 'rgba(22,29,19,0.55)',
+          backgroundColor: saved ? (onInk ? '#161D13' : '#D4B06A') : dark ? '#161D13' : 'rgba(22,29,19,0.55)',
           boxShadow: saved ? '0 0 0 2px rgba(212,176,106,0)' : 'inset 0 0 0 2px #D4B06A',
                   }}
         transition={{ duration: 0.28, ease: 'easeOut' }}

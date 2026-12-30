@@ -16,6 +16,7 @@ export function PlanActions({
   onAfter,
   color,
   leading,
+  addLabel = 'Add to my plan',
 }: {
   saved: boolean
   onAdd: () => void
@@ -24,6 +25,7 @@ export function PlanActions({
   onAfter: () => void
   color?: string
   leading?: ReactNode
+  addLabel?: string
 }) {
   const [burst, setBurst] = useState(0)
   const spring = { type: 'spring', stiffness: 520, damping: 34 } as const
@@ -78,7 +80,7 @@ export function PlanActions({
                 </>
               ) : (
                 <>
-                  <LeafIcon className="h-5 w-5" /> Add to my plan
+                  <LeafIcon className="h-5 w-5 shrink-0" /> {addLabel}
                 </>
               )}
             </motion.span>
