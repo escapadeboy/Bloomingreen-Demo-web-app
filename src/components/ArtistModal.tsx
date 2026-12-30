@@ -39,7 +39,8 @@ export function useOpenItem() {
 
 /**
  * Full-screen artist modal: the Discover card for one act, over whatever screen opened it.
- * Swipe left/right = other sets on at the same time (browse only). Swipe down or ✕ = close.
+ * Swipe left/right = other sets on at the same time (browse only). Swipe down anywhere on the
+ * sheet, tap the handle or tap above it = close.
  * One main button: Add to my plan.
  */
 export function ArtistModal() {
@@ -52,6 +53,8 @@ export function ArtistModal() {
   const stageById = useMemo(() => Object.fromEntries(stages.map((s) => [s.id, s])), [stages])
   const item = items.find((i) => i.id === id)
   const [tip, setTip] = useState(false)
+  const sheetY = useMotionValue(0)
+  const dragged = useRef(false)
 
   // Sets on at the same moment (start of this one), in stage order, for side-swiping.
   const slot = useMemo(() => {
@@ -87,6 +90,12 @@ export function ArtistModal() {
     next.delete('item')
     next.delete('from')
     setParams(next, { replace: true })
+  }
+
+  /** Pulled far or fast enough: the sheet carries on down and closes. Otherwise it settles back. */
+  function onSheetDragEnd(_: unknown, info: PanInfo) {
+    if (info.offset.y > 90 || (info.offset.y > 20 && info.velocity.y > 500)) animate(sheetY, window.innerHeight, { duration: 0.2 }).then(close)
+    else animate(sheetY, 0, { type: 'spring', stiffness: 400, damping: 36 })
   }
 
   function step(dir: 1 | -1) {
@@ -126,11 +135,26 @@ export function ArtistModal() {
         transition={{ duration: 0.18 }}
       />
       <motion.div
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col overflow-clip rounded-t-[28px] border-t border-line bg-surface"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col touch-none overflow-clip rounded-t-[28px] border-t border-line bg-surface"
         initial={sheetStart()}
         animate={{ y: 0, x: 0, scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-        style={{ transformOrigin: '50% 0%' }}
+        style={{ y: sheetY, transformOrigin: '50% 0%' }}
+        drag="y"
+        dragDirectionLock
+        dragConstraints={{ top: 0 }}
+        dragElastic={0}
+        dragMomentum={false}
+        onPointerDownCapture={() => (dragged.current = false)}
+        onDragStart={() => (dragged.current = true)}
+        onDragEnd={onSheetDragEnd}
+        onClickCapture={(e) => {
+          // A swipe that began on a button or link is not a tap on it.
+          if (!dragged.current) return
+          dragged.current = false
+          e.preventDefault()
+          e.stopPropagation()
+        }}
       >
         {/* A wash of the stage colour at the top of the sheet */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(${stage?.color ?? '#93B4CF'}38, transparent)` }} />
@@ -151,7 +175,7 @@ export function ArtistModal() {
           )}
         </div>
 
-        <SwipeableCard key={item.id} onClose={close} onStep={(d) => (slot[pos + d] ? step(d) : false)}>
+        <SwipeableCard key={item.id} onStep={(d) => (slot[pos + d] ? step(d) : false)}>
           <SheetBody item={item} stage={stage} />
         </SwipeableCard>
 
@@ -286,19 +310,14 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
   )
 }
 
-function SwipeableCard({ children, onClose, onStep }: { children: React.ReactNode; onClose: () => void; onStep: (dir: 1 | -1) => boolean }) {
+/** Sideways only; pulling down is handled by the sheet around it. */
+function SwipeableCard({ children, onStep }: { children: React.ReactNode; onStep: (dir: 1 | -1) => boolean }) {
   const x = useMotionValue(0)
-  const y = useMotionValue(0)
   const busy = useRef(false)
   const spring = { type: 'spring', stiffness: 400, damping: 32 } as const
 
   function onDragEnd(_: unknown, info: PanInfo) {
     if (busy.current) return
-    if (info.offset.y > 120 || info.velocity.y > 700) {
-      busy.current = true
-      animate(y, 700, { duration: 0.2 }).then(onClose)
-      return
-    }
     const dir = info.offset.x < -80 || info.velocity.x < -500 ? 1 : info.offset.x > 80 || info.velocity.x > 500 ? -1 : 0
     if (dir) {
       busy.current = true
@@ -311,17 +330,16 @@ function SwipeableCard({ children, onClose, onStep }: { children: React.ReactNod
       return
     }
     animate(x, 0, spring)
-    animate(y, 0, spring)
   }
 
   return (
     <motion.div
       className="relative z-10 touch-none"
-      style={{ x, y }}
+      style={{ x }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.18 }}
-      drag
+      drag="x"
       dragDirectionLock
       dragElastic={0.7}
       dragMomentum={false}
