@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { bundledProgramme, fetchLiveProgramme, loadLocalProgramme } from './programme'
+import { dropOldPicks } from './plan'
 import { supabase } from './supabase'
 import type { Programme } from './types'
 
@@ -11,7 +12,12 @@ export function ProgrammeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false
     loadLocalProgramme().then((p) => !cancelled && setProgramme((cur) => (cur.source === 'live' ? cur : p)))
-    const load = () => fetchLiveProgramme().then((p) => !cancelled && p && setProgramme(p))
+    const load = async () => {
+      const p = await fetchLiveProgramme()
+      if (cancelled || !p) return
+      setProgramme(p)
+      void dropOldPicks(p.items)
+    }
     void load()
     // Organiser edits (a moved set) arrive live: refetch the programme when it changes.
     let timer: ReturnType<typeof setTimeout> | undefined

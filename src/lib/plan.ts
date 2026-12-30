@@ -85,8 +85,33 @@ async function syncPick(id: string, add: boolean) {
   if (res.error) console.warn('[bloom] pick not synced:', res.error.message)
 }
 
+/**
+ * The lineup changed: forget picks that are no longer in it, here and on the server. `lineup` must be
+ * the full live list, with anything an organiser has only hidden still in it, so those picks survive.
+ * The lineup shipped with this build counts too, in case a slow network hands us an older copy.
+ */
+export async function dropOldPicks(lineup: { id: string }[]) {
+  const ids = new Set([...lineup.map((i) => i.id), ...Object.keys(TITLE)])
+  const gone = current.filter((id) => !ids.has(id))
+  if (!gone.length) return
+  write(current.filter((id) => ids.has(id)))
+  // A sync that started before this one would put them back, so let it finish first.
+  await syncing
+  const userId = await ensureAnonymousUser()
+  if (!supabase || !userId) return
+  const { error } = await supabase.from('picks').delete().eq('user_id', userId).in('item_id', gone)
+  if (error) console.warn('[bloom] old picks not cleared:', error.message)
+}
+
+let syncing: Promise<void> = Promise.resolve()
+
 /** Push any picks saved while offline (runs on load and when the phone comes back online). */
-export async function syncAllPicks() {
+export function syncAllPicks() {
+  syncing = syncing.then(pushPicks, pushPicks)
+  return syncing
+}
+
+async function pushPicks() {
   if (!supabase || !current.length) return
   const userId = await ensureAnonymousUser()
   if (!userId) return
