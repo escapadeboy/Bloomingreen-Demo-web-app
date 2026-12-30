@@ -4,12 +4,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const rows = readFileSync('supabase/programme.csv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(','))
-const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-const lineup7 = JSON.parse(readFileSync('scripts/lineup-7.json', 'utf8'))
-const music = [
-  ...rows.filter((r) => r[6] === 'music').map((r) => ({ id: r[0], title: r[5] })),
-  ...lineup7.tba.map((t) => ({ id: `big7-${slug(t)}`, title: t })),
-]
+const seen = new Set()
+// One lookup per act; second appearances are copied in build-music.mjs.
+const music = rows.filter((r) => r[6] === 'music' && !seen.has(r[5]) && seen.add(r[5])).map((r) => ({ id: r[0], title: r[5] }))
 
 const searchName = (t) =>
   t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/ Sound Journey$/, '').replace(/ Downtempo$/, '').replace(/^Amrit x Uddhav.*/, 'Uddhav').trim()

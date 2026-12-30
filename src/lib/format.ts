@@ -7,6 +7,9 @@ export function timeIST(iso: string) {
   return new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toUpperCase()
 }
 
+/** Start time of a set, with "~" while it is only a sample. */
+export const startLabel = (i: ProgrammeItem) => `${i.approx_time ? '~' : ''}${timeIST(i.starts_at!)}`
+
 /** "4:45" without AM/PM, for tight spaces. */
 export function shortTime(iso: string) {
   return timeIST(iso).replace(/\s?(AM|PM)$/, '')

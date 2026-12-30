@@ -8,7 +8,7 @@ import { Logo } from '../components/Logo'
 import { StageMark } from '../components/StageMark'
 import { AMENITIES, GATE, MAP_H, MAP_W, STAGE_POS, placeOf, type Amenity, type AmenityKind, type Point } from '../data/site'
 import { walkMinutes } from '../data/walk'
-import { DAY_LABEL, timeIST } from '../lib/format'
+import { DAY_LABEL, startLabel } from '../lib/format'
 import { festivalDay, getNow } from '../lib/now'
 import { usePlan } from '../lib/plan'
 import { dayMinutes, endMin, minLabel, startMin } from '../lib/schedule'
@@ -47,7 +47,7 @@ const LAYERS: { id: Layer; label: string }[] = [
 const TOP = 112 // logo + chips overlay
 const MAX_K = 2.6
 
-const shortName = (s: Stage) => (s.id === 'aix' ? 'AIX Lounge' : s.id === 'after' ? 'After' : s.name.replace(' Stage', ''))
+const shortName = (s: Stage) => (s.id === 'aix' ? 'AIX Lounge' : s.id === 'ambient' ? 'Ambient' : s.name.replace(' Stage', ''))
 
 let siteCache: string | null = null
 
@@ -92,7 +92,7 @@ export function MapScreen() {
 
   // Tonight's trail: your picks that day, in order, as walks between stages.
   const picks = useMemo(
-    () => items.filter((i) => i.slot === 'timed' && i.day === time.day && plan.includes(i.id) && i.stage_id).sort((a, b) => startMin(a) - startMin(b)),
+    () => items.filter((i) => i.slot === 'timed' && i.day === time.day && plan.includes(i.id) && i.stage_id && STAGE_POS[i.stage_id]).sort((a, b) => startMin(a) - startMin(b)),
     [items, plan, time.day],
   )
   const legs = useMemo(() => {
@@ -637,7 +637,7 @@ function StagePanel({ stageId, walk, fromName, time, atNow, onClose }: { stageId
                 <span className="font-semibold text-[#93B4CF]">{walk} min walk</span> from {fromName}
               </>
             ) : stage.is_music ? (
-              'Music stage'
+              (stage.id === 'ambient' ? 'Ambient music' : 'Music stage')
             ) : (
               'Workshops and experiences'
             )}
@@ -680,7 +680,7 @@ function StagePanel({ stageId, walk, fromName, time, atNow, onClose }: { stageId
                 className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left ${saved ? 'text-ink' : 'text-text'}`}
                 style={saved ? { background: stage.color } : undefined}
               >
-                <span className={`w-[68px] shrink-0 font-serif text-[14px] font-semibold ${saved ? 'text-ink' : 'text-text-soft'}`}>{timeIST(i.starts_at!)}</span>
+                <span className={`w-[78px] shrink-0 whitespace-nowrap font-serif text-[14px] font-semibold ${saved ? 'text-ink' : 'text-text-soft'}`}>{startLabel(i)}</span>
                 <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{i.title}</span>
                 {live && (
                   <span className="shrink-0 rounded-full bg-terracotta-fill px-2 py-0.5 text-[13px] font-bold text-paper">{atNow ? 'Now' : 'On'}</span>
@@ -789,14 +789,14 @@ const PATHS: [Point, Point][] = [
   [STAGE_POS.aix, STAGE_POS.bush],
   [STAGE_POS.aix, STAGE_POS.leela],
   [STAGE_POS.aix, { x: 770, y: 1080 }],
-  [STAGE_POS.bush, STAGE_POS.after],
-  [STAGE_POS.after, STAGE_POS.bloom],
+  [STAGE_POS.bush, STAGE_POS.ambient],
+  [STAGE_POS.ambient, STAGE_POS.bloom],
   [STAGE_POS.bloom, STAGE_POS.leela],
   [STAGE_POS.bloom, STAGE_POS.maya],
   [STAGE_POS.maya, STAGE_POS.prana],
   [STAGE_POS.leela, STAGE_POS.maya],
   [STAGE_POS.bloom, { x: 360, y: 380 }],
-  [STAGE_POS.after, { x: 300, y: 500 }],
+  [STAGE_POS.ambient, { x: 300, y: 500 }],
   [STAGE_POS.bush, { x: 400, y: 790 }],
 ]
 
@@ -971,7 +971,7 @@ function Trail({ legs, k }: { legs: Leg[]; k: number }) {
 function SoundPeek({ item, on, atNow }: { item: ProgrammeItem; on: boolean; atNow: boolean }) {
   const m = MUSIC[item.id]!
   const { playing, progress } = usePreviewState(item.id)
-  const lead = on ? (atNow ? 'On now' : 'On then') : `Next, ${timeIST(item.starts_at!)}`
+  const lead = on ? (atNow ? 'On now' : 'On then') : `Next, ${startLabel(item)}`
   return (
     <button
       onClick={() => togglePreview(item.id, m.preview, 'map')}

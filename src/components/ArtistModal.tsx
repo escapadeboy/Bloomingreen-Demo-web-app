@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { logEvent } from '../lib/events'
 import { isKeptBoth, isSaved, keepBoth, removePick, savePick, swapPick, usePlan, planLink } from '../lib/plan'
 import { minLabel, overlaps, routeFrom, startMin } from '../lib/schedule'
-import { timeIST } from '../lib/format'
+import { startLabel, timeIST } from '../lib/format'
 import { stopPreview } from '../lib/usePreview'
 import { useProgramme } from '../lib/useProgramme'
 import type { ProgrammeItem, Stage } from '../lib/types'
@@ -159,7 +159,7 @@ export function ArtistModal() {
           {clash && (
             <div className="mb-3 rounded-2xl border border-terracotta/50 bg-bg/60 p-3">
               <p className="text-[15px] text-text">
-                <span className="font-semibold text-terracotta">Clashes</span> with {clash.title} ({stageById[clash.stage_id!]?.name}, {timeIST(clash.starts_at!)})
+                <span className="font-semibold text-terracotta">Clashes</span> with {clash.title} ({stageById[clash.stage_id!]?.name}, {startLabel(clash)})
               </p>
               <div className="mt-2 flex gap-2">
                 <button onClick={() => swapPick(item.id, clash.id)} className="min-h-11 flex-1 rounded-full border border-text/40 text-[15px] font-semibold text-text">
@@ -243,13 +243,13 @@ function SheetBody({ item, stage }: { item: ProgrammeItem; stage?: Stage }) {
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.14em]" style={{ color }}>
             <StageMark id={stage?.id} color={color} className="h-4 w-4" />
-            {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
+            {item.slot === 'tba' ? 'Coming at BiG 7.0' : (stage?.name ?? 'All day')}
           </p>
           <h2 className="mt-2 text-[26px] leading-[1.15] text-text">{item.title}</h2>
           <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[15px] leading-snug text-text-soft">
             <span>{whenWhere(item, undefined, true)}</span>
             {item.slot === 'timed' && (
-              <span className="whitespace-nowrap rounded-full border border-line px-2 py-px text-[13px] text-text-muted">Sample time</span>
+              <span className="whitespace-nowrap rounded-full border border-line px-2 py-px text-[13px] text-text-muted">Sample time and stage</span>
             )}
           </p>
           {item.previous_starts_at && item.previous_starts_at !== item.starts_at && (

@@ -4,7 +4,7 @@ import { CAT_COLOR } from '../components/ActCard'
 import { Logo } from '../components/Logo'
 import { UndoToast } from '../components/UndoToast'
 import { CheckIcon, LeafIcon } from '../components/icons'
-import { DAY_LABEL, timeIST } from '../lib/format'
+import { DAY_LABEL, startLabel } from '../lib/format'
 import { addMany, usePlan } from '../lib/plan'
 import { startMin } from '../lib/schedule'
 import { decodePlan, fetchSharedPlan, isLiveCode } from '../lib/share'
@@ -71,7 +71,7 @@ export function SharedPlan() {
                 {list.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2.5">
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CAT_COLOR[i.category] }} />
-                    <span className="w-16 shrink-0 text-[13px] text-text-soft">{timeIST(i.starts_at!)}</span>
+                    <span className="w-16 shrink-0 text-[13px] text-text-soft">{startLabel(i)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-semibold">{i.title}</span>
                       <span className="block text-[13px] text-text-soft">{stageName[i.stage_id!]}</span>

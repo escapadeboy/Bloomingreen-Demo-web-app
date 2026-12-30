@@ -95,7 +95,7 @@ export function CardBody({ item, stage, peek = false, withEnd = false }: { item:
       {/* Words */}
       <div ref={words} className={music ? 'mt-12' : 'mt-7'}>
         <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: CAT_COLOR[item.category] }}>
-          {item.edition === '7.0' ? 'Coming at BiG 7.0' : (stage?.name ?? (item.slot === 'all_day' ? 'All day' : ''))}
+          {item.slot === 'tba' ? 'Coming at BiG 7.0' : (stage?.name ?? (item.slot === 'all_day' ? 'All day' : ''))}
           {saved && <span className="ml-2 text-gold">· In your plan</span>}
         </p>
         {item.cancelled && <p className="mx-auto mt-2 w-fit rounded-full bg-terracotta-fill px-3 py-0.5 text-[13px] font-bold uppercase tracking-wider text-paper">Cancelled</p>}

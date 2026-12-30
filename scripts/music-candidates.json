@@ -277,18 +277,6 @@
       "Envu / Regional Indian"
     ]
   },
-  "d2-bloom-qareebi": {
-    "title": "Qareebi",
-    "term": "Qareebi",
-    "match": null,
-    "others": [
-      "Kamakshi Khanna / Indian",
-      "Neha Lakshman / Singer/Songwriter",
-      "Ahmed Jehanzeb / Sufi & Ghazals",
-      "Jayant Joshi / Indie Pop",
-      "Adarsh Rao / Pop"
-    ]
-  },
   "d2-bloom-adi-g": {
     "title": "Adi G",
     "term": "Adi G",
@@ -781,5 +769,11 @@
       "Soul Wav / Hip-Hop/Rap",
       "TA.KATO / Worldwide"
     ]
+  },
+  "d1-ambient-arundhati": {
+    "title": "Arundhati",
+    "term": "Arundhati",
+    "match": null,
+    "others": []
   }
 }
